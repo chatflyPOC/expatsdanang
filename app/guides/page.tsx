@@ -1,6 +1,9 @@
 import Link from 'next/link'
-import { GuidesBrowser } from '@/components/GuidesBrowser'
+import { GuidesBrowser, SponsoredGuideCard } from '@/components/GuidesBrowser'
 import { pageMetadata } from '@/lib/seo'
+import { createPublicClient } from '@/lib/supabase/server'
+import { GUIDE_CATEGORIES } from '@/lib/advertise'
+import { AdvertiseCta } from '@/components/advertise/AdvertiseCta'
 
 export const metadata = pageMetadata({
   title: 'Expat Guides for Da Nang',
@@ -10,7 +13,43 @@ export const metadata = pageMetadata({
   keywords: ['Da Nang expat guides', 'living in Da Nang', 'moving to Da Nang', 'Da Nang guide'],
 })
 
-export default function GuidesPage() {
+// Hourly, plus on-demand revalidation when a sponsored guide is published.
+export const revalidate = 3600
+
+/**
+ * Published sponsored guides from the database. Read with the publishable key
+ * (RLS allows published rows) so the page stays ISR-cacheable; an unreachable
+ * database just means the editorial list shows on its own.
+ */
+async function getSponsoredGuides(): Promise<SponsoredGuideCard[]> {
+  try {
+    const { data, error } = await createPublicClient()
+      .from('guides')
+      .select('slug, title, excerpt, category, read_time, sponsor_name')
+      .eq('status', 'published')
+      .eq('sponsored', true)
+      .order('published_at', { ascending: false })
+    if (error) {
+      console.error('[guides] sponsored guides:', error.message)
+      return []
+    }
+    return (data ?? [])
+      .filter((g) => (GUIDE_CATEGORIES as readonly string[]).includes(g.category))
+      .map((g) => ({
+        slug: g.slug,
+        title: g.title,
+        excerpt: g.excerpt,
+        category: g.category as SponsoredGuideCard['category'],
+        readTime: g.read_time ?? '',
+        sponsorName: g.sponsor_name,
+      }))
+  } catch {
+    return []
+  }
+}
+
+export default async function GuidesPage() {
+  const sponsored = await getSponsoredGuides()
   return (
     <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 py-12">
       <div className="mb-10">
@@ -21,7 +60,9 @@ export default function GuidesPage() {
         </p>
       </div>
 
-      <GuidesBrowser />
+      <GuidesBrowser sponsored={sponsored} />
+
+      <AdvertiseCta kind="guide" className="mt-12" />
 
       <div className="bg-[#f0fdf9] border border-[#E1F5EE] rounded-2xl p-8 text-center mt-16">
         <h2 className="text-xl font-semibold text-gray-900 mb-2">Have a specific question?</h2>

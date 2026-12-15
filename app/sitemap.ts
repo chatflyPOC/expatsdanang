@@ -55,10 +55,28 @@ async function getListingRows(): Promise<{
   }
 }
 
+/** Published sponsored guides (database-backed), or none if unreachable. */
+async function getSponsoredGuideRows(): Promise<{ slug: string; updated_at: string | null }[]> {
+  try {
+    const { data, error } = await createAdminClient()
+      .from('guides')
+      .select('slug, updated_at')
+      .eq('status', 'published')
+      .eq('sponsored', true)
+    if (error) {
+      console.error(`[sitemap] sponsored guides query failed: ${error.message}`)
+      return []
+    }
+    return data ?? []
+  } catch {
+    return []
+  }
+}
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const now = new Date()
-  const [{ housing: housingListings, motorbike: motorbikeListings }, businessRows, categoryCounts] =
-    await Promise.all([getListingRows(), getBusinessSitemapRows(), getCategoryCounts()])
+  const [{ housing: housingListings, motorbike: motorbikeListings }, businessRows, categoryCounts, sponsoredGuides] =
+    await Promise.all([getListingRows(), getBusinessSitemapRows(), getCategoryCounts(), getSponsoredGuideRows()])
 
   const staticPages: MetadataRoute.Sitemap = [
     { url: SITE.url, lastModified: now, changeFrequency: 'weekly', priority: 1 },
@@ -69,6 +87,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${SITE.url}/housing`, lastModified: now, changeFrequency: 'daily', priority: 0.8 },
     { url: `${SITE.url}/motorbike-rental`, lastModified: now, changeFrequency: 'daily', priority: 0.8 },
     { url: `${SITE.url}/directory`, lastModified: now, changeFrequency: 'daily', priority: 0.8 },
+    { url: `${SITE.url}/advertise`, lastModified: now, changeFrequency: 'monthly', priority: 0.4 },
   ]
 
   // Category pages are the directory's search-intent landing pages
@@ -108,6 +127,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: g.updated === 'September 2026' ? 0.9 : 0.85, // Boost priority for fresh content
   }))
 
+  const sponsoredGuidePages: MetadataRoute.Sitemap = sponsoredGuides.map((g) => ({
+    url: `${SITE.url}/guides/${g.slug}`,
+    lastModified: g.updated_at ? new Date(g.updated_at) : now,
+    changeFrequency: 'monthly',
+    priority: 0.6,
+  }))
+
   const housingPages: MetadataRoute.Sitemap = (housingListings ?? []).map((l) => ({
     url: `${SITE.url}/rentals/${l.id}`,
     lastModified: l.created_at ? new Date(l.created_at) : now,
@@ -126,6 +152,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...staticPages,
     ...servicePages,
     ...guidePages,
+    ...sponsoredGuidePages,
     ...housingPages,
     ...motorbikePages,
     ...directoryCategoryPages,

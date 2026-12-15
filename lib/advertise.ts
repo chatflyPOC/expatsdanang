@@ -1,0 +1,236 @@
+import { z } from 'zod'
+import { AMENITIES, CATEGORIES, DISTRICTS } from '@/types/directory'
+
+/**
+ * Paid submissions: a business lists itself in the directory or publishes a
+ * sponsored guide. Shared by the forms (browser) and the API (server), so it
+ * must stay free of secrets — bank details live in lib/advertise-server.ts.
+ */
+
+export type SubmissionKind = 'listing' | 'guide'
+export type SubmissionStatus = 'pending_payment' | 'paid' | 'published' | 'rejected' | 'cancelled'
+
+/**
+ * USD→VND rate used to turn the USD price into the amount on the QR code.
+ * Fixed rather than live: the payer has to see the same number on the page,
+ * in the email and in their banking app. Update it by hand when it drifts.
+ */
+export const USD_TO_VND = 26_300
+
+/** Round up to the next 1,000 VND, the unit people type into banking apps. */
+export function usdToVnd(usd: number): number {
+  return Math.ceil((usd * USD_TO_VND) / 1000) * 1000
+}
+
+export interface AdvertisePackage {
+  kind: SubmissionKind
+  name: string
+  priceUsd: number
+  durationMonths: number
+  formPath: string
+}
+
+export const PACKAGES: Record<SubmissionKind, AdvertisePackage> = {
+  listing: {
+    kind: 'listing',
+    name: 'Directory listing',
+    priceUsd: 5,
+    durationMonths: 12,
+    formPath: '/advertise/listing',
+  },
+  guide: {
+    kind: 'guide',
+    name: 'Sponsored guide',
+    priceUsd: 10,
+    durationMonths: 12,
+    formPath: '/advertise/guide',
+  },
+}
+
+// ---------------------------------------------------------------------------
+// Payment — bank transfer by VietQR
+// ---------------------------------------------------------------------------
+
+/**
+ * The receiving account. Public by nature (it is printed on every QR code),
+ * so it lives here rather than in env vars.
+ */
+export const PAYMENT_ACCOUNT = {
+  bankName: 'Techcombank',
+  /** NAPAS BIN, the bank id VietQR expects. Techcombank = 970407. */
+  bankBin: '970407',
+  accountNo: '19034791948013',
+  /** Account holder as the bank spells it. Empty hides the line. */
+  accountName: '',
+}
+
+/** Service tag in the transfer message, so the statement says what was bought. */
+export const TRANSFER_SERVICE_TAG: Record<SubmissionKind, string> = {
+  listing: 'LISTING',
+  guide: 'GUIDE',
+}
+
+/**
+ * Transfer message: order code + service, e.g. "EDN7K3Q9X LISTING".
+ * Letters, digits and one space only — banks strip or reject anything else,
+ * and VietQR caps the message at 25 characters.
+ */
+export function transferContent(code: string, kind: SubmissionKind): string {
+  return `${code} ${TRANSFER_SERVICE_TAG[kind]}`
+}
+
+/**
+ * VietQR Quick Link: an image URL that renders a scannable QR with the amount
+ * and message pre-filled, no API key needed.
+ * https://www.vietqr.io/danh-sach-api/link-tao-ma-nhanh/
+ *
+ * Asked for directly as .svg: the service 301-redirects .png and .jpg to the
+ * SVG anyway (checked Dec 2026). That also means the code cannot go in an
+ * email — Gmail and Outlook do not render SVG — so emails carry the transfer
+ * details as text and link to the order page, which shows this image.
+ */
+export function vietQrImageUrl(amountVnd: number, content: string): string {
+  const { bankBin, accountNo, accountName } = PAYMENT_ACCOUNT
+  const params = new URLSearchParams({ amount: String(amountVnd), addInfo: content })
+  if (accountName) params.set('accountName', accountName)
+  return `https://img.vietqr.io/image/${bankBin}-${accountNo}-compact2.svg?${params}`
+}
+
+/** How long review usually takes, as promised on the page and in emails. */
+export const REVIEW_TIME = '2 working days'
+
+export function formatUsd(n: number): string {
+  return `$${n % 1 === 0 ? n : n.toFixed(2)}`
+}
+
+export function formatVnd(n: number): string {
+  return `${n.toLocaleString('en-US')} VND`
+}
+
+export const STATUS_LABELS: Record<SubmissionStatus, string> = {
+  pending_payment: 'Waiting for payment',
+  paid: 'Paid, in review',
+  published: 'Published',
+  rejected: 'Not approved',
+  cancelled: 'Cancelled',
+}
+
+// ---------------------------------------------------------------------------
+// Limits
+// ---------------------------------------------------------------------------
+
+export const LISTING_MAX_IMAGES = 6
+export const GUIDE_MIN_WORDS = 800
+export const GUIDE_MAX_WORDS = 2500
+export const GUIDE_MAX_LINKS = 3
+export const GUIDE_MAX_IMAGES = 3
+export const UPLOAD_MAX_BYTES = 5 * 1024 * 1024
+
+export const GUIDE_CATEGORIES = ['Banking', 'Visas', 'Housing', 'Transport', 'Lifestyle', 'Health'] as const
+
+// ---------------------------------------------------------------------------
+// Schemas
+// ---------------------------------------------------------------------------
+
+/**
+ * http(s) only. A bare z.url() accepts `javascript:` URLs, and these values
+ * end up in public href attributes.
+ */
+const httpUrl = z.url({ protocol: /^https?$/, error: 'Enter a full link starting with https://' })
+const optionalHttpUrl = z.union([httpUrl, z.literal('')]).optional()
+const optionalText = (max: number) => z.string().trim().max(max).optional()
+
+const enumOf = <T extends string>(values: readonly T[]) => z.enum(values as [T, ...T[]])
+
+export const contactSchema = z.object({
+  contact_name: z.string().trim().min(2, 'Your name is required').max(80),
+  contact_email: z.email('Enter a valid email — the receipt goes here').max(120),
+  contact_phone: z.string().trim().min(6, 'Phone, WhatsApp or Zalo number').max(30),
+})
+
+export const listingSchema = z
+  .object({
+    name: z.string().trim().min(2, 'Business name is required').max(100),
+    category: enumOf(CATEGORIES.map((c) => c.slug)),
+    short_description: z
+      .string()
+      .trim()
+      .min(20, 'At least 20 characters')
+      .max(160, 'Keep it under 160 characters'),
+    description: optionalText(1500),
+    district: enumOf(DISTRICTS.map((d) => d.value)),
+    address: z.string().trim().min(5, 'Street address is required').max(200),
+    maps_url: httpUrl,
+    hours: optionalText(120),
+
+    phone: optionalText(30),
+    zalo: optionalText(30),
+    website: optionalHttpUrl,
+    facebook: optionalHttpUrl,
+    email: z.union([z.email('Enter a valid email'), z.literal('')]).optional(),
+
+    english_level: z.union([z.enum(['fluent', 'basic', 'none']), z.literal('')]).optional(),
+    price_level: z.union([z.literal(1), z.literal(2), z.literal(3)]).optional(),
+    payment_methods: z.array(z.enum(['cash', 'card', 'bank-transfer', 'e-wallet'])).max(4).default([]),
+    amenities: z.array(enumOf(AMENITIES.map((a) => a.key))).max(AMENITIES.length).default([]),
+    good_for: z.array(z.string().trim().min(1).max(30)).max(5, 'Up to 5 tags').default([]),
+
+    images: z
+      .array(httpUrl)
+      .min(1, 'Add at least one photo')
+      .max(LISTING_MAX_IMAGES, `Up to ${LISTING_MAX_IMAGES} photos`),
+    images_rights: z.literal(true, 'Please confirm you may use these photos'),
+  })
+  .refine((v) => !!(v.phone || v.zalo || v.website || v.facebook || v.email), {
+    message: 'Give customers at least one way to reach you',
+    path: ['phone'],
+  })
+
+export type ListingInput = z.infer<typeof listingSchema>
+
+const faqSchema = z.object({
+  q: z.string().trim().min(5).max(200),
+  a: z.string().trim().min(5).max(800),
+})
+
+export const guideSchema = z.object({
+  title: z.string().trim().min(20, 'At least 20 characters').max(90, 'Keep it under 90 characters'),
+  category: z.enum(GUIDE_CATEGORIES),
+  excerpt: z
+    .string()
+    .trim()
+    .min(50, 'At least 50 characters')
+    .max(220, 'Keep it under 220 characters'),
+  /** TipTap document. Rendered to HTML on the server; raw HTML is never accepted. */
+  content_json: z.record(z.string(), z.unknown()),
+  cover_image: httpUrl,
+
+  author_name: z.string().trim().min(2, 'Author name is required').max(80),
+  author_title: z.string().trim().min(2, 'Role is required').max(80),
+  author_bio: z.string().trim().min(30, 'At least 30 characters').max(400),
+  author_avatar_url: optionalHttpUrl,
+
+  business_name: z.string().trim().min(2, 'Business name is required').max(100),
+  business_url: httpUrl,
+
+  key_takeaways: z.array(z.string().trim().min(5).max(160)).max(5).default([]),
+  faqs: z.array(faqSchema).max(6).default([]),
+
+  original_content: z.literal(true, 'Please confirm the article is your own and unpublished'),
+  sponsored_label: z.literal(true, 'Please accept the Sponsored label'),
+})
+
+export type GuideInput = z.infer<typeof guideSchema>
+
+export const agreementSchema = z.object({
+  agree_rules: z.literal(true, 'Please accept the rules'),
+  /** Honeypot: hidden field a person never fills in. */
+  hp: z.string().max(0).optional(),
+})
+
+export const submissionRequestSchema = z.discriminatedUnion('kind', [
+  z.object({ kind: z.literal('listing'), data: listingSchema, contact: contactSchema, agreement: agreementSchema }),
+  z.object({ kind: z.literal('guide'), data: guideSchema, contact: contactSchema, agreement: agreementSchema }),
+])
+
+export type SubmissionRequest = z.infer<typeof submissionRequestSchema>

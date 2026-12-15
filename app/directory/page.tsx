@@ -6,6 +6,8 @@ import { getBusinesses, getCategoryCounts } from '@/lib/directory'
 import { CATEGORIES, VERIFICATION_VALID_MONTHS } from '@/types/directory'
 import { JsonLd } from '@/components/JsonLd'
 import { absoluteUrl, breadcrumbLd, pageMetadata } from '@/lib/seo'
+import { AdvertiseCta } from '@/components/advertise/AdvertiseCta'
+import { PACKAGES, formatUsd } from '@/lib/advertise'
 
 export const metadata: Metadata = pageMetadata({
   title: 'Expat Directory — Businesses & Services in Da Nang',
@@ -130,6 +132,8 @@ export default async function DirectoryPage() {
         </p>
         <DirectoryBrowser initialBusinesses={businesses} />
 
+        <AdvertiseCta kind="listing" className="mt-12" />
+
         {/* How verification works — the badge is the product, so it gets explained */}
         <section className="mt-16 max-w-3xl">
           <h2 className="text-xl font-semibold text-gray-900 mb-3 flex items-center gap-2">
@@ -151,7 +155,10 @@ export default async function DirectoryPage() {
             badge with no date behind it is worth nothing.
           </p>
           <p className="text-gray-600 leading-relaxed">
-            Listings are free and nobody pays to be verified. If something has changed,{' '}
+            Most listings are added by our team at no cost to the business. Owners can also
+            list their own business for {formatUsd(PACKAGES.listing.priceUsd)} a year — that buys a
+            place in the directory, never the badge, and those listings say they come from the
+            owner. Nobody pays to be verified. If something has changed,{' '}
             <Link href="/get-help" className="text-[#1AA5D8] hover:underline">
               tell us
             </Link>{' '}

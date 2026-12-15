@@ -3,6 +3,7 @@ import { createClient } from '@/lib/supabase/server'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { AuthorByline } from '@/components/AuthorByline'
+import { markLinksSponsored } from '@/lib/tiptap-render'
 
 type FaqItem = { q: string; a: string }
 type Source  = { title: string; url: string }
@@ -15,6 +16,7 @@ type Guide = {
   author_name: string; author_title: string; author_bio: string; author_avatar_url: string
   reviewed_at: string | null
   key_takeaways: string[]; faqs: FaqItem[]; sources: Source[]
+  sponsored: boolean | null; sponsor_name: string | null; sponsor_url: string | null
 }
 
 type Props = { params: Promise<{ slug: string }> }
@@ -68,7 +70,9 @@ export default async function DynamicGuidePage({ params }: Props) {
   if (!guide) notFound()
 
   const toc = extractToc(guide.content_html)
-  const contentWithIds = injectHeadingIds(guide.content_html)
+  // Paid guides: every link is a paid link, whatever the editor stored.
+  const sponsored = !!guide.sponsored
+  const contentWithIds = injectHeadingIds(sponsored ? markLinksSponsored(guide.content_html) : guide.content_html)
   const reviewedDate = guide.reviewed_at
     ? new Date(guide.reviewed_at).toLocaleDateString('en-US', { month: 'long', year: 'numeric' })
     : null
@@ -88,7 +92,10 @@ export default async function DynamicGuidePage({ params }: Props) {
       name: guide.author_name,
       jobTitle: guide.author_title || undefined,
       description: guide.author_bio || undefined,
-      worksFor: { '@type': 'Organization', name: 'Expats Da Nang' },
+      // A sponsored author works for the sponsor, not for us.
+      worksFor: sponsored && guide.sponsor_name
+        ? { '@type': 'Organization', name: guide.sponsor_name, url: guide.sponsor_url || undefined }
+        : { '@type': 'Organization', name: 'Expats Da Nang' },
     } : { '@type': 'Organization', name: 'Expats Da Nang' },
     publisher: {
       '@type': 'Organization',
@@ -143,6 +150,24 @@ export default async function DynamicGuidePage({ params }: Props) {
             </div>
 
             <h1 className="text-3xl sm:text-4xl font-bold text-[#0A3A5C] mb-6 leading-tight">{guide.title}</h1>
+
+            {sponsored && (
+              <div className="flex gap-3 bg-amber-50 border border-amber-200 rounded-xl px-4 py-3 mb-6 text-sm text-amber-900">
+                <span className="text-[10px] font-bold uppercase tracking-widest bg-amber-200/70 text-amber-900 px-2 py-0.5 rounded h-fit">Sponsored</span>
+                <p>
+                  Paid content written by{' '}
+                  {guide.sponsor_url ? (
+                    <a href={guide.sponsor_url} target="_blank" rel="sponsored noopener noreferrer" className="font-semibold underline">
+                      {guide.sponsor_name}
+                    </a>
+                  ) : (
+                    <strong>{guide.sponsor_name}</strong>
+                  )}
+                  . Expats Da Nang published it but did not write it.{' '}
+                  <Link href="/advertise" className="underline">About sponsored guides</Link>
+                </p>
+              </div>
+            )}
 
             {/* Author byline (top) */}
             <AuthorByline

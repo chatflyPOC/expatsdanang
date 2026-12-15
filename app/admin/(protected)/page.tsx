@@ -7,14 +7,15 @@ import { clsx } from 'clsx'
 import {
   LayoutDashboard, Inbox, Users, Star, SlidersHorizontal,
   Search, Menu, LogOut, Bell, BookOpen, Plus, X, Trash2,
-  Home, Bike, Plane, Landmark, FileText, Languages, ClipboardList, MapPinned, type LucideIcon,
+  Home, Bike, Plane, Landmark, FileText, Languages, ClipboardList, MapPinned, Receipt, type LucideIcon,
 } from 'lucide-react'
 import { GuidesTab } from './guides-tab'
 import { HousingTab } from './housing-tab'
 import { MotorbikeTab } from './motorbike-tab'
 import { DirectoryTab } from './directory-tab'
+import { SubmissionsTab } from './submissions-tab'
 
-type Tab = 'overview' | 'requests' | 'partners' | 'reviews' | 'stats' | 'guides'
+type Tab = 'overview' | 'requests' | 'partners' | 'reviews' | 'stats' | 'guides' | 'submissions'
   | 'housing' | 'motorbike' | 'directory'
   | 'listing-airport-transfer' | 'listing-bank-account' | 'listing-visa-documents' | 'listing-translation'
 
@@ -24,6 +25,7 @@ const NAV: { group: string; items: { id: Tab; label: string; icon: LucideIcon }[
     group: 'Operations',
     items: [
       { id: 'requests', label: 'Requests', icon: Inbox },
+      { id: 'submissions', label: 'Paid submissions', icon: Receipt },
       { id: 'partners', label: 'Partners', icon: Users },
       { id: 'reviews', label: 'Reviews', icon: Star },
     ],
@@ -50,6 +52,7 @@ const NAV: { group: string; items: { id: Tab; label: string; icon: LucideIcon }[
 const TITLES: Record<Tab, string> = {
   overview: 'Overview', requests: 'Service requests', partners: 'Partners',
   reviews: 'Reviews', stats: 'Site stats', guides: 'Guides',
+  submissions: 'Paid submissions',
   housing: 'Housing Listings',
   motorbike: 'Motorbike Rental Listings',
   directory: 'Expat Directory',
@@ -156,6 +159,7 @@ export default function AdminPage() {
           {tab === 'reviews' && <ReviewsTab />}
           {tab === 'stats' && <StatsTab />}
           {tab === 'guides' && <GuidesTab />}
+          {tab === 'submissions' && <SubmissionsTab />}
           {tab === 'housing' && <HousingTab />}
           {tab === 'motorbike' && <MotorbikeTab />}
           {tab === 'directory' && <DirectoryTab />}
@@ -193,14 +197,14 @@ function StatCard({ label, value, icon: Icon, sub, accent }: {
 
 function OverviewTab({ onGo }: { onGo: (t: Tab) => void }) {
   const supabase = useMemo(() => createClient(), [])
-  const [counts, setCounts] = useState({ requests: 0, pool: 0, partners: 0, listings: 0, pendingReviews: 0, submittedListings: 0 })
+  const [counts, setCounts] = useState({ requests: 0, pool: 0, partners: 0, listings: 0, pendingReviews: 0, submittedListings: 0, unpaidOrders: 0, paidOrders: 0 })
   const [recent, setRecent] = useState<ServiceRequest[]>([])
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
     ;(async () => {
       const head = { count: 'exact' as const, head: true }
-      const [reqs, pool, partners, listings, reviews, subListings, recentReqs] = await Promise.all([
+      const [reqs, pool, partners, listings, reviews, subListings, recentReqs, unpaidOrders, paidOrders] = await Promise.all([
         supabase.from('service_requests').select('*', head),
         supabase.from('service_requests').select('*', head).eq('assignment_status', 'pool'),
         supabase.from('partners').select('*', head).eq('status', 'active'),
@@ -208,10 +212,13 @@ function OverviewTab({ onGo }: { onGo: (t: Tab) => void }) {
         supabase.from('reviews').select('*', head).eq('status', 'pending'),
         supabase.from('listings').select('*', head).eq('status', 'submitted'),
         supabase.from('service_requests').select('*').order('created_at', { ascending: false }).limit(6),
+        supabase.from('submissions').select('*', head).eq('status', 'pending_payment'),
+        supabase.from('submissions').select('*', head).eq('status', 'paid'),
       ])
       setCounts({
         requests: reqs.count ?? 0, pool: pool.count ?? 0, partners: partners.count ?? 0,
         listings: listings.count ?? 0, pendingReviews: reviews.count ?? 0, submittedListings: subListings.count ?? 0,
+        unpaidOrders: unpaidOrders.count ?? 0, paidOrders: paidOrders.count ?? 0,
       })
       setRecent((recentReqs.data as ServiceRequest[]) || [])
       setLoading(false)
@@ -233,8 +240,18 @@ function OverviewTab({ onGo }: { onGo: (t: Tab) => void }) {
       </div>
 
       {/* Action needed */}
-      {(counts.pool > 0 || counts.submittedListings > 0 || counts.pendingReviews > 0) && (
+      {(counts.pool > 0 || counts.submittedListings > 0 || counts.pendingReviews > 0 || counts.unpaidOrders > 0 || counts.paidOrders > 0) && (
         <div className="flex flex-wrap gap-3">
+          {counts.paidOrders > 0 && (
+            <button onClick={() => onGo('submissions')} className="text-xs bg-blue-50 text-blue-700 border border-blue-200 px-3 py-1.5 rounded-full hover:bg-blue-100">
+              {counts.paidOrders} paid submission{counts.paidOrders > 1 ? 's' : ''} to publish →
+            </button>
+          )}
+          {counts.unpaidOrders > 0 && (
+            <button onClick={() => onGo('submissions')} className="text-xs bg-amber-50 text-amber-700 border border-amber-200 px-3 py-1.5 rounded-full hover:bg-amber-100">
+              {counts.unpaidOrders} order{counts.unpaidOrders > 1 ? 's' : ''} waiting for payment →
+            </button>
+          )}
           {counts.pool > 0 && (
             <button onClick={() => onGo('requests')} className="text-xs bg-[#f0fdf9] text-[#0F6E56] border border-[#1D9E75]/30 px-3 py-1.5 rounded-full hover:bg-[#e1f5ee]">
               {counts.pool} unclaimed request{counts.pool > 1 ? 's' : ''} →

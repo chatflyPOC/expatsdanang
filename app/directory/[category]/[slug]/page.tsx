@@ -1,11 +1,11 @@
 import Link from 'next/link'
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
-import { ChevronRight, BadgeCheck, AlertCircle, MapPin } from 'lucide-react'
+import { ChevronRight, BadgeCheck, AlertCircle, MapPin, Store } from 'lucide-react'
 import { ImageGallery } from '@/components/rentals/ImageGallery'
 import { BusinessAttributes, BusinessContact } from '@/components/directory/BusinessAttributes'
 import { BusinessCard } from '@/components/directory/BusinessCard'
-import { getBusinessBySlug, getRelatedBusinesses } from '@/lib/directory'
+import { getBusinessBySlug, getListingSource, getRelatedBusinesses } from '@/lib/directory'
 import {
   getCategory, verificationState, VERIFICATION_VALID_MONTHS,
   englishLabel,
@@ -60,7 +60,8 @@ export default async function BusinessDetailPage({ params }: Props) {
 
   const config = getCategory(business.category)
   const verification = verificationState(business)
-  const related = await getRelatedBusinesses(business)
+  const [related, source] = await Promise.all([getRelatedBusinesses(business), getListingSource(business.id)])
+  const fromOwner = source === 'owner'
 
   const images = (business.images ?? []).map((src) =>
     /^https?:\/\//i.test(src) ? src : absoluteUrl(src)
@@ -186,6 +187,18 @@ export default async function BusinessDetailPage({ params }: Props) {
             {/* Stale verification is stated rather than hidden: a listing whose
                 check has aged out is still useful, but the reader should know
                 which parts of it may have moved on. */}
+            {/* A paid listing must not read as one we checked. Once the team has
+                verified it, the badge speaks for itself and this note goes. */}
+            {fromOwner && !verification.current && (
+              <div className="flex gap-3 bg-gray-50 border border-[#E5E7EB] rounded-xl p-4">
+                <Store size={16} className="text-gray-500 flex-none mt-0.5" />
+                <p className="text-sm text-gray-600">
+                  Listed by the business. The details below come from the owner and have not been
+                  checked by our team yet.
+                </p>
+              </div>
+            )}
+
             {verification.stale && (
               <div className="flex gap-3 bg-amber-50 border border-amber-200 rounded-xl p-4">
                 <AlertCircle size={16} className="text-amber-500 flex-none mt-0.5" />
@@ -206,7 +219,9 @@ export default async function BusinessDetailPage({ params }: Props) {
 
             {business.description && (
               <section>
-                <h2 className="text-base font-semibold text-gray-900 mb-3">Our notes</h2>
+                <h2 className="text-base font-semibold text-gray-900 mb-3">
+                  {fromOwner ? 'About this business' : 'Our notes'}
+                </h2>
                 <div className="text-sm text-gray-600 leading-relaxed whitespace-pre-line">
                   {business.description}
                 </div>

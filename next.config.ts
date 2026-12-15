@@ -2,6 +2,9 @@ import type { NextConfig } from "next";
 
 const SUPABASE_HOST = "https://kdlmuicpuxbduzgednih.supabase.co";
 
+// Our own upload bucket (admin uploads and business submissions).
+const GCS_BUCKET = process.env.GCS_BUCKET_NAME;
+
 /**
  * Content Security Policy, shipped in report-only mode.
  *
@@ -30,7 +33,7 @@ const CSP = [
   // 'unsafe-inline' is required by GTM and Clarity; see note above.
   `script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://*.clarity.ms`,
   "style-src 'self' 'unsafe-inline'",
-  `img-src 'self' data: blob: https://images.unsplash.com https://plus.unsplash.com https://res.cloudinary.com https://lh3.googleusercontent.com https://www.googletagmanager.com https://*.clarity.ms https://c.bing.com`,
+  `img-src 'self' data: blob: https://storage.googleapis.com https://img.vietqr.io https://images.unsplash.com https://plus.unsplash.com https://res.cloudinary.com https://lh3.googleusercontent.com https://www.googletagmanager.com https://*.clarity.ms https://c.bing.com`,
   "font-src 'self' data:",
   `connect-src 'self' ${SUPABASE_HOST} wss://kdlmuicpuxbduzgednih.supabase.co https://www.googletagmanager.com https://*.clarity.ms https://c.bing.com https://*.google-analytics.com https://*.analytics.google.com`,
   "frame-src https://www.googletagmanager.com",
@@ -94,6 +97,14 @@ const nextConfig: NextConfig = {
       { protocol: "https", hostname: "plus.unsplash.com", pathname: "/**" },
       { protocol: "https", hostname: "res.cloudinary.com", pathname: "/**" },
       { protocol: "https", hostname: "lh3.googleusercontent.com", pathname: "/**" },
+
+      // Photos uploaded to our own GCS bucket. /api/upload has always returned
+      // storage.googleapis.com URLs, but the host was never allowed here, so an
+      // uploaded directory photo could not render through next/image. Scoped
+      // to our bucket, not every bucket on the host.
+      ...(GCS_BUCKET
+        ? [{ protocol: "https" as const, hostname: "storage.googleapis.com", pathname: `/${GCS_BUCKET}/**` }]
+        : []),
 
       // Directory seed photos, hotlinked from each business's own site.
       // This list is a stopgap, not an architecture: every one of these is

@@ -3,6 +3,7 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { ChevronRight } from 'lucide-react'
 import { DirectoryBrowser } from '@/components/directory/DirectoryBrowser'
+import { AdvertiseCta } from '@/components/advertise/AdvertiseCta'
 import { getBusinesses, getCategoryCounts } from '@/lib/directory'
 import { CATEGORIES, getCategory } from '@/types/directory'
 import { JsonLd } from '@/components/JsonLd'
@@ -109,6 +110,8 @@ export default async function DirectoryCategoryPage({ params }: Props) {
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <DirectoryBrowser initialBusinesses={businesses} category={config.slug} />
+
+        <AdvertiseCta kind="listing" className="mt-12" />
 
         <div className="mt-12 flex flex-wrap gap-2">
           <p className="text-xs text-gray-400 w-full mb-1">Other categories</p>

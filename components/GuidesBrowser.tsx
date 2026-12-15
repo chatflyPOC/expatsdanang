@@ -4,11 +4,23 @@ import Link from 'next/link'
 import { ArrowRight, Clock, Search } from 'lucide-react'
 import { GUIDES, CATEGORY_COLORS, GuideCategory } from '@/lib/guides'
 
+/** A paid guide from the database, listed after the editorial ones. */
+export interface SponsoredGuideCard {
+  slug: string
+  title: string
+  excerpt: string
+  category: GuideCategory
+  readTime: string
+  sponsorName: string | null
+}
+
+type Card = { slug: string; title: string; excerpt: string; category: GuideCategory; readTime: string; sponsorName?: string | null; sponsored?: boolean }
+
 const CATEGORIES: ('All' | GuideCategory)[] = [
   'All', 'Banking', 'Visas', 'Housing', 'Transport', 'Lifestyle', 'Health',
 ]
 
-export function GuidesBrowser() {
+export function GuidesBrowser({ sponsored = [] }: { sponsored?: SponsoredGuideCard[] }) {
   const [active, setActive] = useState<'All' | GuideCategory>('All')
   const [query, setQuery] = useState('')
 
@@ -19,14 +31,16 @@ export function GuidesBrowser() {
   }, [])
 
   const filtered = useMemo(() => {
-    return GUIDES.filter((g) => {
+    // Editorial guides first; paying does not move a guide up the page.
+    const all: Card[] = [...GUIDES, ...sponsored.map((g) => ({ ...g, sponsored: true }))]
+    return all.filter((g) => {
       const matchesCat = active === 'All' || g.category === active
       const q = query.trim().toLowerCase()
       const matchesQuery =
         !q || g.title.toLowerCase().includes(q) || g.excerpt.toLowerCase().includes(q)
       return matchesCat && matchesQuery
     })
-  }, [active, query])
+  }, [active, query, sponsored])
 
   return (
     <>
@@ -72,8 +86,15 @@ export function GuidesBrowser() {
               className="lift border border-[#E5E7EB] rounded-xl p-6 bg-white hover:border-[#1D9E75]/50 hover:shadow-[0_12px_30px_-14px_rgba(29,158,117,0.4)] flex flex-col"
             >
               <div className="flex items-center justify-between mb-4">
-                <span className={`text-xs font-medium px-2.5 py-1 rounded-full ${CATEGORY_COLORS[guide.category]}`}>
-                  {guide.category}
+                <span className="flex items-center gap-1.5">
+                  <span className={`text-xs font-medium px-2.5 py-1 rounded-full ${CATEGORY_COLORS[guide.category] ?? 'bg-gray-100 text-gray-600'}`}>
+                    {guide.category}
+                  </span>
+                  {guide.sponsored && (
+                    <span className="text-[10px] font-bold uppercase tracking-widest bg-amber-100 text-amber-800 px-2 py-0.5 rounded">
+                      Sponsored
+                    </span>
+                  )}
                 </span>
                 <span className="text-xs text-gray-400 flex items-center gap-1">
                   <Clock size={11} /> {guide.readTime}
@@ -81,6 +102,9 @@ export function GuidesBrowser() {
               </div>
               <h2 className="font-semibold text-gray-900 leading-snug mb-3">{guide.title}</h2>
               <p className="text-sm text-gray-500 leading-relaxed mb-5 flex-1">{guide.excerpt}</p>
+              {guide.sponsored && guide.sponsorName && (
+                <p className="text-xs text-gray-400 -mt-3 mb-4">By {guide.sponsorName}</p>
+              )}
               <span className="text-sm font-medium text-[#1D9E75] flex items-center gap-1">
                 Read guide <ArrowRight size={14} />
               </span>

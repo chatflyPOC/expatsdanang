@@ -1,0 +1,185 @@
+import { Resend } from 'resend'
+import {
+  PACKAGES, PAYMENT_ACCOUNT, REVIEW_TIME, SubmissionKind,
+  formatUsd, formatVnd, transferContent,
+} from '@/lib/advertise'
+import { escapeHtml } from '@/lib/tiptap-render'
+import { orderUrl, siteUrl } from '@/lib/advertise-server'
+
+/**
+ * Emails for paid submissions. Every value a submitter typed goes through
+ * escapeHtml: these are HTML emails, and the business name is user input.
+ */
+
+// Lazy: Resend throws at construction without a key, which would break builds.
+function getResend() {
+  return new Resend(process.env.RESEND_API_KEY || 'placeholder')
+}
+
+const FROM_HELLO = 'Expats Da Nang <hello@expatsdanang.com>'
+const FROM_NOREPLY = 'Expats Da Nang <noreply@expatsdanang.com>'
+
+export interface OrderEmailData {
+  id: string
+  code: string
+  kind: SubmissionKind
+  /** Business name for listings, article title for guides. */
+  title: string
+  price_usd: number
+  amount_vnd: number
+  duration_months: number
+  contact_name: string
+  contact_email: string
+  contact_phone?: string | null
+}
+
+const NO_INVOICE_NOTE =
+  'Prices are final: no VAT is added, and we do not issue VAT invoices (không xuất hoá đơn VAT).'
+
+function layout(opts: { heading: string; intro: string; body: string; cta?: { label: string; href: string } }) {
+  const cta = opts.cta
+    ? `<p style="margin:24px 0 0;"><a href="${escapeHtml(opts.cta.href)}" style="display:inline-block;background:#1D9E75;color:#fff;text-decoration:none;font-size:14px;font-weight:600;padding:10px 22px;border-radius:20px;">${escapeHtml(opts.cta.label)}</a></p>`
+    : ''
+  return `<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
+<body style="margin:0;padding:0;background:#F3F4F6;font-family:Arial,sans-serif;">
+<table width="100%" cellpadding="0" cellspacing="0" style="background:#F3F4F6;padding:32px 16px;"><tr><td align="center">
+<table width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;border-radius:12px;overflow:hidden;border:1px solid #E5E7EB;">
+  <tr><td style="background:#0A3A5C;padding:20px 24px;">
+    <p style="margin:0;color:#fff;font-weight:600;font-size:16px;">${escapeHtml(opts.heading)}</p>
+    <p style="margin:2px 0 0;color:#A8D4F0;font-size:12px;">expatsdanang.com</p>
+  </td></tr>
+  <tr><td style="background:#fff;padding:24px;font-size:14px;line-height:1.6;color:#374151;">
+    <p style="margin:0 0 16px;">${opts.intro}</p>
+    ${opts.body}
+    ${cta}
+  </td></tr>
+  <tr><td style="background:#F9FAFB;border-top:1px solid #E5E7EB;padding:12px 24px;font-size:12px;color:#9CA3AF;">
+    ${escapeHtml(NO_INVOICE_NOTE)}
+  </td></tr>
+</table></td></tr></table></body></html>`
+}
+
+function rows(items: [string, string][]): string {
+  return `<table cellpadding="0" cellspacing="0" width="100%" style="font-size:14px;border-collapse:collapse;">${items
+    .map(
+      ([k, v]) =>
+        `<tr style="border-bottom:1px solid #F3F4F6;"><td style="padding:8px 0;color:#6B7280;width:38%;vertical-align:top;">${escapeHtml(k)}</td><td style="padding:8px 0;color:#111827;font-weight:600;">${v}</td></tr>`
+    )
+    .join('')}</table>`
+}
+
+function priceLine(d: OrderEmailData): string {
+  return `${formatVnd(d.amount_vnd)} <span style="color:#6B7280;font-weight:400;">(${formatUsd(d.price_usd)})</span>`
+}
+
+async function send(to: string, subject: string, html: string, from = FROM_HELLO) {
+  const { error } = await getResend().emails.send({ from, to, subject, html })
+  if (error) console.error('[advertise-email]', subject, error)
+}
+
+/** To the business: order placed, here is how to pay. */
+export async function sendOrderReceived(d: OrderEmailData) {
+  const pkg = PACKAGES[d.kind]
+  const content = transferContent(d.code, d.kind)
+  const body = `
+    ${rows([
+      ['Order', escapeHtml(d.code)],
+      ['Package', `${escapeHtml(pkg.name)} · ${d.duration_months} months`],
+      [d.kind === 'listing' ? 'Business' : 'Article', escapeHtml(d.title)],
+      ['Amount', priceLine(d)],
+    ])}
+    <p style="margin:20px 0 8px;font-weight:600;color:#111827;">Pay by bank transfer</p>
+    <p style="margin:0 0 12px;">Open your order page to scan the VietQR code — the amount and message are filled in for you. Or transfer by hand:</p>
+    ${rows([
+      ['Bank', escapeHtml(PAYMENT_ACCOUNT.bankName)],
+      ['Account number', escapeHtml(PAYMENT_ACCOUNT.accountNo)],
+      ...(PAYMENT_ACCOUNT.accountName ? [['Account name', escapeHtml(PAYMENT_ACCOUNT.accountName)] as [string, string]] : []),
+      ['Amount', formatVnd(d.amount_vnd)],
+      ['Message', `<span style="font-family:monospace;">${escapeHtml(content)}</span>`],
+    ])}
+    <p style="margin:16px 0 0;">Please keep the message exactly as shown, so we can match your payment. Once it arrives we review your submission, usually within ${REVIEW_TIME}.</p>`
+  await send(
+    d.contact_email,
+    `Your order ${d.code} — ${pkg.name}`,
+    layout({
+      heading: 'Order received',
+      intro: `Hi ${escapeHtml(d.contact_name)}, thanks for your submission.`,
+      body,
+      cta: { label: 'Open the QR code to pay', href: orderUrl(d.id) },
+    })
+  )
+}
+
+/** To the admin: a new order exists (not paid yet). */
+export async function sendOrderAdminAlert(d: OrderEmailData) {
+  const pkg = PACKAGES[d.kind]
+  const body = rows([
+    ['Order', escapeHtml(d.code)],
+    ['Package', escapeHtml(pkg.name)],
+    [d.kind === 'listing' ? 'Business' : 'Article', escapeHtml(d.title)],
+    ['Amount', priceLine(d)],
+    ['Transfer message', `<span style="font-family:monospace;">${escapeHtml(transferContent(d.code, d.kind))}</span>`],
+    ['Contact', `${escapeHtml(d.contact_name)} · ${escapeHtml(d.contact_email)} · ${escapeHtml(d.contact_phone ?? '')}`],
+  ])
+  const to = process.env.ADMIN_EMAIL
+  if (!to) return
+  await send(
+    to,
+    `[Expats Da Nang] New ${d.kind} order ${d.code} — ${d.title}`,
+    layout({
+      heading: 'New paid submission (awaiting payment)',
+      intro: 'When the transfer reaches the account, mark it paid in the admin Submissions tab.',
+      body,
+      cta: { label: 'Open admin', href: `${siteUrl()}/admin` },
+    }),
+    FROM_NOREPLY
+  )
+}
+
+/** To the business: payment confirmed, in review. */
+export async function sendOrderPaid(d: OrderEmailData) {
+  await send(
+    d.contact_email,
+    `Payment received — order ${d.code}`,
+    layout({
+      heading: 'Payment received',
+      intro: `Hi ${escapeHtml(d.contact_name)}, we received ${formatVnd(d.amount_vnd)} for order ${escapeHtml(d.code)}.`,
+      body: `<p style="margin:0;">Your ${d.kind === 'listing' ? 'listing' : 'guide'} “${escapeHtml(d.title)}” is now in review. We usually publish within ${REVIEW_TIME} and will email you the link.</p>`,
+      cta: { label: 'View your order', href: orderUrl(d.id) },
+    })
+  )
+}
+
+/** To the business: it is live. */
+export async function sendOrderPublished(d: OrderEmailData & { public_path: string; expires_at: string }) {
+  const until = new Date(d.expires_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })
+  const url = `${siteUrl()}${d.public_path}`
+  await send(
+    d.contact_email,
+    `You're live on Expats Da Nang — ${d.title}`,
+    layout({
+      heading: 'Published',
+      intro: `Hi ${escapeHtml(d.contact_name)}, “${escapeHtml(d.title)}” is now live.`,
+      body: `<p style="margin:0;">It stays published until <strong>${escapeHtml(until)}</strong>. If anything needs correcting, reply to this email.</p>`,
+      cta: { label: 'See it on the site', href: url },
+    })
+  )
+}
+
+/** To the business: declined, with the reason. */
+export async function sendOrderRejected(d: OrderEmailData & { note: string; wasPaid: boolean }) {
+  const refund = d.wasPaid
+    ? `<p style="margin:16px 0 0;">You paid for this order, so we will refund ${formatVnd(d.amount_vnd)} in full to the account it came from. If you would rather fix the issue and resubmit, reply to this email instead.</p>`
+    : ''
+  await send(
+    d.contact_email,
+    `About your order ${d.code}`,
+    layout({
+      heading: 'Submission not approved',
+      intro: `Hi ${escapeHtml(d.contact_name)}, we could not publish “${escapeHtml(d.title)}”.`,
+      body: `<p style="margin:0;white-space:pre-line;"><strong>Reason:</strong> ${escapeHtml(d.note)}</p>${refund}`,
+      cta: { label: 'View your order', href: orderUrl(d.id) },
+    })
+  )
+}

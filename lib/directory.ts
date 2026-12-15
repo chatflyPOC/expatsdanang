@@ -57,6 +57,29 @@ export async function getBusinessBySlug(slug: string): Promise<Business | null> 
 }
 
 /**
+ * Whether a listing was researched by us ('editorial') or submitted and paid
+ * for by the owner ('owner').
+ *
+ * Fetched apart from PUBLIC_COLUMNS on purpose: the column arrives with
+ * migration 011, and adding it to the shared select would empty every
+ * directory page if the code ever deployed before the migration ran. Any
+ * failure reads as 'editorial', which only means the owner note is not shown.
+ */
+export async function getListingSource(id: string): Promise<'editorial' | 'owner'> {
+  try {
+    const { data, error } = await createAdminClient()
+      .from('businesses')
+      .select('listing_source')
+      .eq('id', id)
+      .single()
+    if (error || !data) return 'editorial'
+    return (data as { listing_source: string }).listing_source === 'owner' ? 'owner' : 'editorial'
+  } catch {
+    return 'editorial'
+  }
+}
+
+/**
  * Other published places in the same category, district first.
  *
  * Ordering happens in SQL rather than by scoring in JS (as the motorbike page

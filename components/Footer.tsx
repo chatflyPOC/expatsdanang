@@ -16,6 +16,7 @@ const RESOURCES = [
   { label: 'FAQ', href: '/faq' },
   { label: 'About', href: '/about' },
   { label: 'Get Help', href: '/get-help' },
+  { label: 'List your business', href: '/advertise' },
 ]
 
 export function Footer() {
