@@ -9,7 +9,7 @@ import { PACKAGES, REVIEW_TIME, formatUsd, formatVnd, usdToVnd, AdvertisePackage
 export const metadata: Metadata = pageMetadata({
   title: 'List Your Business on Expats Da Nang',
   description:
-    'Reach foreigners living in Da Nang. List your business in the expat directory for $5 or publish a sponsored guide for $10 — each stays live for 12 months.',
+    'Reach foreigners living in Da Nang. List your business in the expat directory for $5 or publish a sponsored guide for $15 — each stays live for 12 months.',
   path: '/advertise',
   keywords: ['advertise to expats Da Nang', 'list business Da Nang', 'expat directory listing', 'sponsored guide Da Nang'],
 })

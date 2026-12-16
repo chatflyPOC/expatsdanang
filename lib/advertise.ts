@@ -41,7 +41,7 @@ export const PACKAGES: Record<SubmissionKind, AdvertisePackage> = {
   guide: {
     kind: 'guide',
     name: 'Sponsored guide',
-    priceUsd: 10,
+    priceUsd: 15,
     durationMonths: 12,
     formPath: '/advertise/guide',
   },

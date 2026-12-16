@@ -9,7 +9,7 @@ import { OrderSummary } from '@/components/advertise/FormParts'
 export const metadata: Metadata = {
   ...pageMetadata({
     title: 'Submit a Sponsored Guide',
-    description: 'Publish a sponsored guide in the Expats Da Nang Guides section for $10 a year.',
+    description: 'Publish a sponsored guide in the Expats Da Nang Guides section for $15 a year.',
     path: '/advertise/guide',
   }),
   robots: { index: false, follow: true },
