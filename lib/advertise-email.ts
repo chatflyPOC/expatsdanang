@@ -36,10 +36,12 @@ export interface OrderEmailData {
 const NO_INVOICE_NOTE =
   'Prices are final: no VAT is added, and we do not issue VAT invoices (không xuất hoá đơn VAT).'
 
+function button(label: string, href: string) {
+  return `<p style="margin:24px 0 0;"><a href="${escapeHtml(href)}" style="display:inline-block;background:#1D9E75;color:#fff;text-decoration:none;font-size:14px;font-weight:600;padding:10px 22px;border-radius:20px;">${escapeHtml(label)}</a></p>`
+}
+
 function layout(opts: { heading: string; intro: string; body: string; cta?: { label: string; href: string } }) {
-  const cta = opts.cta
-    ? `<p style="margin:24px 0 0;"><a href="${escapeHtml(opts.cta.href)}" style="display:inline-block;background:#1D9E75;color:#fff;text-decoration:none;font-size:14px;font-weight:600;padding:10px 22px;border-radius:20px;">${escapeHtml(opts.cta.label)}</a></p>`
-    : ''
+  const cta = opts.cta ? button(opts.cta.label, opts.cta.href) : ''
   return `<!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
 <body style="margin:0;padding:0;background:#F3F4F6;font-family:Arial,sans-serif;">
@@ -73,9 +75,26 @@ function priceLine(d: OrderEmailData): string {
   return `${formatVnd(d.amount_vnd)} <span style="color:#6B7280;font-weight:400;">(${formatUsd(d.price_usd)})</span>`
 }
 
-async function send(to: string, subject: string, html: string, from = FROM_HELLO) {
-  const { error } = await getResend().emails.send({ from, to, subject, html })
-  if (error) console.error('[advertise-email]', subject, error)
+/**
+ * Never throws: the action that triggers an email (payment, publishing) has
+ * already happened by then. Returns whether Resend accepted the message.
+ */
+async function send(to: string, subject: string, html: string, from = FROM_HELLO): Promise<boolean> {
+  if (!process.env.RESEND_API_KEY) {
+    console.error('[advertise-email] RESEND_API_KEY is not set; not sent:', subject)
+    return false
+  }
+  try {
+    const { error } = await getResend().emails.send({ from, to, subject, html })
+    if (error) {
+      console.error('[advertise-email]', subject, error)
+      return false
+    }
+    return true
+  } catch (e) {
+    console.error('[advertise-email]', subject, e)
+    return false
+  }
 }
 
 /** To the business: order placed, here is how to pay. */
@@ -151,20 +170,49 @@ export async function sendOrderPaid(d: OrderEmailData) {
   )
 }
 
-/** To the business: it is live. */
-export async function sendOrderPublished(d: OrderEmailData & { public_path: string; expires_at: string }) {
-  const until = new Date(d.expires_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })
+export type PublishedEmailData = OrderEmailData & { public_path: string; expires_at: string }
+
+/** Subject and HTML of the approval email, separate from sending so it can be previewed. */
+export function orderPublishedEmail(d: PublishedEmailData) {
+  const until = new Date(d.expires_at).toLocaleDateString('en-GB', {
+    day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Ho_Chi_Minh',
+  })
   const url = `${siteUrl()}${d.public_path}`
-  await send(
-    d.contact_email,
-    `You're live on Expats Da Nang — ${d.title}`,
-    layout({
-      heading: 'Published',
-      intro: `Hi ${escapeHtml(d.contact_name)}, “${escapeHtml(d.title)}” is now live.`,
-      body: `<p style="margin:0;">It stays published until <strong>${escapeHtml(until)}</strong>. If anything needs correcting, reply to this email.</p>`,
-      cta: { label: 'See it on the site', href: url },
-    })
-  )
+  const thing = d.kind === 'listing' ? 'listing' : 'guide'
+  const title = escapeHtml(d.title)
+  const where = d.kind === 'listing'
+    ? 'in the Expats Da Nang directory'
+    : 'as a sponsored guide in the Expats Da Nang guides section'
+  const corrections = d.kind === 'listing'
+    ? 'opening hours, phone number, photos or anything else'
+    : 'a fact, a link or a typo'
+
+  const body = `
+    ${rows([
+      [d.kind === 'listing' ? 'Business' : 'Article', title],
+      ['Link', `<a href="${escapeHtml(url)}" style="color:#1AA5D8;word-break:break-all;">${escapeHtml(url)}</a>`],
+      ['Online until', escapeHtml(until)],
+      ['Order', escapeHtml(d.code)],
+    ])}
+    ${button(`View your ${thing}`, url)}
+    <p style="margin:24px 0 0;">Thank you for choosing Expats Da Nang. ${d.kind === 'listing' ? `We're glad to have ${title} on the site` : "We're glad to publish your guide"}, and we hope it brings you new customers from the expat community here.</p>
+    <p style="margin:12px 0 0;">Feel free to share the link with your customers or on your social pages. If ${corrections} needs updating, just reply to this email and we'll fix it.</p>
+    <p style="margin:20px 0 0;">Thanks again,<br>The Expats Da Nang team</p>`
+
+  return {
+    subject: `Approved: “${d.title}” is now live on Expats Da Nang`,
+    html: layout({
+      heading: `Your ${thing} is approved`,
+      intro: `Hi ${escapeHtml(d.contact_name)}, good news: we've reviewed and approved your ${thing} “${title}”. It is now live ${where}.`,
+      body,
+    }),
+  }
+}
+
+/** To the business: approved and live, with the link. Returns whether it was sent. */
+export async function sendOrderPublished(d: PublishedEmailData) {
+  const { subject, html } = orderPublishedEmail(d)
+  return send(d.contact_email, subject, html)
 }
 
 /** To the business: declined, with the reason. */

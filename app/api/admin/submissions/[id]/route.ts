@@ -11,8 +11,9 @@ import {
 import { renderTiptapDoc } from '@/lib/tiptap-render'
 
 /**
- * Admin actions on a paid submission: confirm payment, publish, reject,
- * cancel, or keep notes. Every status change is conditional on the status the
+ * Admin actions on a paid submission: confirm payment, publish (which emails
+ * the business its approval and link), resend that email, reject, cancel, or
+ * keep notes. Every status change is conditional on the status the
  * admin was looking at, so a double click cannot publish twice.
  */
 
@@ -28,11 +29,14 @@ type Submission = {
   contact_email: string
   contact_phone: string | null
   payload: Record<string, unknown>
+  public_path: string | null
+  expires_at: string | null
 }
 
 type Action =
   | { action: 'mark_paid'; payment_ref?: string }
   | { action: 'publish' }
+  | { action: 'resend_published_email' }
   | { action: 'reject'; note: string }
   | { action: 'cancel' }
   | { action: 'notes'; admin_notes: string }
@@ -215,8 +219,15 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
           return conflict()
         }
         for (const path of created.revalidate) revalidatePath(path)
-        await sendOrderPublished({ ...emailData(s), public_path: created.path, expires_at: expires.toISOString() })
-        return NextResponse.json({ submission: row })
+        const emailed = await sendOrderPublished({ ...emailData(s), public_path: created.path, expires_at: expires.toISOString() })
+        return NextResponse.json({ submission: row, emailed })
+      }
+
+      case 'resend_published_email': {
+        if (s.status !== 'published' || !s.public_path || !s.expires_at) return conflict()
+        const emailed = await sendOrderPublished({ ...emailData(s), public_path: s.public_path, expires_at: s.expires_at })
+        if (!emailed) return NextResponse.json({ error: 'The email could not be sent — check the Resend logs.' }, { status: 502 })
+        return NextResponse.json({ submission: s, emailed })
       }
 
       case 'reject': {

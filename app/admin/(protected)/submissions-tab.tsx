@@ -48,7 +48,8 @@ const fmt = (iso: string | null) =>
 
 const titleOf = (s: Submission) => String((s.kind === 'listing' ? s.payload.name : s.payload.title) ?? '(untitled)')
 
-async function act(id: string, body: Record<string, unknown>): Promise<Submission> {
+/** `emailed` is set by actions that email the business: whether Resend accepted it. */
+async function act(id: string, body: Record<string, unknown>): Promise<{ submission: Submission; emailed?: boolean }> {
   const res = await fetch(`/api/admin/submissions/${id}`, {
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json' },
@@ -56,7 +57,7 @@ async function act(id: string, body: Record<string, unknown>): Promise<Submissio
   })
   const json = await res.json().catch(() => ({}))
   if (!res.ok) throw new Error(json.error || `Failed (${res.status})`)
-  return json.submission as Submission
+  return { submission: json.submission as Submission, emailed: json.emailed }
 }
 
 export function SubmissionsTab() {
@@ -100,7 +101,14 @@ export function SubmissionsTab() {
     : r.status === filter
   )
 
-  const replace = (s: Submission) => setRows((prev) => prev.map((r) => (r.id === s.id ? s : r)))
+  // Shown at the top of the tab: after publishing, the row leaves "Needs action" and its panel closes.
+  const [banner, setBanner] = useState<{ ok: boolean; text: string } | null>(null)
+
+  const replace = (s: Submission, emailed?: boolean) => {
+    setRows((prev) => prev.map((r) => (r.id === s.id ? s : r)))
+    if (emailed === true) setBanner({ ok: true, text: `Approval email with the link sent to ${s.contact_email} for “${titleOf(s)}”.` })
+    if (emailed === false) setBanner({ ok: false, text: `“${titleOf(s)}” is published, but the approval email to ${s.contact_email} could not be sent. Open it under Published and use “Send approval email again”, or send them the link yourself.` })
+  }
 
   const FILTERS: { id: Filter; label: string }[] = [
     { id: 'action', label: 'Needs action' },
@@ -134,9 +142,15 @@ export function SubmissionsTab() {
 
       <p className="text-xs text-gray-500">
         Check the Techcombank account for transfers whose message carries the order code, then mark the
-        order paid. Publishing creates the directory listing or guide and emails the business.
+        order paid. Publishing creates the directory listing or guide and emails the business its approval, the link and a thank-you.
       </p>
 
+      {banner && (
+        <div className={clsx('flex items-start gap-3 text-sm rounded-lg p-3', banner.ok ? 'bg-green-50 text-green-800' : 'bg-amber-50 text-amber-800')}>
+          <p className="flex-1">{banner.text}</p>
+          <button onClick={() => setBanner(null)} className="text-xs opacity-70 hover:opacity-100">Dismiss</button>
+        </div>
+      )}
       {loadError && (
         <p className="text-sm text-red-600 bg-red-50 rounded-lg p-3">
           {loadError}. If the table is missing, apply supabase/migrations/011_paid_submissions.sql.
@@ -177,7 +191,7 @@ export function SubmissionsTab() {
   )
 }
 
-function Detail({ s, onChange }: { s: Submission; onChange: (s: Submission) => void }) {
+function Detail({ s, onChange }: { s: Submission; onChange: (s: Submission, emailed?: boolean) => void }) {
   const [busy, setBusy] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [paymentRef, setPaymentRef] = useState('')
@@ -190,7 +204,8 @@ function Detail({ s, onChange }: { s: Submission; onChange: (s: Submission) => v
     setBusy(name)
     setError(null)
     try {
-      onChange(await act(s.id, body))
+      const { submission, emailed } = await act(s.id, body)
+      onChange(submission, emailed)
       setShowReject(false)
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Failed')
@@ -233,6 +248,15 @@ function Detail({ s, onChange }: { s: Submission; onChange: (s: Submission) => v
             . Edit it in the {s.kind === 'listing' ? 'Directory' : 'Guides'} tab.
           </p>
         )}
+        {s.status === 'published' && s.public_path && (
+          <button
+            disabled={!!busy}
+            onClick={() => run('resend', { action: 'resend_published_email' }, `Email the approval and link to ${s.contact_email} again?`)}
+            className={clsx(btn, 'border border-[#D1D5DB] text-gray-600 hover:bg-gray-50')}
+          >
+            {busy === 'resend' && <Loader2 size={12} className="animate-spin" />} Send approval email again
+          </button>
+        )}
 
         {(s.status === 'pending_payment' || s.status === 'cancelled') && (
           <div className="flex flex-wrap items-center gap-2">
@@ -256,7 +280,7 @@ function Detail({ s, onChange }: { s: Submission; onChange: (s: Submission) => v
           {s.status === 'paid' && (
             <button
               disabled={!!busy}
-              onClick={() => run('publish', { action: 'publish' }, `Publish “${titleOf(s)}” on the site now? The business gets an email with the link.`)}
+              onClick={() => run('publish', { action: 'publish' }, `Publish “${titleOf(s)}” on the site now? ${s.contact_email} gets an approval email with the link.`)}
               className={clsx(btn, 'bg-[#1D9E75] text-white hover:bg-[#0F6E56]')}
             >
               {busy === 'publish' && <Loader2 size={12} className="animate-spin" />} Publish
