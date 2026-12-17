@@ -2,7 +2,7 @@ import Link from 'next/link'
 import { clsx } from 'clsx'
 import { ArrowRight, Check, ExternalLink, MapPin } from 'lucide-react'
 import { CATEGORY_COLORS, getGuide } from '@/lib/guides'
-import { formatDuration, tiktokProfileUrl, type PublicVideo } from '@/lib/videos'
+import { formatDuration, primaryTopic, storyPath, tiktokProfileUrl, type PublicVideo } from '@/lib/videos'
 import { TikTokPlayer } from './TikTokPlayer'
 
 interface VideoCardProps {
@@ -49,6 +49,7 @@ export function VideoCard({
           handle={video.creator_handle}
           thumbnailUrl={video.thumbnail_url}
           durationSeconds={video.duration_seconds}
+          topic={primaryTopic(video)}
         />
         <a
           href={video.tiktok_url}
@@ -78,7 +79,9 @@ export function VideoCard({
           )}
         </div>
 
-        <Heading className="text-lg sm:text-xl font-semibold text-gray-900 leading-snug">{video.title}</Heading>
+        <Heading className="text-lg sm:text-xl font-semibold text-gray-900 leading-snug">
+          <Link href={storyPath(video.slug)} className="hover:text-[#0F6E56]">{video.title}</Link>
+        </Heading>
 
         <p className="mt-1.5 text-sm text-gray-500">
           Video by{' '}

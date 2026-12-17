@@ -117,6 +117,137 @@ export function tiktokProfileUrl(handle: string): string {
   return `https://www.tiktok.com/@${handle}`
 }
 
+/** The bare player URL, for structured data (no autoplay or UI parameters). */
+export function tiktokEmbedUrl(id: string): string {
+  return `https://www.tiktok.com/player/v1/${id}`
+}
+
+/** Each story's own page. */
+export function storyPath(slug: string): string {
+  return `/stories/${slug}`
+}
+
+/**
+ * The generated 1200×630 thumbnail for a story (app/stories/[slug]/thumbnail.png).
+ *
+ * The image is served with a long immutable cache, so the URL carries the row's
+ * `updated_at`: editing the title in the admin produces a new URL instead of a
+ * stale cached picture.
+ */
+export function storyThumbnailPath(video: Pick<Video, 'slug' | 'updated_at'>): string {
+  const version = Math.floor(new Date(video.updated_at).getTime() / 1000) || 0
+  return `/stories/${video.slug}/thumbnail.png?v=${version}`
+}
+
+/** 47 → "PT47S", 125 → "PT2M5S" (ISO 8601, for VideoObject). */
+export function isoDuration(seconds: number | null | undefined): string | undefined {
+  if (!seconds || seconds <= 0) return undefined
+  const total = Math.round(seconds)
+  const h = Math.floor(total / 3600)
+  const m = Math.floor((total % 3600) / 60)
+  const s = total % 60
+  return `PT${h ? `${h}H` : ''}${m ? `${m}M` : ''}${s || (!h && !m) ? `${s}S` : ''}`
+}
+
+/** "2026-10-16" → "16 Oct 2026". */
+export function formatPostedDate(date: string | null | undefined): string | null {
+  if (!date) return null
+  const d = new Date(`${date}T00:00:00Z`)
+  if (Number.isNaN(d.getTime())) return null
+  return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
+}
+
+/**
+ * Story topics: what a visitor filters by on /stories, and what picks a story's
+ * poster colours.
+ *
+ * Categories alone are too coarse for this: most expat stories are filed under
+ * Lifestyle, which made a filter of "Lifestyle (30)" useless and a grid of the
+ * same colour. Topics come from the guides a story is tagged with, so one story
+ * can sit under several ("Cost of living" and "Housing"), plus its category for
+ * the topics that have one.
+ */
+export type StoryTopic = 'cost' | 'housing' | 'community' | 'safety' | 'health' | 'transport' | 'moving' | 'daily'
+
+export const STORY_TOPICS: { id: StoryTopic; label: string }[] = [
+  { id: 'cost', label: 'Cost of living' },
+  { id: 'housing', label: 'Housing' },
+  { id: 'community', label: 'Friends & community' },
+  { id: 'safety', label: 'Safety' },
+  { id: 'health', label: 'Health' },
+  { id: 'transport', label: 'Getting around' },
+  { id: 'moving', label: 'Moving here' },
+  { id: 'daily', label: 'Daily life' },
+]
+
+const TOPIC_GUIDES: Partial<Record<StoryTopic, string[]>> = {
+  cost: ['cost-of-living-da-nang'],
+  housing: [
+    'apartment-for-rent-da-nang', 'house-for-rent-da-nang', 'furnished-apartment-da-nang-long-term',
+    'best-neighborhoods-da-nang-expats', 'best-neighborhoods-expats-da-nang',
+  ],
+  community: ['making-friends-in-da-nang', 'da-nang-expat-groups-meetups'],
+  safety: ['is-da-nang-safe'],
+  health: ['healthcare-da-nang'],
+  transport: ['getting-around-da-nang', 'motorbike-rental-da-nang', 'vietnamese-driving-licence-da-nang'],
+  moving: ['moving-to-da-nang', 'digital-nomad-da-nang', 'visa-options-da-nang'],
+  daily: ['living-in-da-nang', 'expat-life-da-nang', 'coworking-da-nang'],
+}
+
+const CATEGORY_TOPIC: Partial<Record<VideoCategory, StoryTopic>> = {
+  Housing: 'housing',
+  Health: 'health',
+  Transport: 'transport',
+  Visas: 'moving',
+}
+
+/** Every topic a story belongs to, in STORY_TOPICS order. Never empty. */
+export function storyTopics(video: Pick<Video, 'category' | 'guide_slugs'>): StoryTopic[] {
+  const found = new Set<StoryTopic>()
+  const fromCategory = CATEGORY_TOPIC[video.category]
+  if (fromCategory) found.add(fromCategory)
+  for (const [topic, guides] of Object.entries(TOPIC_GUIDES) as [StoryTopic, string[]][]) {
+    if (video.guide_slugs.some((g) => guides.includes(g))) found.add(topic)
+  }
+  if (found.size === 0) found.add('daily')
+  return STORY_TOPICS.map((t) => t.id).filter((id) => found.has(id))
+}
+
+/**
+ * The one topic a story is shown as. Its own category wins when it has a topic
+ * (a Housing story is housing even if it mentions costs); otherwise the most
+ * specific guide tag, with "Daily life" last.
+ */
+export function primaryTopic(video: Pick<Video, 'category' | 'guide_slugs'>): StoryTopic {
+  const fromCategory = CATEGORY_TOPIC[video.category]
+  if (fromCategory) return fromCategory
+  const topics = storyTopics(video)
+  for (const id of ['health', 'cost', 'safety', 'community', 'transport', 'moving', 'daily', 'housing'] as StoryTopic[]) {
+    if (topics.includes(id)) return id
+  }
+  return 'daily'
+}
+
+export function topicLabel(topic: StoryTopic): string {
+  return STORY_TOPICS.find((t) => t.id === topic)?.label ?? 'Daily life'
+}
+
+/**
+ * Poster colours per topic, used when a story has no uploaded image. Hex values
+ * because the same palette feeds the generated thumbnail, where Tailwind
+ * classes do not exist.
+ */
+export const TOPIC_PALETTE: Record<StoryTopic, { from: string; via: string; to: string; glow: string }> = {
+  cost: { from: '#F5A623', via: '#D9772B', to: '#5A2E14', glow: '#FFE08A' },
+  housing: { from: '#1D9E75', via: '#0F6E56', to: '#0A3A5C', glow: '#5DE0B5' },
+  community: { from: '#8B5CF6', via: '#5B3DC4', to: '#221A5C', glow: '#C9B5FF' },
+  safety: { from: '#14B8A6', via: '#0E7C86', to: '#0B3B4F', glow: '#8FF0E2' },
+  health: { from: '#E25D5D', via: '#A63A50', to: '#3A1F4A', glow: '#FFB3A7' },
+  transport: { from: '#3B82F6', via: '#2556B8', to: '#13235C', glow: '#9CC3FF' },
+  moving: { from: '#1AA5D8', via: '#1B6FA8', to: '#0A3A5C', glow: '#A8E6FF' },
+  daily: { from: '#F08A5D', via: '#C2547A', to: '#3B2A6B', glow: '#FFD08A' },
+}
+
 /** 47 → "0:47", 125 → "2:05". */
 export function formatDuration(seconds: number | null | undefined): string | null {
   if (!seconds || seconds <= 0) return null
@@ -160,6 +291,9 @@ export function slugify(value: string): string {
     .normalize('NFD')
     .replace(/[̀-ͯ]/g, '')
     .replace(/đ/gi, 'd')
+    // "Expat's" → "expats", "$1,000" → "1000", rather than "expat-s" and "1-000".
+    .replace(/['’]/g, '')
+    .replace(/(\d),(\d)/g, '$1$2')
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '')

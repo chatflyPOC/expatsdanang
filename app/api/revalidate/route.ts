@@ -28,8 +28,9 @@ const REVALIDATABLE: Record<string, string[]> = {
   // listing would not reach the homepage for up to 24 hours.
   directory: ['/', '/directory', ...CATEGORIES.map((c) => `/directory/${c.slug}`), '/sitemap.xml'],
   // Guide pages render per request (they read cookies), so their video strips
-  // are always current; only the ISR-cached hub and sitemap need dropping.
-  videos: ['/stories', '/sitemap.xml'],
+  // are always current. The hub, every story page ('/stories/[slug]' as a page
+  // pattern drops them all), the homepage strip and the sitemap are ISR-cached.
+  videos: ['/stories', '/stories/[slug]', '/', '/sitemap.xml'],
 }
 
 async function requireAdmin() {
@@ -61,6 +62,7 @@ export async function POST(req: NextRequest) {
     )
   }
 
-  paths.forEach((p) => revalidatePath(p))
+  // A route pattern ('/stories/[slug]') needs the type argument; a literal path must not have one.
+  paths.forEach((p) => (p.includes('[') ? revalidatePath(p, 'page') : revalidatePath(p)))
   return NextResponse.json({ revalidated: paths })
 }

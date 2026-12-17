@@ -1,7 +1,7 @@
 'use client'
 import { useState } from 'react'
 import { Play } from 'lucide-react'
-import { formatDuration, tiktokPlayerUrl } from '@/lib/videos'
+import { formatDuration, TOPIC_PALETTE, tiktokPlayerUrl, type StoryTopic } from '@/lib/videos'
 
 interface TikTokPlayerProps {
   tiktokId: string
@@ -9,6 +9,10 @@ interface TikTokPlayerProps {
   handle: string
   thumbnailUrl?: string | null
   durationSeconds?: number | null
+  /** Picks the poster colours when there is no uploaded image. */
+  topic?: StoryTopic
+  /** Print the title on the fallback poster (off where the title is the heading right above). */
+  showTitle?: boolean
 }
 
 /**
@@ -19,9 +23,10 @@ interface TikTokPlayerProps {
  * video. A guide with three videos then costs nothing until one is played,
  * which is what keeps the guides' load performance where it is.
  */
-export function TikTokPlayer({ tiktokId, title, handle, thumbnailUrl, durationSeconds }: TikTokPlayerProps) {
+export function TikTokPlayer({ tiktokId, title, handle, thumbnailUrl, durationSeconds, topic, showTitle = true }: TikTokPlayerProps) {
   const [playing, setPlaying] = useState(false)
   const duration = formatDuration(durationSeconds)
+  const palette = TOPIC_PALETTE[topic ?? 'housing']
 
   return (
     <div className="relative w-full aspect-[9/16] rounded-2xl overflow-hidden bg-[#0A3A5C] shadow-[0_10px_30px_-18px_rgba(10,58,92,0.6)]">
@@ -52,12 +57,18 @@ export function TikTokPlayer({ tiktokId, title, handle, thumbnailUrl, durationSe
               className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
             />
           ) : (
-            <span aria-hidden className="absolute inset-0 bg-gradient-to-br from-[#1D9E75] via-[#0F6E56] to-[#0A3A5C]">
-              <span className="absolute -top-10 -right-10 w-40 h-40 rounded-full bg-[#1AA5D8]/30 blur-2xl" />
-              <span className="absolute bottom-16 -left-8 w-32 h-32 rounded-full bg-[#F5A623]/25 blur-2xl" />
-              <span className="absolute inset-x-5 top-6 text-white/90 text-sm font-semibold leading-snug line-clamp-4">
-                {title}
-              </span>
+            <span
+              aria-hidden
+              className="absolute inset-0"
+              style={{ backgroundImage: `linear-gradient(135deg, ${palette.from}, ${palette.via} 55%, ${palette.to})` }}
+            >
+              <span className="absolute -top-10 -right-10 w-40 h-40 rounded-full blur-2xl opacity-40" style={{ backgroundColor: palette.glow }} />
+              <span className="absolute bottom-16 -left-8 w-32 h-32 rounded-full bg-white/20 blur-2xl" />
+              {showTitle && (
+                <span className="absolute inset-x-5 top-6 text-white/90 text-sm font-semibold leading-snug line-clamp-4">
+                  {title}
+                </span>
+              )}
             </span>
           )}
 

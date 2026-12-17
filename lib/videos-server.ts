@@ -1,6 +1,6 @@
 import { cache } from 'react'
 import { createAdminClient } from '@/lib/supabase/server'
-import { PublicVideo, Video, VIDEO_PUBLIC_COLUMNS } from '@/lib/videos'
+import { primaryTopic, PublicVideo, storyTopics, Video, VIDEO_PUBLIC_COLUMNS } from '@/lib/videos'
 
 /**
  * Server-side reads for the video sections.
@@ -78,21 +78,81 @@ export async function getVideosForGuide(guideSlug: string, limit = 3): Promise<P
   }
 }
 
-/** How many videos are live and when the newest change was, for the sitemap. */
-export async function getVideosSitemapInfo(): Promise<{ count: number; lastModified: Date | null }> {
+/** One published story by slug, or null. Cached so the page and its metadata share the query. */
+export const getPublishedVideoBySlug = cache(async (slug: string): Promise<PublicVideo | null> => {
   try {
     const { data, error } = await createAdminClient()
       .from('videos')
-      .select('updated_at')
+      .select(VIDEO_PUBLIC_COLUMNS)
+      .eq('status', 'published')
+      .eq('slug', slug)
+      .maybeSingle()
+    if (error) {
+      console.error('[videos] getPublishedVideoBySlug:', error.message)
+      return null
+    }
+    if (!data) return null
+    const [video] = await attachPlaces([data as unknown as Video])
+    return video
+  } catch {
+    return null
+  }
+})
+
+/**
+ * Other stories to show under a story: same topic first, then the rest, in the
+ * usual order. Reuses the cached full list, which the story pages already need
+ * for nothing else, so it costs one query per render at most.
+ */
+export async function getRelatedVideos(video: PublicVideo, limit = 3): Promise<PublicVideo[]> {
+  const others = (await getPublishedVideos()).filter((v) => v.id !== video.id)
+  const topic = primaryTopic(video)
+  const sameTopic = others.filter((v) => storyTopics(v).includes(topic))
+  const rest = others.filter((v) => !storyTopics(v).includes(topic))
+  return [...sameTopic, ...rest].slice(0, limit)
+}
+
+/** The first `limit` published stories in display order, for the homepage strip. */
+export async function getTopVideos(limit = 4): Promise<PublicVideo[]> {
+  try {
+    const { data, error } = await createAdminClient()
+      .from('videos')
+      .select(VIDEO_PUBLIC_COLUMNS)
+      .eq('status', 'published')
+      .order('featured', { ascending: false })
+      .order('sort_order', { ascending: true })
+      .order('created_at', { ascending: false })
+      .limit(limit)
+    if (error) {
+      console.error('[videos] getTopVideos:', error.message)
+      return []
+    }
+    return (data as unknown as Video[] | null ?? []).map((v) => ({ ...v, place: null }))
+  } catch {
+    return []
+  }
+}
+
+/** The columns the sitemap needs for each story page and its <video:video> entry. */
+export type VideoSitemapRow = Pick<
+  Video,
+  'slug' | 'title' | 'bullets' | 'tiktok_id' | 'duration_seconds' | 'posted_at' | 'created_at' | 'updated_at'
+>
+
+/** Every published story, for the sitemap. Empty if the database cannot be reached. */
+export async function getVideoSitemapRows(): Promise<VideoSitemapRow[]> {
+  try {
+    const { data, error } = await createAdminClient()
+      .from('videos')
+      .select('slug, title, bullets, tiktok_id, duration_seconds, posted_at, created_at, updated_at')
       .eq('status', 'published')
       .order('updated_at', { ascending: false })
     if (error) {
       console.error('[sitemap] videos query failed:', error.message)
-      return { count: 0, lastModified: null }
+      return []
     }
-    const rows = (data as { updated_at: string }[] | null) ?? []
-    return { count: rows.length, lastModified: rows[0] ? new Date(rows[0].updated_at) : null }
+    return (data as VideoSitemapRow[] | null) ?? []
   } catch {
-    return { count: 0, lastModified: null }
+    return []
   }
 }

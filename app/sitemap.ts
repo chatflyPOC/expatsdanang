@@ -4,7 +4,8 @@ import { GUIDES } from '@/lib/guides'
 import { SITE } from '@/lib/seo'
 import { createAdminClient } from '@/lib/supabase/server'
 import { getBusinessSitemapRows, getCategoryCounts } from '@/lib/directory'
-import { getVideosSitemapInfo } from '@/lib/videos-server'
+import { getVideoSitemapRows } from '@/lib/videos-server'
+import { storyPath, storyThumbnailPath, tiktokEmbedUrl } from '@/lib/videos'
 import { CATEGORIES } from '@/types/directory'
 
 /**
@@ -74,6 +75,16 @@ async function getSponsoredGuideRows(): Promise<{ slug: string; updated_at: stri
   }
 }
 
+/** Next's sitemap serializer does not escape video fields, and titles carry "&". */
+function xmlEscape(value: string): string {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&apos;')
+}
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const now = new Date()
   const [
@@ -81,13 +92,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     businessRows,
     categoryCounts,
     sponsoredGuides,
-    videoInfo,
+    videoRows,
   ] = await Promise.all([
     getListingRows(),
     getBusinessSitemapRows(),
     getCategoryCounts(),
     getSponsoredGuideRows(),
-    getVideosSitemapInfo(),
+    getVideoSitemapRows(),
   ])
 
   const staticPages: MetadataRoute.Sitemap = [
@@ -103,10 +114,32 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ]
 
   // /stories is noindex while it has no published videos (see app/stories/page.tsx),
-  // so it joins the sitemap only once there is something on it.
+  // so it joins the sitemap only once there is something on it. Each story page
+  // carries a <video:video> entry: the page exists to show that one video, which
+  // is what Google needs before it will index a video from a page.
+  const storiesLastModified = videoRows[0] ? new Date(videoRows[0].updated_at) : now
   const videoPages: MetadataRoute.Sitemap =
-    videoInfo.count > 0
-      ? [{ url: `${SITE.url}/stories`, lastModified: videoInfo.lastModified ?? now, changeFrequency: 'weekly', priority: 0.7 }]
+    videoRows.length > 0
+      ? [
+          { url: `${SITE.url}/stories`, lastModified: storiesLastModified, changeFrequency: 'weekly', priority: 0.7 },
+          ...videoRows.map((v) => ({
+            url: `${SITE.url}${storyPath(v.slug)}`,
+            lastModified: new Date(v.updated_at),
+            changeFrequency: 'monthly' as const,
+            priority: 0.6,
+            videos: [
+              {
+                // Next writes these fields into the XML as-is, unescaped.
+                title: xmlEscape(v.title),
+                thumbnail_loc: xmlEscape(`${SITE.url}${storyThumbnailPath(v)}`),
+                description: xmlEscape(v.bullets.join(' ').slice(0, 2048) || v.title),
+                player_loc: xmlEscape(tiktokEmbedUrl(v.tiktok_id)),
+                ...(v.duration_seconds ? { duration: Math.round(v.duration_seconds) } : {}),
+                publication_date: v.posted_at ? `${v.posted_at}T00:00:00+07:00` : v.created_at,
+              },
+            ],
+          })),
+        ]
       : []
 
   // Category pages are the directory's search-intent landing pages

@@ -2,6 +2,7 @@ import { HeroSection } from '@/components/HeroSection'
 import { TrustBar, TrustBarFallback } from '@/components/TrustBar'
 import { FeaturedListings } from '@/components/FeaturedListings'
 import { ExploreDanang } from '@/components/ExploreDanang'
+import { HomeStories } from '@/components/videos/HomeStories'
 import { DirectoryMarquee } from '@/components/directory/DirectoryMarquee'
 import { ReviewsSection } from '@/components/ReviewsSection'
 import { ListBusinessBanner } from '@/components/ListBusinessBanner'
@@ -46,6 +47,7 @@ export default async function HomePage() {
       <FeaturedListings />
       <DirectoryMarquee />
       <ExploreDanang />
+      <HomeStories />
       <ReviewsSection reviews={reviews} />
       <ListBusinessBanner
         expatsHelped={expatsHelped}

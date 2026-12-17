@@ -3,7 +3,7 @@ import { useState, useEffect, useCallback, useMemo, useRef } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { clsx } from 'clsx'
 import {
-  Plus, Pencil, Trash2, Loader2, ToggleLeft, ToggleRight, Upload, X, Wand2, ExternalLink, Clapperboard,
+  Plus, Pencil, Trash2, Loader2, ToggleLeft, ToggleRight, Upload, X, Wand2, ExternalLink, Clapperboard, SearchCheck,
 } from 'lucide-react'
 import { GUIDES, CATEGORY_COLORS } from '@/lib/guides'
 import {
@@ -115,6 +115,49 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
   )
 }
 
+type PlayerProbe = { state: 'ok' | 'gone' | 'error'; detail?: string }
+
+/**
+ * Mounts one off-screen TikTok player and waits for its verdict. The player
+ * posts `onPlayerError` with errorType INVALID_VIDEO within a few seconds for a
+ * removed video; a video that loads posts no error, so silence until the
+ * timeout counts as playing.
+ */
+function probeTikTokPlayer(tiktokId: string, timeoutMs = 10_000): Promise<PlayerProbe> {
+  return new Promise((resolve) => {
+    const iframe = document.createElement('iframe')
+    iframe.src = `https://www.tiktok.com/player/v1/${tiktokId}?autoplay=0&muted=1`
+    iframe.setAttribute('aria-hidden', 'true')
+    iframe.tabIndex = -1
+    iframe.style.cssText = 'position:fixed;left:-10000px;top:0;width:325px;height:578px;border:0;pointer-events:none'
+
+    let settled = false
+    const finish = (result: PlayerProbe) => {
+      if (settled) return
+      settled = true
+      window.removeEventListener('message', onMessage)
+      clearTimeout(timer)
+      iframe.remove()
+      resolve(result)
+    }
+    const onMessage = (event: MessageEvent) => {
+      if (event.origin !== 'https://www.tiktok.com' || event.source !== iframe.contentWindow) return
+      let data: { type?: string; value?: { errorType?: string; errorCode?: number }; 'x-tiktok-player'?: boolean }
+      try {
+        data = typeof event.data === 'string' ? JSON.parse(event.data) : event.data
+      } catch {
+        return
+      }
+      if (!data?.['x-tiktok-player'] || data.type !== 'onPlayerError') return
+      const type = data.value?.errorType
+      finish(type === 'INVALID_VIDEO' ? { state: 'gone' } : { state: 'error', detail: type ?? `code ${data.value?.errorCode}` })
+    }
+    window.addEventListener('message', onMessage)
+    const timer = setTimeout(() => finish({ state: 'ok' }), timeoutMs)
+    document.body.appendChild(iframe)
+  })
+}
+
 export function VideosTab() {
   const supabase = useMemo(() => createClient(), [])
   const [rows, setRows] = useState<Row[]>([])
@@ -127,6 +170,8 @@ export function VideosTab() {
   const [saving, setSaving] = useState(false)
   const [saveError, setSaveError] = useState('')
   const [uploading, setUploading] = useState(false)
+  const [checking, setChecking] = useState(false)
+  const [checkMessage, setCheckMessage] = useState('')
   const fileRef = useRef<HTMLInputElement>(null)
 
   const load = useCallback(async () => {
@@ -337,6 +382,57 @@ export function VideosTab() {
     }
   }, [form, businesses])
 
+  /**
+   * Loads every published video in TikTok's own embed player, off-screen, and
+   * hides the ones the player reports as INVALID_VIDEO (deleted or never
+   * existed). It runs here in the admin's browser because that is the only
+   * reliable signal: TikTok's oEmbed answers 200 even for a made-up id, and its
+   * pages serve a bot check to servers. Only that definite error hides a story;
+   * anything else is listed for a manual look.
+   */
+  async function checkRemoved() {
+    const published = rows.filter((r) => r.status === 'published')
+    if (published.length === 0) return
+    setChecking(true)
+    setCheckMessage(`Checking 0 of ${published.length}…`)
+    const results: { row: Row; result: PlayerProbe }[] = []
+    const queue = [...published]
+    const worker = async () => {
+      for (let row = queue.shift(); row; row = queue.shift()) {
+        results.push({ row, result: await probeTikTokPlayer(row.tiktok_id) })
+        setCheckMessage(`Checking ${results.length} of ${published.length}…`)
+      }
+    }
+    await Promise.all(Array.from({ length: 5 }, worker))
+
+    const gone = results.filter((r) => r.result.state === 'gone')
+    const otherErrors = results.filter((r) => r.result.state === 'error')
+    const today = new Date().toISOString().slice(0, 10)
+    const supabase = createClient()
+    let hideFailed = 0
+    for (const { row } of gone) {
+      const note = `Auto-hidden ${today}: TikTok's player reports the video as removed (INVALID_VIDEO).`
+      const { error } = await supabase
+        .from('videos')
+        .update({ status: 'hidden', admin_notes: row.admin_notes ? `${note}\n${row.admin_notes}` : note })
+        .eq('id', row.id)
+      if (error) hideFailed++
+    }
+    if (gone.length > 0) {
+      await revalidatePublic('videos')
+      await load()
+    }
+
+    const parts = [`Checked ${results.length}: ${results.length - gone.length - otherErrors.length} play normally`]
+    if (gone.length) parts.push(`hid ${gone.length - hideFailed} removed: ${gone.map((g) => g.row.title).join('; ')}`)
+    if (hideFailed) parts.push(`${hideFailed} could not be hidden, try again`)
+    if (otherErrors.length) {
+      parts.push(`player error on ${otherErrors.map((e) => `${e.row.title} (${e.result.detail})`).join('; ')}, left published`)
+    }
+    setCheckMessage(parts.join(' · '))
+    setChecking(false)
+  }
+
   const filtered = rows.filter((r) => statusFilter === 'all' || r.status === statusFilter)
 
   return (
@@ -366,6 +462,15 @@ export function VideosTab() {
             View /stories <ExternalLink size={12} />
           </a>
           <button
+            onClick={checkRemoved}
+            disabled={checking}
+            title="Opens each published video in TikTok&apos;s player and hides the ones TikTok reports as removed. Takes about a minute."
+            className="flex items-center gap-1.5 text-xs font-medium border border-[#E5E7EB] text-gray-600 px-3 py-2 rounded-full hover:bg-gray-50 disabled:opacity-60"
+          >
+            {checking ? <Loader2 size={13} className="animate-spin" /> : <SearchCheck size={13} />}
+            {checking ? 'Checking…' : 'Check for removed videos'}
+          </button>
+          <button
             onClick={openNew}
             className="flex items-center gap-2 text-sm font-medium bg-[#1D9E75] text-white px-4 py-2 rounded-full hover:bg-[#0F6E56] transition-colors"
           >
@@ -373,6 +478,10 @@ export function VideosTab() {
           </button>
         </div>
       </div>
+
+      {checkMessage && (
+        <p className="text-xs text-gray-600 bg-gray-50 border border-[#E5E7EB] rounded-lg px-3 py-2">{checkMessage}</p>
+      )}
 
       {/* Editor */}
       {form && (

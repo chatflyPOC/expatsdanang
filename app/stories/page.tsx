@@ -2,10 +2,10 @@ import Link from 'next/link'
 import type { Metadata } from 'next'
 import { Clapperboard } from 'lucide-react'
 import { JsonLd } from '@/components/JsonLd'
-import { VideoCard } from '@/components/videos/VideoCard'
+import { StoryCard } from '@/components/videos/StoryCard'
 import { VideosBrowser } from '@/components/videos/VideosBrowser'
 import { absoluteUrl, breadcrumbLd, pageMetadata, SITE } from '@/lib/seo'
-import { VIDEO_CATEGORIES } from '@/lib/videos'
+import { STORY_TOPICS, storyPath, storyTopics } from '@/lib/videos'
 import { getPublishedVideos } from '@/lib/videos-server'
 
 // Hourly, plus on-demand revalidation from the admin Videos tab.
@@ -32,7 +32,8 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function VideosPage() {
   const videos = await getPublishedVideos()
-  const categories = VIDEO_CATEGORIES.filter((c) => videos.some((v) => v.category === c))
+  const topicsByVideo = new Map(videos.map((v) => [v.id, storyTopics(v)]))
+  const topics = STORY_TOPICS.filter((t) => videos.some((v) => topicsByVideo.get(v.id)!.includes(t.id)))
   const pageUrl = absoluteUrl('/stories')
 
   return (
@@ -59,34 +60,34 @@ export default async function VideosPage() {
                   '@type': 'ListItem',
                   position: i + 1,
                   name: v.title,
-                  url: `${pageUrl}#${v.slug}`,
+                  url: absoluteUrl(storyPath(v.slug)),
                 })),
               }]
             : []),
         ]}
       />
 
-      <div className="max-w-[960px] mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <div className="max-w-[1100px] mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="mb-10">
           <p className="text-xs font-semibold uppercase tracking-widest text-[#1D9E75] mb-3">Expat stories</p>
           <h1 className="text-3xl sm:text-4xl font-semibold text-gray-900 mb-4 leading-tight">
             Real experiences from expats in Da Nang
           </h1>
           <p className="text-gray-600 max-w-2xl leading-relaxed">
-            Expats who live here share what they have learned — where they go to the doctor, what they pay, how
-            they get around. Each story is a short video, and we sum it up in a few bullet points so you get the
-            lessons in seconds and press play when you want the full story. Where we have written a guide on the
-            topic, we link to it.
+            Expats who live here share what they have learned: what they pay, where they live, where they go to
+            the doctor, how they made friends. Each story is a short video from TikTok&apos;s #ExpatsDaNang, and we
+            sum it up in a few bullet points so you get the lessons in seconds and press play when you want the
+            full story. Where we have written a guide on the topic, we link to it.
           </p>
         </div>
 
         {videos.length > 0 ? (
           <VideosBrowser
-            categories={categories}
+            topics={topics}
             items={videos.map((video) => ({
               id: video.id,
-              category: video.category,
-              card: <VideoCard video={video} headingLevel={2} showCategory />,
+              topics: topicsByVideo.get(video.id)!,
+              card: <StoryCard video={video} headingLevel={2} />,
             }))}
           />
         ) : (

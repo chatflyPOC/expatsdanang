@@ -1,39 +1,40 @@
 'use client'
 import { useState } from 'react'
 import { clsx } from 'clsx'
-import type { VideoCategory } from '@/lib/videos'
+import type { StoryTopic } from '@/lib/videos'
 
 export interface VideoBrowserItem {
   id: string
-  category: VideoCategory
+  /** Every topic the story belongs to; it shows under each of them. */
+  topics: StoryTopic[]
   /** The card, rendered on the server and passed through as-is. */
   card: React.ReactNode
 }
 
 /**
- * Topic filter for /stories.
+ * Topic filter for the /stories grid.
  *
  * The cards arrive already rendered on the server and every one stays in the
  * HTML; the filter only hides the ones outside the chosen topic. Crawlers and
  * visitors without JavaScript therefore get every summary on the page.
  */
-export function VideosBrowser({ items, categories }: { items: VideoBrowserItem[]; categories: VideoCategory[] }) {
-  const [active, setActive] = useState<VideoCategory | 'all'>('all')
-  const count = (c: VideoCategory) => items.filter((i) => i.category === c).length
+export function VideosBrowser({ items, topics }: { items: VideoBrowserItem[]; topics: { id: StoryTopic; label: string }[] }) {
+  const [active, setActive] = useState<StoryTopic | 'all'>('all')
+  const count = (t: StoryTopic) => items.filter((i) => i.topics.includes(t)).length
 
   return (
     <div>
-      {categories.length > 1 && (
+      {topics.length > 1 && (
         <div className="flex flex-wrap gap-2 mb-8" role="group" aria-label="Filter videos by topic">
           <FilterChip label={`All (${items.length})`} active={active === 'all'} onClick={() => setActive('all')} />
-          {categories.map((c) => (
-            <FilterChip key={c} label={`${c} (${count(c)})`} active={active === c} onClick={() => setActive(c)} />
+          {topics.map((t) => (
+            <FilterChip key={t.id} label={`${t.label} (${count(t.id)})`} active={active === t.id} onClick={() => setActive(t.id)} />
           ))}
         </div>
       )}
-      <div className="space-y-6">
+      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {items.map((item) => (
-          <div key={item.id} hidden={active !== 'all' && item.category !== active}>
+          <div key={item.id} hidden={active !== 'all' && !item.topics.includes(active)} className="[&>*]:h-full">
             {item.card}
           </div>
         ))}
