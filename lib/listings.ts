@@ -70,21 +70,3 @@ export async function getFeaturedHousingListings(
     return []
   }
 }
-
-export async function getFeaturedMotorbikeListings(
-  limit = 4
-): Promise<MotorbikeListing[]> {
-  try {
-    const supabase = createAdminClient()
-    const { data } = await supabase
-      .from('motorbike_listings')
-      .select(MOTORBIKE_PUBLIC_COLUMNS)
-      .eq('status', 'available')
-      .order('featured', { ascending: false })
-      .order('created_at', { ascending: false })
-      .limit(limit)
-    return (data as MotorbikeListing[] | null) ?? []
-  } catch {
-    return []
-  }
-}
