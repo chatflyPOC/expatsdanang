@@ -1,8 +1,7 @@
 import Link from 'next/link'
 import { ArrowRight } from 'lucide-react'
 import { PACKAGES, formatUsd } from '@/lib/advertise'
-
-const WHATSAPP_GROUP_URL = 'https://chat.whatsapp.com/FRt3UeJfMw33rEpnBVC8XG'
+import { whatsappHref } from '@/lib/contact'
 
 interface Props {
   /** The site's own "expats helped" figure from site_stats, e.g. "200+". */
@@ -69,12 +68,12 @@ export function ListBusinessBanner({ expatsHelped, listings, categories }: Props
           </Link>{' '}
           or{' '}
           <a
-            href={WHATSAPP_GROUP_URL}
+            href={whatsappHref()}
             target="_blank"
             rel="noopener noreferrer"
             className="underline underline-offset-2 text-white hover:text-[#E1F5EE]"
           >
-            join our WhatsApp group
+            message us on WhatsApp
           </a>
           .
         </p>

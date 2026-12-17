@@ -26,7 +26,6 @@ const SLUG_TO_SERVICE: Record<string, string> = {
 const TIMELINES = ['ASAP', 'This week', 'This month', 'Just exploring']
 const CONTACT_PREFS = [
   { value: 'whatsapp', label: 'WhatsApp' },
-  { value: 'email', label: 'Email' },
   { value: 'telegram', label: 'Telegram' },
 ] as const
 
@@ -41,7 +40,7 @@ export function RequestForm() {
     resolver: zodResolver(serviceRequestSchema),
     defaultValues: {
       services: [],
-      contact_pref: 'email',
+      contact_pref: 'whatsapp',
     },
   })
 
@@ -62,6 +61,11 @@ export function RequestForm() {
       const saved = sessionStorage.getItem(SESSION_KEY)
       if (saved) {
         const parsed = JSON.parse(saved)
+        // Email is no longer offered: a draft saved with it falls back to the WhatsApp default.
+        if (parsed.contact_pref === 'email') {
+          delete parsed.contact_pref
+          delete parsed.contact_value
+        }
         Object.entries(parsed).forEach(([k, v]) => setValue(k as keyof ServiceRequestInput, v as string))
       }
     }
@@ -196,17 +200,9 @@ export function RequestForm() {
         />
         <Input
           required
-          label={
-            contactPref === 'whatsapp' ? 'WhatsApp number (with country code)' :
-            contactPref === 'email' ? 'Email address' :
-            'Telegram username'
-          }
-          placeholder={
-            contactPref === 'whatsapp' ? '+44 7700 900000' :
-            contactPref === 'email' ? 'you@example.com' :
-            '@yourusername'
-          }
-          type={contactPref === 'email' ? 'email' : 'text'}
+          label={contactPref === 'telegram' ? 'Telegram username' : 'WhatsApp number (with country code)'}
+          placeholder={contactPref === 'telegram' ? '@yourusername' : '+44 7700 900000'}
+          type="text"
           error={errors.contact_value?.message}
           {...register('contact_value')}
         />
