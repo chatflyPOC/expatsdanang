@@ -14,8 +14,9 @@ interface TikTokPlayerProps {
   /** Print the title on the fallback poster (off where the title is the heading right above). */
   showTitle?: boolean
   /**
-   * Load the player straight away and start the video, instead of waiting for
-   * a click on the poster. For a story's own page, where the video is the point.
+   * Start the video as soon as the page opens, when the visitor got here by
+   * clicking on the site (a story card). For a story's own page, where the
+   * video is the point. Visitors who land on the page directly get the poster.
    */
   autoPlay?: boolean
 }
@@ -35,22 +36,36 @@ type PlayerMessage = {
  * plain poster button and only mount the iframe once the visitor asks for the
  * video. A guide with three videos then costs nothing until one is played.
  *
+ * Autoplay on a story page needs the visitor to have clicked or tapped on the
+ * site already: arriving from a story card (a client-side navigation, so that
+ * activation carries over). Only then can the video start with sound. A visitor
+ * who lands on the page directly (from a search or a shared link) gets the
+ * poster instead: one press plays the video with sound, which beats a muted
+ * video plus a "Tap for sound" press, and the page does not pull in TikTok's
+ * ~9 MB of script and video for visitors and crawlers who never press play.
+ *
  * Sound: TikTok's player always starts an autoplayed video muted. Once it is
- * up we ask it to unmute, but only when the visitor has already clicked or
- * tapped on this page (pressed play, or arrived by clicking a story card, which
- * is a client-side navigation and keeps that activation). Browsers allow sound
- * then, and the iframe is delegated autoplay through `allow`. A visitor who
- * landed here straight from a search has not interacted yet, so the video plays
- * muted and a "Tap for sound" button sits over it. If a browser still refuses
- * and pauses the video when it is unmuted, it goes back to playing muted.
+ * playing we ask it to unmute; browsers allow that after a click or tap on the
+ * page, and the iframe is delegated autoplay through `allow`. If a browser
+ * still refuses and pauses the video when it is unmuted, it goes back to
+ * playing muted with a "Tap for sound" button over it.
  */
 export function TikTokPlayer({ tiktokId, title, handle, thumbnailUrl, durationSeconds, topic, showTitle = true, autoPlay = false }: TikTokPlayerProps) {
-  const [playing, setPlaying] = useState(autoPlay)
+  const [playing, setPlaying] = useState(false)
   // null until the player reports, so the button never flashes before it is known.
   const [muted, setMuted] = useState<boolean | null>(null)
   const iframeRef = useRef<HTMLIFrameElement>(null)
   const duration = formatDuration(durationSeconds)
   const palette = TOPIC_PALETTE[topic ?? 'housing']
+
+  // Autoplay only for a visitor who has interacted with the site. A browser-only
+  // fact, read once after mount: the server and hydration render the poster.
+  useEffect(() => {
+    if (autoPlay && navigator.userActivation?.hasBeenActive) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time read of a browser-only value
+      setPlaying(true)
+    }
+  }, [autoPlay])
 
   useEffect(() => {
     if (!playing) return
