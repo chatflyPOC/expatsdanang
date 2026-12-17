@@ -1,6 +1,6 @@
 'use client'
-import { useState } from 'react'
-import { Play } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { Play, VolumeX } from 'lucide-react'
 import { formatDuration, TOPIC_PALETTE, tiktokPlayerUrl, type StoryTopic } from '@/lib/videos'
 
 interface TikTokPlayerProps {
@@ -13,31 +13,145 @@ interface TikTokPlayerProps {
   topic?: StoryTopic
   /** Print the title on the fallback poster (off where the title is the heading right above). */
   showTitle?: boolean
+  /**
+   * Load the player straight away and start the video, instead of waiting for
+   * a click on the poster. For a story's own page, where the video is the point.
+   */
+  autoPlay?: boolean
+}
+
+const TIKTOK_ORIGIN = 'https://www.tiktok.com'
+
+type PlayerMessage = {
+  'x-tiktok-player'?: boolean
+  type?: string
+  value?: unknown
 }
 
 /**
- * Click-to-play TikTok embed.
+ * TikTok embed with a click-to-play poster, or autoplay on a story page.
  *
- * TikTok's player pulls in megabytes of script per iframe, so the page ships a
- * plain poster button and only mounts the iframe once the visitor asks for the
- * video. A guide with three videos then costs nothing until one is played,
- * which is what keeps the guides' load performance where it is.
+ * TikTok's player pulls in megabytes of script per iframe, so lists ship a
+ * plain poster button and only mount the iframe once the visitor asks for the
+ * video. A guide with three videos then costs nothing until one is played.
+ *
+ * Sound: TikTok's player always starts an autoplayed video muted. Once it is
+ * up we ask it to unmute, but only when the visitor has already clicked or
+ * tapped on this page (pressed play, or arrived by clicking a story card, which
+ * is a client-side navigation and keeps that activation). Browsers allow sound
+ * then, and the iframe is delegated autoplay through `allow`. A visitor who
+ * landed here straight from a search has not interacted yet, so the video plays
+ * muted and a "Tap for sound" button sits over it. If a browser still refuses
+ * and pauses the video when it is unmuted, it goes back to playing muted.
  */
-export function TikTokPlayer({ tiktokId, title, handle, thumbnailUrl, durationSeconds, topic, showTitle = true }: TikTokPlayerProps) {
-  const [playing, setPlaying] = useState(false)
+export function TikTokPlayer({ tiktokId, title, handle, thumbnailUrl, durationSeconds, topic, showTitle = true, autoPlay = false }: TikTokPlayerProps) {
+  const [playing, setPlaying] = useState(autoPlay)
+  // null until the player reports, so the button never flashes before it is known.
+  const [muted, setMuted] = useState<boolean | null>(null)
+  const iframeRef = useRef<HTMLIFrameElement>(null)
   const duration = formatDuration(durationSeconds)
   const palette = TOPIC_PALETTE[topic ?? 'housing']
+
+  useEffect(() => {
+    if (!playing) return
+    const frame = iframeRef.current
+    const send = (type: string) =>
+      frame?.contentWindow?.postMessage({ type, value: null, 'x-tiktok-player': true }, TIKTOK_ORIGIN)
+
+    // Whether the visitor has clicked or tapped on this page yet; browsers allow sound only then.
+    const soundAllowed = Boolean(navigator.userActivation?.hasBeenActive)
+    let triedSound = false
+    let unmutedAt = 0
+    let fellBack = false
+
+    // The browser blocked sound after all: keep the video going, muted.
+    const playMuted = () => {
+      if (fellBack) return
+      fellBack = true
+      send('mute')
+      send('play')
+      setMuted(true)
+    }
+
+    const onMessage = (event: MessageEvent) => {
+      if (event.origin !== TIKTOK_ORIGIN || event.source !== frame?.contentWindow) return
+      let data: PlayerMessage
+      try {
+        data = typeof event.data === 'string' ? JSON.parse(event.data) : event.data
+      } catch {
+        return
+      }
+      if (!data?.['x-tiktok-player']) return
+
+      // Unmute once the video is actually playing: the player mutes itself as
+      // autoplay starts, so an unMute sent at onPlayerReady is undone. A
+      // time update counts too, in case playback began before hydration.
+      const isPlaying = (data.type === 'onStateChange' && data.value === 1) || data.type === 'onCurrentTime'
+      if (isPlaying && !triedSound) {
+        triedSound = true
+        if (soundAllowed) {
+          unmutedAt = Date.now()
+          send('unMute')
+        } else {
+          setMuted(true)
+        }
+      }
+
+      switch (data.type) {
+        case 'onMute':
+          // Ignore the player's own mute at autoplay start when we are about to unmute.
+          if (data.value && soundAllowed && !triedSound) break
+          setMuted(Boolean(data.value))
+          break
+        case 'onStateChange':
+          // 2 = paused. Right after our unmute, that is the browser's doing, not the visitor's.
+          if (data.value === 2 && unmutedAt && Date.now() - unmutedAt < 2500) playMuted()
+          break
+        case 'onPlayerError': {
+          const error = data.value as { errorType?: string } | undefined
+          if (error?.errorType === 'AUTOPLAY_ERROR') playMuted()
+          break
+        }
+      }
+    }
+
+    window.addEventListener('message', onMessage)
+    return () => window.removeEventListener('message', onMessage)
+  }, [playing])
+
+  function unmute() {
+    iframeRef.current?.contentWindow?.postMessage({ type: 'unMute', value: null, 'x-tiktok-player': true }, TIKTOK_ORIGIN)
+  }
 
   return (
     <div className="relative w-full aspect-[9/16] rounded-2xl overflow-hidden bg-[#0A3A5C] shadow-[0_10px_30px_-18px_rgba(10,58,92,0.6)]">
       {playing ? (
-        <iframe
-          src={tiktokPlayerUrl(tiktokId)}
-          title={`${title} (TikTok video by @${handle})`}
-          allow="autoplay; fullscreen; encrypted-media; picture-in-picture"
-          allowFullScreen
-          className="absolute inset-0 w-full h-full border-0"
-        />
+        <>
+          {/* Shows through until TikTok paints its first frame. */}
+          <span
+            aria-hidden
+            className="absolute inset-0"
+            style={{ backgroundImage: `linear-gradient(135deg, ${palette.from}, ${palette.via} 55%, ${palette.to})` }}
+          />
+          <iframe
+            ref={iframeRef}
+            src={tiktokPlayerUrl(tiktokId)}
+            title={`${title} (TikTok video by @${handle})`}
+            allow="autoplay; fullscreen; encrypted-media; picture-in-picture"
+            allowFullScreen
+            className="absolute inset-0 w-full h-full border-0"
+          />
+          {muted && (
+            <button
+              type="button"
+              onClick={unmute}
+              className="absolute left-1/2 -translate-x-1/2 bottom-16 inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-black/65 hover:bg-black/80 text-white text-sm font-semibold px-4 py-2 shadow-lg backdrop-blur-sm focus:outline-none focus-visible:ring-4 focus-visible:ring-white/50"
+            >
+              <VolumeX size={16} aria-hidden />
+              Tap for sound
+            </button>
+          )}
+        </>
       ) : (
         <button
           type="button"

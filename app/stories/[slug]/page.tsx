@@ -138,6 +138,8 @@ export default async function StoryPage({ params }: { params: Promise<{ slug: st
           {/* Near the top on a phone too: the video is what this page is about. */}
           <div className="w-full max-w-[260px] sm:max-w-[300px] lg:max-w-[340px] mx-auto lg:mx-0 lg:col-start-1 lg:row-start-1 lg:row-span-2 lg:sticky lg:top-28">
             <TikTokPlayer
+              // A new player per story: moving between stories is a client-side navigation.
+              key={video.tiktok_id}
               tiktokId={video.tiktok_id}
               title={video.title}
               handle={video.creator_handle}
@@ -145,6 +147,7 @@ export default async function StoryPage({ params }: { params: Promise<{ slug: st
               durationSeconds={video.duration_seconds}
               topic={topic}
               showTitle={false}
+              autoPlay
             />
             <a
               href={video.tiktok_url}
