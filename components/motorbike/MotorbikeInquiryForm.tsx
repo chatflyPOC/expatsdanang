@@ -14,10 +14,9 @@ interface Props {
 }
 
 const CHANNELS = [
-  { value: 'zalo', label: 'Zalo' },
   { value: 'whatsapp', label: 'WhatsApp' },
+  { value: 'zalo', label: 'Zalo' },
   { value: 'telegram', label: 'Telegram' },
-  { value: 'email', label: 'Email' },
 ] as const
 
 export function MotorbikeInquiryForm({
@@ -27,7 +26,7 @@ export function MotorbikeInquiryForm({
 }: Props) {
   const [deliveryMethod, setDeliveryMethod] = useState<DeliveryMethod>('store_pickup')
   const [deliveryAddress, setDeliveryAddress] = useState('')
-  const [channel, setChannel] = useState<'zalo' | 'whatsapp' | 'telegram' | 'email'>('zalo')
+  const [channel, setChannel] = useState<'zalo' | 'whatsapp' | 'telegram'>('whatsapp')
   const [name, setName] = useState('')
   const [contact, setContact] = useState('')
   const [startDate, setStartDate] = useState('')
@@ -181,7 +180,7 @@ export function MotorbikeInquiryForm({
               </div>
               <input
                 required value={contact} onChange={e => setContact(e.target.value)}
-                placeholder={channel === 'email' ? 'your@email.com' : 'Your phone / username'}
+                placeholder={channel === 'telegram' ? '@yourusername' : '+84 900 000 000'}
                 className="w-full border border-[#E5E7EB] rounded-lg px-3 py-2.5 text-sm outline-none focus:border-[#1D9E75] focus:ring-2 focus:ring-[#1D9E75]/20"
               />
             </div>

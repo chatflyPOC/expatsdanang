@@ -10,10 +10,9 @@ import { CheckCircle, X } from 'lucide-react'
 import { clsx } from 'clsx'
 
 const CHANNELS = [
-  { value: 'zalo' as const, label: 'Zalo' },
   { value: 'whatsapp' as const, label: 'WhatsApp' },
+  { value: 'zalo' as const, label: 'Zalo' },
   { value: 'telegram' as const, label: 'Telegram' },
-  { value: 'email' as const, label: 'Email' },
 ]
 
 const DURATIONS = ['1 month', '3 months', '6 months', '1 year', 'Flexible']
@@ -28,7 +27,7 @@ export function InquiryForm({ listingId, listingTitle, onClose }: Props) {
   const [submitted, setSubmitted] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const [channel, setChannel] = useState<'zalo' | 'whatsapp' | 'telegram' | 'email'>('whatsapp')
+  const [channel, setChannel] = useState<'zalo' | 'whatsapp' | 'telegram'>('whatsapp')
   const [duration, setDuration] = useState<string | null>(null)
 
   const { register, handleSubmit, setValue, formState: { errors } } = useForm<HousingInquiryInput>({
@@ -121,12 +120,8 @@ export function InquiryForm({ listingId, listingTitle, onClose }: Props) {
               </div>
               <Input
                 required
-                placeholder={
-                  channel === 'email' ? 'you@example.com'
-                  : channel === 'telegram' ? '@yourusername'
-                  : '+84 900 000 000'
-                }
-                type={channel === 'email' ? 'email' : 'text'}
+                placeholder={channel === 'telegram' ? '@yourusername' : '+84 900 000 000'}
+                type="text"
                 error={errors.contact_value?.message}
                 {...register('contact_value')}
               />

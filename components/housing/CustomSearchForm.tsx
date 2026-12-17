@@ -9,9 +9,9 @@ import { Chip } from '@/components/ui/Chip'
 import { CheckCircle, Search } from 'lucide-react'
 import { DISTRICTS, HOUSING_TYPES } from '@/types/housing'
 
-const CHANNELS = ['Zalo', 'WhatsApp', 'Telegram', 'Email']
-const CHANNEL_MAP: Record<string, 'zalo' | 'whatsapp' | 'telegram' | 'email'> = {
-  Zalo: 'zalo', WhatsApp: 'whatsapp', Telegram: 'telegram', Email: 'email',
+const CHANNELS = ['WhatsApp', 'Zalo', 'Telegram']
+const CHANNEL_MAP: Record<string, 'zalo' | 'whatsapp' | 'telegram'> = {
+  WhatsApp: 'whatsapp', Zalo: 'zalo', Telegram: 'telegram',
 }
 
 export function CustomSearchForm() {
@@ -168,8 +168,8 @@ export function CustomSearchForm() {
             </div>
             <Input
               required
-              placeholder={channel === 'Email' ? 'you@example.com' : channel === 'Telegram' ? '@yourusername' : '+84 900 000 000'}
-              type={channel === 'Email' ? 'email' : 'text'}
+              placeholder={channel === 'Telegram' ? '@yourusername' : '+84 900 000 000'}
+              type="text"
               error={errors.contact_value?.message}
               {...register('contact_value')}
             />
