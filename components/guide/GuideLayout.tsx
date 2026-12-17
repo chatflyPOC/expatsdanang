@@ -7,6 +7,7 @@ import { JsonLd } from '@/components/JsonLd'
 import { articleLd, breadcrumbLd } from '@/lib/seo'
 import { GUIDE_HERO_MAP } from '@/components/art/DanangScene'
 import { GuideRating } from '@/components/guide/GuideRating'
+import { GuideVideos } from '@/components/videos/GuideVideos'
 import { createClient } from '@/lib/supabase/server'
 import { WHATSAPP_NUMBER } from '@/lib/contact'
 
@@ -105,6 +106,8 @@ export async function GuideLayout({ meta, checklist, sidebarExtra, children }: G
               )}
             </div>
             {children}
+
+            <GuideVideos guideSlug={meta.slug} />
 
             {/* Sources */}
             {meta.sources && meta.sources.length > 0 && (

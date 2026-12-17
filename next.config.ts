@@ -36,7 +36,8 @@ const CSP = [
   `img-src 'self' data: blob: https://storage.googleapis.com https://img.vietqr.io https://images.unsplash.com https://plus.unsplash.com https://res.cloudinary.com https://lh3.googleusercontent.com https://www.googletagmanager.com https://*.clarity.ms https://c.bing.com`,
   "font-src 'self' data:",
   `connect-src 'self' ${SUPABASE_HOST} wss://kdlmuicpuxbduzgednih.supabase.co https://www.googletagmanager.com https://*.clarity.ms https://c.bing.com https://*.google-analytics.com https://*.analytics.google.com`,
-  "frame-src https://www.googletagmanager.com",
+  // TikTok's Embed Player, mounted when a visitor presses play on a video.
+  "frame-src https://www.googletagmanager.com https://www.tiktok.com",
   "media-src 'self'",
   "worker-src 'self' blob:",
   "object-src 'none'",

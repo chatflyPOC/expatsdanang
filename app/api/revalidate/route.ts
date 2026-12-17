@@ -27,6 +27,9 @@ const REVALIDATABLE: Record<string, string[]> = {
   // and the homepage revalidates only once a day — without this, publishing a
   // listing would not reach the homepage for up to 24 hours.
   directory: ['/', '/directory', ...CATEGORIES.map((c) => `/directory/${c.slug}`), '/sitemap.xml'],
+  // Guide pages render per request (they read cookies), so their video strips
+  // are always current; only the ISR-cached hub and sitemap need dropping.
+  videos: ['/stories', '/sitemap.xml'],
 }
 
 async function requireAdmin() {

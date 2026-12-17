@@ -9,12 +9,13 @@ import { WHATSAPP_NUMBER } from '@/lib/contact'
 // Direct top-level nav tabs (not in dropdown)
 const NAV_PRIMARY = [
   { label: 'Housing', href: '/housing', match: '/housing' },
-  { label: 'Motorbike Rental', href: '/motorbike-rental', match: '/motorbike-rental' },
+  { label: 'Expat Stories', href: '/stories', match: '/stories' },
   { label: 'Directory', href: '/directory', match: '/directory' },
 ]
 
-// Remaining services in the "Services" dropdown
+// Remaining services in the "More services" dropdown
 const SERVICES_DROPDOWN = [
+  { label: 'Motorbike Rental', href: '/motorbike-rental' },
   { label: 'Airport Transfer', href: '/services/airport-transfer' },
   { label: 'Visa & Documents', href: '/services/visa-documents' },
   { label: 'Bank Account', href: '/services/bank-account' },
@@ -54,7 +55,9 @@ export function Navbar() {
   }, [])
 
   const isActive = (match: string) => pathname === match || pathname.startsWith(match + '/')
-  const isServicesActive = isActive('/services')
+  // Lit when the current page belongs to any service in the dropdown,
+  // including detail pages such as /motorbike-rental/[id].
+  const isServicesActive = SERVICES_DROPDOWN.some((s) => isActive(s.href))
 
   return (
     <header className="sticky top-0 z-50">
@@ -74,9 +77,9 @@ export function Navbar() {
           </Link>
 
           {/* Desktop links */}
-          <div className="hidden md:flex items-center gap-1">
+          <div className="hidden lg:flex items-center gap-1">
 
-            {/* Primary tabs: Housing + Motorbike */}
+            {/* Primary tabs: Housing, Expat Stories, Directory */}
             {NAV_PRIMARY.map((l) => (
               <Link
                 key={l.href}
@@ -103,7 +106,7 @@ export function Navbar() {
             >
               <button
                 className={`relative flex items-center gap-1 px-3.5 py-2 text-sm rounded-full transition-colors ${
-                  isServicesActive && !isActive('/housing') && !isActive('/motorbike-rental')
+                  isServicesActive
                     ? 'text-[#0F6E56] font-medium'
                     : 'text-gray-600 hover:text-gray-900'
                 }`}
@@ -115,7 +118,7 @@ export function Navbar() {
                   size={14}
                   className={`transition-transform duration-200 ${servicesOpen ? 'rotate-180' : ''}`}
                 />
-                {isServicesActive && !isActive('/housing') && !isActive('/motorbike-rental') && (
+                {isServicesActive && (
                   <span className="absolute left-3.5 right-3.5 -bottom-0.5 h-0.5 rounded-full bg-[#1D9E75]" />
                 )}
               </button>
@@ -127,7 +130,7 @@ export function Navbar() {
                       key={s.href}
                       href={s.href}
                       className={`block px-4 py-2.5 text-sm transition-colors ${
-                        pathname === s.href
+                        isActive(s.href)
                           ? 'text-[#0F6E56] font-medium bg-[#E1F5EE]'
                           : 'text-gray-700 hover:bg-gray-50 hover:text-gray-900'
                       }`}
@@ -160,7 +163,7 @@ export function Navbar() {
           </div>
 
           {/* Right actions */}
-          <div className="hidden md:flex items-center gap-2">
+          <div className="hidden lg:flex items-center gap-2">
             <a
               href={`https://wa.me/${wa}?text=Hi!+I+need+some+help+in+Da+Nang.`}
               target="_blank"
@@ -178,8 +181,9 @@ export function Navbar() {
             </Link>
           </div>
 
-          {/* Mobile: Get Help + hamburger */}
-          <div className="md:hidden flex items-center gap-2">
+          {/* Below 1024px (phones and tablets): Get Help + hamburger. Seven tabs
+              plus the actions do not fit on one line at tablet widths. */}
+          <div className="lg:hidden flex items-center gap-2">
             <Link
               href="/get-help"
               className="inline-flex items-center bg-[#1D9E75] text-white text-sm font-medium px-4 py-2 rounded-full hover:bg-[#0F6E56] transition-colors"
@@ -199,7 +203,7 @@ export function Navbar() {
 
         {/* Mobile panel */}
         {open && (
-          <div className="md:hidden border-t border-[#E5E7EB] bg-white px-4 py-4 flex flex-col gap-1 animate-fade-up">
+          <div className="lg:hidden border-t border-[#E5E7EB] bg-white px-4 py-4 flex flex-col gap-1 animate-fade-up">
             {/* Primary tabs first */}
             {NAV_PRIMARY.map((l) => (
               <Link
@@ -221,7 +225,7 @@ export function Navbar() {
                 key={s.href}
                 href={s.href}
                 className={`px-3 py-2.5 rounded-lg text-sm ${
-                  pathname === s.href ? 'bg-[#E1F5EE] text-[#0F6E56] font-medium' : 'text-gray-600 hover:bg-gray-50'
+                  isActive(s.href) ? 'bg-[#E1F5EE] text-[#0F6E56] font-medium' : 'text-gray-600 hover:bg-gray-50'
                 }`}
                 onClick={() => setOpen(false)}
               >

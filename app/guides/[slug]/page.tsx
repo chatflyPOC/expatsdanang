@@ -4,6 +4,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { AuthorByline } from '@/components/AuthorByline'
 import { markLinksSponsored } from '@/lib/tiptap-render'
+import { GuideVideos } from '@/components/videos/GuideVideos'
 
 type FaqItem = { q: string; a: string }
 type Source  = { title: string; url: string }
@@ -201,6 +202,9 @@ export default async function DynamicGuidePage({ params }: Props) {
 
             {/* Rich text content */}
             <div className="ProseMirror" dangerouslySetInnerHTML={{ __html: contentWithIds }} />
+
+            {/* Sponsored guides are the advertiser's page; editorial videos stay off them. */}
+            {!sponsored && <GuideVideos guideSlug={guide.slug} />}
 
             {/* FAQ accordion */}
             {guide.faqs?.length > 0 && (

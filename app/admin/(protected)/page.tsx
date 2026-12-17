@@ -7,15 +7,16 @@ import { clsx } from 'clsx'
 import {
   LayoutDashboard, Inbox, Users, Star, SlidersHorizontal,
   Search, Menu, LogOut, Bell, BookOpen, Plus, X, Trash2,
-  Home, Bike, Plane, Landmark, FileText, Languages, ClipboardList, MapPinned, Receipt, type LucideIcon,
+  Home, Bike, Plane, Landmark, FileText, Languages, ClipboardList, MapPinned, Receipt, Clapperboard, type LucideIcon,
 } from 'lucide-react'
 import { GuidesTab } from './guides-tab'
 import { HousingTab } from './housing-tab'
 import { MotorbikeTab } from './motorbike-tab'
 import { DirectoryTab } from './directory-tab'
 import { SubmissionsTab } from './submissions-tab'
+import { VideosTab } from './videos-tab'
 
-type Tab = 'overview' | 'requests' | 'partners' | 'reviews' | 'stats' | 'guides' | 'submissions'
+type Tab = 'overview' | 'requests' | 'partners' | 'reviews' | 'stats' | 'guides' | 'videos' | 'submissions'
   | 'housing' | 'motorbike' | 'directory'
   | 'listing-airport-transfer' | 'listing-bank-account' | 'listing-visa-documents' | 'listing-translation'
 
@@ -44,14 +45,17 @@ const NAV: { group: string; items: { id: Tab; label: string; icon: LucideIcon }[
   },
   {
     group: 'Content',
-    items: [{ id: 'guides', label: 'Guides', icon: BookOpen }],
+    items: [
+      { id: 'guides', label: 'Guides', icon: BookOpen },
+      { id: 'videos', label: 'Expat Stories', icon: Clapperboard },
+    ],
   },
   { group: 'Site', items: [{ id: 'stats', label: 'Stats', icon: SlidersHorizontal }] },
 ]
 
 const TITLES: Record<Tab, string> = {
   overview: 'Overview', requests: 'Service requests', partners: 'Partners',
-  reviews: 'Reviews', stats: 'Site stats', guides: 'Guides',
+  reviews: 'Reviews', stats: 'Site stats', guides: 'Guides', videos: 'Expat Stories (videos)',
   submissions: 'Paid submissions',
   housing: 'Housing Listings',
   motorbike: 'Motorbike Rental Listings',
@@ -159,6 +163,7 @@ export default function AdminPage() {
           {tab === 'reviews' && <ReviewsTab />}
           {tab === 'stats' && <StatsTab />}
           {tab === 'guides' && <GuidesTab />}
+          {tab === 'videos' && <VideosTab />}
           {tab === 'submissions' && <SubmissionsTab />}
           {tab === 'housing' && <HousingTab />}
           {tab === 'motorbike' && <MotorbikeTab />}

@@ -4,6 +4,7 @@ import { GUIDES } from '@/lib/guides'
 import { SITE } from '@/lib/seo'
 import { createAdminClient } from '@/lib/supabase/server'
 import { getBusinessSitemapRows, getCategoryCounts } from '@/lib/directory'
+import { getVideosSitemapInfo } from '@/lib/videos-server'
 import { CATEGORIES } from '@/types/directory'
 
 /**
@@ -75,8 +76,19 @@ async function getSponsoredGuideRows(): Promise<{ slug: string; updated_at: stri
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const now = new Date()
-  const [{ housing: housingListings, motorbike: motorbikeListings }, businessRows, categoryCounts, sponsoredGuides] =
-    await Promise.all([getListingRows(), getBusinessSitemapRows(), getCategoryCounts(), getSponsoredGuideRows()])
+  const [
+    { housing: housingListings, motorbike: motorbikeListings },
+    businessRows,
+    categoryCounts,
+    sponsoredGuides,
+    videoInfo,
+  ] = await Promise.all([
+    getListingRows(),
+    getBusinessSitemapRows(),
+    getCategoryCounts(),
+    getSponsoredGuideRows(),
+    getVideosSitemapInfo(),
+  ])
 
   const staticPages: MetadataRoute.Sitemap = [
     { url: SITE.url, lastModified: now, changeFrequency: 'weekly', priority: 1 },
@@ -89,6 +101,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${SITE.url}/directory`, lastModified: now, changeFrequency: 'daily', priority: 0.8 },
     { url: `${SITE.url}/advertise`, lastModified: now, changeFrequency: 'monthly', priority: 0.4 },
   ]
+
+  // /stories is noindex while it has no published videos (see app/stories/page.tsx),
+  // so it joins the sitemap only once there is something on it.
+  const videoPages: MetadataRoute.Sitemap =
+    videoInfo.count > 0
+      ? [{ url: `${SITE.url}/stories`, lastModified: videoInfo.lastModified ?? now, changeFrequency: 'weekly', priority: 0.7 }]
+      : []
 
   // Category pages are the directory's search-intent landing pages
   // ("English-speaking dentists in Da Nang"), so they rank above individual
@@ -150,6 +169,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   return [
     ...staticPages,
+    ...videoPages,
     ...servicePages,
     ...guidePages,
     ...sponsoredGuidePages,
