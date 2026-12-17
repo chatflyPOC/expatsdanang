@@ -2,7 +2,16 @@
 import { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { ArrowRight, Clock, Search } from 'lucide-react'
-import { GUIDES, CATEGORY_COLORS, GuideCategory } from '@/lib/guides'
+import { CATEGORY_COLORS, GuideCategory } from '@/lib/guides'
+
+/** An editorial guide that has a page; the server passes only those (see getLiveGuides). */
+export interface EditorialGuideCard {
+  slug: string
+  title: string
+  excerpt: string
+  category: GuideCategory
+  readTime: string
+}
 
 /** A paid guide from the database, listed after the editorial ones. */
 export interface SponsoredGuideCard {
@@ -20,7 +29,13 @@ const CATEGORIES: ('All' | GuideCategory)[] = [
   'All', 'Banking', 'Visas', 'Housing', 'Transport', 'Lifestyle', 'Health',
 ]
 
-export function GuidesBrowser({ sponsored = [] }: { sponsored?: SponsoredGuideCard[] }) {
+export function GuidesBrowser({
+  guides,
+  sponsored = [],
+}: {
+  guides: EditorialGuideCard[]
+  sponsored?: SponsoredGuideCard[]
+}) {
   const [active, setActive] = useState<'All' | GuideCategory>('All')
   const [query, setQuery] = useState('')
 
@@ -32,7 +47,7 @@ export function GuidesBrowser({ sponsored = [] }: { sponsored?: SponsoredGuideCa
 
   const filtered = useMemo(() => {
     // Editorial guides first; paying does not move a guide up the page.
-    const all: Card[] = [...GUIDES, ...sponsored.map((g) => ({ ...g, sponsored: true }))]
+    const all: Card[] = [...guides, ...sponsored.map((g) => ({ ...g, sponsored: true }))]
     return all.filter((g) => {
       const matchesCat = active === 'All' || g.category === active
       const q = query.trim().toLowerCase()
@@ -40,7 +55,7 @@ export function GuidesBrowser({ sponsored = [] }: { sponsored?: SponsoredGuideCa
         !q || g.title.toLowerCase().includes(q) || g.excerpt.toLowerCase().includes(q)
       return matchesCat && matchesQuery
     })
-  }, [active, query, sponsored])
+  }, [active, query, guides, sponsored])
 
   return (
     <>

@@ -1,5 +1,6 @@
 import Link from 'next/link'
-import { GuidesBrowser, SponsoredGuideCard } from '@/components/GuidesBrowser'
+import { GuidesBrowser, type EditorialGuideCard, type SponsoredGuideCard } from '@/components/GuidesBrowser'
+import { getLiveGuides } from '@/lib/guides-server'
 import { pageMetadata } from '@/lib/seo'
 import { createPublicClient } from '@/lib/supabase/server'
 import { GUIDE_CATEGORIES } from '@/lib/advertise'
@@ -49,7 +50,11 @@ async function getSponsoredGuides(): Promise<SponsoredGuideCard[]> {
 }
 
 export default async function GuidesPage() {
-  const sponsored = await getSponsoredGuides()
+  const [sponsored, live] = await Promise.all([getSponsoredGuides(), getLiveGuides()])
+  // Only the card fields: the client component does not need bylines or sources.
+  const guides: EditorialGuideCard[] = live.map(({ slug, title, excerpt, category, readTime }) => ({
+    slug, title, excerpt, category, readTime,
+  }))
   return (
     <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 py-12">
       <div className="mb-10">
@@ -60,7 +65,7 @@ export default async function GuidesPage() {
         </p>
       </div>
 
-      <GuidesBrowser sponsored={sponsored} />
+      <GuidesBrowser guides={guides} sponsored={sponsored} />
 
       <AdvertiseCta kind="guide" className="mt-12" />
 

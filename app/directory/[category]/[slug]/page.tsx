@@ -5,7 +5,7 @@ import { ChevronRight, BadgeCheck, AlertCircle, MapPin, Store } from 'lucide-rea
 import { ImageGallery } from '@/components/rentals/ImageGallery'
 import { BusinessAttributes, BusinessContact } from '@/components/directory/BusinessAttributes'
 import { BusinessCard } from '@/components/directory/BusinessCard'
-import { getBusinessBySlug, getListingSource, getRelatedBusinesses } from '@/lib/directory'
+import { getBusinessBySlug, getBusinessSitemapRows, getListingSource, getRelatedBusinesses } from '@/lib/directory'
 import {
   getCategory, verificationState, VERIFICATION_VALID_MONTHS,
   englishLabel,
@@ -18,6 +18,17 @@ interface Props {
 }
 
 export const revalidate = 3600
+
+/**
+ * Prerender every published business. `revalidate` alone did nothing here: in
+ * this Next version a dynamic segment is ISR-cached only with
+ * generateStaticParams, so the page rendered per request (~1.5s to first byte).
+ * A business published later renders on its first visit and is then cached.
+ */
+export async function generateStaticParams() {
+  const rows = await getBusinessSitemapRows()
+  return rows.map((b) => ({ category: b.category, slug: b.slug }))
+}
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { category, slug } = await params

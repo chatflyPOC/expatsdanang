@@ -1,6 +1,7 @@
 import { MetadataRoute } from 'next'
 import { SERVICES } from '@/lib/services'
-import { GUIDES } from '@/lib/guides'
+import { guideLastModified, liveGuides } from '@/lib/guides'
+import { getPublishedGuideRows } from '@/lib/guides-server'
 import { SITE } from '@/lib/seo'
 import { createAdminClient } from '@/lib/supabase/server'
 import { getBusinessSitemapRows, getCategoryCounts } from '@/lib/directory'
@@ -93,12 +94,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     categoryCounts,
     sponsoredGuides,
     videoRows,
+    publishedGuideRows,
   ] = await Promise.all([
     getListingRows(),
     getBusinessSitemapRows(),
     getCategoryCounts(),
     getSponsoredGuideRows(),
     getVideoSitemapRows(),
+    getPublishedGuideRows(),
   ])
 
   const staticPages: MetadataRoute.Sitemap = [
@@ -171,13 +174,20 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.8,
   }))
 
-  const guidePages: MetadataRoute.Sitemap = GUIDES.map((g) => ({
-    url: `${SITE.url}/guides/${g.slug}`,
-    // Use publication date if available; fall back to September 2026 for new content
-    lastModified: g.updated === 'September 2026' ? now : new Date('2026-06-22'),
-    changeFrequency: 'weekly',
-    priority: g.updated === 'September 2026' ? 0.9 : 0.85, // Boost priority for fresh content
-  }))
+  // Only guides that have a page: GUIDES also lists database-backed guides that
+  // were never imported, and submitting those sent Google 19 URLs that 404.
+  // lastmod is when the guide last changed — the row's updated_at, or the static
+  // guide's review/update date — never `now`, which Google learns to ignore.
+  const guideRowUpdated = new Map(publishedGuideRows.map((r) => [r.slug, r.updated_at]))
+  const guidePages: MetadataRoute.Sitemap = liveGuides(guideRowUpdated.keys()).map((g) => {
+    const rowUpdated = guideRowUpdated.get(g.slug)
+    return {
+      url: `${SITE.url}/guides/${g.slug}`,
+      lastModified: rowUpdated ? new Date(rowUpdated) : guideLastModified(g),
+      changeFrequency: 'weekly',
+      priority: g.updated === 'September 2026' ? 0.9 : 0.85,
+    }
+  })
 
   const sponsoredGuidePages: MetadataRoute.Sitemap = sponsoredGuides.map((g) => ({
     url: `${SITE.url}/guides/${g.slug}`,

@@ -1,5 +1,7 @@
+import { cache } from 'react'
 import { notFound } from 'next/navigation'
 import { createAdminClient } from '@/lib/supabase/server'
+import { ViewBeacon } from '@/components/rentals/ViewBeacon'
 import {
   PUBLIC_COLUMNS,
   HousingListingPublic,
@@ -28,7 +30,32 @@ interface Props {
   params: Promise<{ id: string }>
 }
 
-async function getListing(id: string): Promise<HousingListingPublic | null> {
+// Hourly, plus on-demand revalidation from the admin Housing tab. This page used
+// to render per request (2–4.7s to first byte), which Googlebot reads as a host
+// it must crawl slowly.
+export const revalidate = 3600
+
+/**
+ * Prerender every listing that has a page; a listing added later renders on its
+ * first visit and is then cached. A dynamic segment needs this to be ISR-cached
+ * at all in this Next version.
+ */
+export async function generateStaticParams() {
+  try {
+    const { data, error } = await createAdminClient()
+      .from('housing_listings')
+      .select('id')
+      .in('status', ['available', 'pending'])
+    if (error) throw error
+    return ((data as { id: string }[] | null) ?? []).map((l) => ({ id: l.id }))
+  } catch (error) {
+    // An unreachable database must not fail the build; pages render on demand.
+    console.error('[rentals] generateStaticParams:', error)
+    return []
+  }
+}
+
+const getListing = cache(async (id: string): Promise<HousingListingPublic | null> => {
   const supabase = createAdminClient()
   const { data } = await supabase
     .from('housing_listings')
@@ -37,7 +64,7 @@ async function getListing(id: string): Promise<HousingListingPublic | null> {
     .in('status', ['available', 'pending'])
     .single()
   return data ? (data as unknown as HousingListingPublic) : null
-}
+})
 
 function scoreSimilar(
   candidate: HousingListingPublic,
@@ -78,22 +105,6 @@ async function getSimilar(
     .map(({ listing }) => listing)
 }
 
-async function incrementViewCount(id: string) {
-  const supabase = createAdminClient()
-  const { data } = await supabase
-    .from('housing_listings')
-    .select('view_count')
-    .eq('id', id)
-    .single()
-  if (data) {
-    const current = (data as unknown as { view_count: number }).view_count
-    await supabase
-      .from('housing_listings')
-      .update({ view_count: current + 1 })
-      .eq('id', id)
-  }
-}
-
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params
   const listing = await getListing(id)
@@ -130,14 +141,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function RentalDetailPage({ params }: Props) {
   const { id } = await params
 
-  const [listing] = await Promise.all([getListing(id)])
+  const listing = await getListing(id)
   if (!listing) notFound()
 
-  const [similar] = await Promise.all([
-    getSimilar(listing),
-    // Fire-and-forget view count (non-blocking to rendering)
-    incrementViewCount(id),
-  ])
+  const similar = await getSimilar(listing)
 
   const isNew = Date.now() - new Date(listing.created_at).getTime() < 7 * 86400_000
   const isPending = listing.status === 'pending'
@@ -178,6 +185,8 @@ export default async function RentalDetailPage({ params }: Props) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
+      {/* Counted from the browser: a cached page no longer renders per visit. */}
+      <ViewBeacon id={listing.id} />
 
       <div className="min-h-screen bg-white pb-28 lg:pb-0">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5">
