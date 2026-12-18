@@ -17,20 +17,43 @@ import { CATEGORIES } from '@/types/directory'
  * fresh render, rather than rebuilding immediately.
  */
 
-const REVALIDATABLE: Record<string, string[]> = {
-  motorbike: ['/motorbike-rental', '/sitemap.xml'],
-  housing: ['/housing', '/sitemap.xml'],
-  guides: ['/guides', '/sitemap.xml'],
+/**
+ * A literal path ('/housing'), a page pattern ('/rentals/[id]' drops every
+ * listing page), or a layout ('/guides' as a layout drops the hub, every static
+ * guide and every database guide beneath app/guides/layout.tsx).
+ */
+type Target = string | { layout: string }
+
+// Every guide page, static or database-backed, and /guides itself.
+const ALL_GUIDES: Target = { layout: '/guides' }
+
+const REVALIDATABLE: Record<string, Target[]> = {
+  // Detail pages are ISR-cached too, so an edited or removed listing must drop them.
+  motorbike: ['/motorbike-rental', '/motorbike-rental/[id]', '/sitemap.xml'],
+  housing: ['/housing', '/rentals/[id]', '/sitemap.xml'],
+  // Publishing or unpublishing a guide changes the hub, its own page, and the
+  // related-guides list on every other guide.
+  guides: [ALL_GUIDES, '/sitemap.xml'],
   // The directory's category pages are prerendered from the same rows as the
   // hub, so one listing edit has to drop all of them, not just /directory.
   // '/' is in the list because the homepage now carries the directory strip,
   // and the homepage revalidates only once a day — without this, publishing a
   // listing would not reach the homepage for up to 24 hours.
-  directory: ['/', '/directory', ...CATEGORIES.map((c) => `/directory/${c.slug}`), '/sitemap.xml'],
-  // Guide pages render per request (they read cookies), so their video strips
-  // are always current. The hub, every story page ('/stories/[slug]' as a page
-  // pattern drops them all), the homepage strip and the sitemap are ISR-cached.
-  videos: ['/stories', '/stories/[slug]', '/', '/sitemap.xml'],
+  directory: [
+    '/', '/directory', ...CATEGORIES.map((c) => `/directory/${c.slug}`),
+    '/directory/[category]/[slug]', '/sitemap.xml',
+  ],
+  // The hub, every story page ('/stories/[slug]' as a page pattern drops them
+  // all), the homepage strip, the guides' video strips and the sitemap are all
+  // ISR-cached.
+  videos: ['/stories', '/stories/[slug]', '/', ALL_GUIDES, '/sitemap.xml'],
+}
+
+function revalidateTarget(t: Target) {
+  if (typeof t !== 'string') revalidatePath(t.layout, 'layout')
+  // A route pattern needs the type argument; a literal path must not have one.
+  else if (t.includes('[')) revalidatePath(t, 'page')
+  else revalidatePath(t)
 }
 
 async function requireAdmin() {
@@ -62,7 +85,8 @@ export async function POST(req: NextRequest) {
     )
   }
 
-  // A route pattern ('/stories/[slug]') needs the type argument; a literal path must not have one.
-  paths.forEach((p) => (p.includes('[') ? revalidatePath(p, 'page') : revalidatePath(p)))
-  return NextResponse.json({ revalidated: paths })
+  paths.forEach(revalidateTarget)
+  return NextResponse.json({
+    revalidated: paths.map((t) => (typeof t === 'string' ? t : `${t.layout} (layout)`)),
+  })
 }

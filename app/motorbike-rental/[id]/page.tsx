@@ -1,3 +1,4 @@
+import { cache } from 'react'
 import { notFound } from 'next/navigation'
 import { createAdminClient } from '@/lib/supabase/server'
 import { PUBLIC_COLUMNS, MotorbikeListing, typeLabel } from '@/types/motorbike'
@@ -16,7 +17,30 @@ interface Props {
   params: Promise<{ id: string }>
 }
 
-async function getListing(id: string): Promise<MotorbikeListing | null> {
+// Hourly, plus on-demand revalidation from the admin Motorbike tab. Rendering
+// per request made this page slow enough for Googlebot to throttle its crawl.
+export const revalidate = 3600
+
+/**
+ * Prerender every available bike; one listed later renders on its first visit
+ * and is then cached. A dynamic segment needs this to be ISR-cached at all.
+ */
+export async function generateStaticParams() {
+  try {
+    const { data, error } = await createAdminClient()
+      .from('motorbike_listings')
+      .select('id')
+      .eq('status', 'available')
+    if (error) throw error
+    return ((data as { id: string }[] | null) ?? []).map((l) => ({ id: l.id }))
+  } catch (error) {
+    // An unreachable database must not fail the build; pages render on demand.
+    console.error('[motorbike] generateStaticParams:', error)
+    return []
+  }
+}
+
+const getListing = cache(async (id: string): Promise<MotorbikeListing | null> => {
   const supabase = createAdminClient()
   const { data } = await supabase
     .from('motorbike_listings')
@@ -25,7 +49,7 @@ async function getListing(id: string): Promise<MotorbikeListing | null> {
     .eq('status', 'available')
     .single()
   return data ? (data as unknown as MotorbikeListing) : null
-}
+})
 
 async function getSimilar(listing: MotorbikeListing): Promise<MotorbikeListing[]> {
   const supabase = createAdminClient()

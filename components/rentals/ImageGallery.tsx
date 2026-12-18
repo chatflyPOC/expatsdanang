@@ -8,18 +8,61 @@ interface Props {
   alt: string
 }
 
+interface DesktopLayout {
+  columns: string
+  rows: string
+  height: string
+  /** Grid placement for each tile, in photo order; its length is how many tiles show. */
+  tiles: string[]
+}
+
+/**
+ * The desktop grid for a given number of photos. The old grid always had five
+ * cells, so a listing with fewer photos showed grey boxes where they would be.
+ *
+ *   1 → one wide photo           2 → two side by side
+ *   3 → large + two stacked      4 → large + one wide over two small
+ *   5+ → large + four, the last showing "+N" for the rest
+ */
+function desktopLayout(count: number): DesktopLayout {
+  switch (count) {
+    case 0:
+    case 1:
+      return { columns: '1fr', rows: '1fr', height: '461px', tiles: [''] }
+    case 2:
+      return { columns: '1fr 1fr', rows: '1fr', height: '420px', tiles: ['', ''] }
+    case 3:
+      return {
+        columns: '2fr 1fr', rows: '1fr 1fr', height: '461px',
+        tiles: ['row-span-2', '', ''],
+      }
+    case 4:
+      return {
+        columns: '2fr 1fr 1fr', rows: '1fr 1fr', height: '461px',
+        tiles: ['row-span-2', 'col-span-2', '', ''],
+      }
+    default:
+      return {
+        columns: '2fr 1fr 1fr', rows: '1fr 1fr', height: '461px',
+        tiles: ['row-span-2', '', '', '', ''],
+      }
+  }
+}
+
 export function ImageGallery({ images, videoUrl, alt }: Props) {
   const [lightboxOpen, setLightboxOpen] = useState(false)
   const [current, setCurrent] = useState(0)
 
   const all = images.length ? images : []
-  const main = all[0]
-  const thumbs = all.slice(1, 5)
-  const remaining = all.length > 5 ? all.length - 5 : 0
+  const layout = desktopLayout(all.length)
+  const shown = all.slice(0, layout.tiles.length)
+  // Photos beyond the grid, counted on the last tile ("+3" = this one and 2 more).
+  const hidden = all.length - shown.length
 
   const openAt = (i: number) => { setCurrent(i); setLightboxOpen(true) }
-  const prev = useCallback(() => setCurrent(c => (c - 1 + all.length) % all.length), [all.length])
-  const next = useCallback(() => setCurrent(c => (c + 1) % all.length), [all.length])
+  const count = all.length
+  const prev = useCallback(() => setCurrent(c => (c - 1 + count) % count), [count])
+  const next = useCallback(() => setCurrent(c => (c + 1) % count), [count])
 
   useEffect(() => {
     if (!lightboxOpen) return
@@ -49,55 +92,39 @@ export function ImageGallery({ images, videoUrl, alt }: Props) {
   return (
     <>
       {/* ── Desktop grid ── */}
+      {/* One tile per photo, arranged for how many there are: never an empty cell. */}
       <div className="hidden sm:grid gap-1 rounded-xl overflow-hidden" style={{
-        gridTemplateColumns: '2fr 1fr 1fr',
-        gridTemplateRows: '230px 230px',
-        height: '461px',
+        gridTemplateColumns: layout.columns,
+        gridTemplateRows: layout.rows,
+        height: layout.height,
       }}>
-        {/* Main large image */}
-        <div
-          className="row-span-2 relative overflow-hidden cursor-pointer group"
-          onClick={() => openAt(0)}
-        >
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={main} alt={alt} className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-500" />
-          {videoUrl && (
-            <div className="absolute top-3 left-3 flex items-center gap-1.5 bg-black/65 text-white text-xs font-bold px-2 py-1 rounded-md">
-              <PlayIcon size={12} filled /> Video tour
-            </div>
-          )}
-          <div className="absolute bottom-3 left-3 opacity-0 group-hover:opacity-100 transition-opacity">
-            <span className="flex items-center gap-1.5 bg-black/55 text-white text-xs px-2.5 py-1.5 rounded-lg backdrop-blur-sm">
-              <ExpandIcon size={12} /> View all {all.length} photos
-            </span>
-          </div>
-        </div>
-
-        {/* 4 thumbnails */}
-        {[0, 1, 2, 3].map(i => {
-          const imgIdx = i + 1
-          const hasImg = imgIdx < all.length
-          const isLast = i === 3
-          const showOverlay = isLast && remaining > 0
-
+        {shown.map((src, i) => {
+          const isMain = i === 0
+          const showOverlay = i === shown.length - 1 && hidden > 0
           return (
             <div
               key={i}
-              className={`relative overflow-hidden ${hasImg ? 'cursor-pointer group' : 'bg-gray-100'}`}
-              onClick={() => hasImg && openAt(imgIdx)}
+              className={`relative overflow-hidden cursor-pointer group ${layout.tiles[i]}`}
+              onClick={() => openAt(i)}
             >
-              {hasImg ? (
-                <>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={all[imgIdx]} alt="" className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-500" />
-                  {showOverlay && (
-                    <div className="absolute inset-0 bg-black/55 flex items-center justify-center backdrop-blur-[1px]">
-                      <span className="text-white font-bold text-2xl">+{remaining + 1}</span>
-                    </div>
-                  )}
-                </>
-              ) : (
-                <div className="w-full h-full bg-gray-100" />
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={src} alt={isMain ? alt : ''} className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-500" />
+              {isMain && videoUrl && (
+                <div className="absolute top-3 left-3 flex items-center gap-1.5 bg-black/65 text-white text-xs font-bold px-2 py-1 rounded-md">
+                  <PlayIcon size={12} filled /> Video tour
+                </div>
+              )}
+              {isMain && all.length > 1 && (
+                <div className="absolute bottom-3 left-3 opacity-0 group-hover:opacity-100 transition-opacity">
+                  <span className="flex items-center gap-1.5 bg-black/55 text-white text-xs px-2.5 py-1.5 rounded-lg backdrop-blur-sm">
+                    <ExpandIcon size={12} /> View all {all.length} photos
+                  </span>
+                </div>
+              )}
+              {showOverlay && (
+                <div className="absolute inset-0 bg-black/55 flex items-center justify-center backdrop-blur-[1px]">
+                  <span className="text-white font-bold text-2xl">+{hidden + 1}</span>
+                </div>
               )}
             </div>
           )

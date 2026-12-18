@@ -1,5 +1,8 @@
+import { cache } from 'react'
 import { notFound } from 'next/navigation'
-import { createClient } from '@/lib/supabase/server'
+import { createPublicClient } from '@/lib/supabase/server'
+import { STATIC_GUIDE_SLUGS } from '@/lib/guides'
+import { getPublishedGuideRows } from '@/lib/guides-server'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { AuthorByline } from '@/components/AuthorByline'
@@ -23,12 +26,27 @@ type Guide = {
 
 type Props = { params: Promise<{ slug: string }> }
 
-async function getGuide(slug: string): Promise<Guide | null> {
-  const supabase = await createClient()
-  const { data } = await supabase
+/**
+ * Prerender every published database guide; one published later renders on its
+ * first visit and is then cached. Without this a dynamic segment is never ISR-
+ * cached in this Next version, whatever `revalidate` says (the hourly ceiling
+ * comes from app/guides/layout.tsx). Static guide folders take precedence over
+ * this route, so their slugs are skipped.
+ */
+export async function generateStaticParams() {
+  const rows = await getPublishedGuideRows()
+  return rows.filter((r) => !STATIC_GUIDE_SLUGS.has(r.slug)).map((r) => ({ slug: r.slug }))
+}
+
+/**
+ * Publishable-key client, not the cookie one: cookies() forced a per-request
+ * render of every guide. RLS returns published rows only, which is all this reads.
+ */
+const getGuide = cache(async (slug: string): Promise<Guide | null> => {
+  const { data } = await createPublicClient()
     .from('guides').select('*').eq('slug', slug).eq('status', 'published').single()
   return data as Guide | null
-}
+})
 
 // Extract H2 headings for Table of Contents
 function extractToc(html: string): { id: string; label: string }[] {

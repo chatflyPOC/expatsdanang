@@ -516,14 +516,67 @@ export const CATEGORY_COLORS: Record<GuideCategory, string> = {
   Health: 'bg-red-50 text-red-600',
 }
 
+/**
+ * Guides with their own folder under app/guides/. Keep in step with those
+ * folders: a slug listed here is linked and put in the sitemap unconditionally.
+ *
+ * Every other GUIDES entry is served by app/guides/[slug] from the `guides`
+ * table, so it exists only while a published row does. Nineteen entries of the
+ * 30-article series were added here before their content was imported; they
+ * 404'd while the sitemap and /guides advertised them, and Google stopped
+ * crawling the site's guides as a result. Use `liveGuides` (or
+ * `getLiveGuides` on the server) wherever a guide is linked.
+ */
+export const STATIC_GUIDE_SLUGS: ReadonlySet<string> = new Set([
+  'opening-bank-account-da-nang',
+  'visa-options-da-nang',
+  'best-neighborhoods-da-nang-expats',
+  'getting-around-da-nang',
+  'cost-of-living-da-nang',
+  'healthcare-da-nang',
+  'self-drive-car-rental-da-nang',
+  'vietnamese-driving-licence-da-nang',
+  'car-with-driver-da-nang',
+  'day-trips-from-da-nang-by-car',
+  'da-nang-expat-groups-meetups',
+  'making-friends-in-da-nang',
+])
+
+/** The GUIDES entries that have a page: a static folder or a published database row. */
+export function liveGuides(publishedSlugs: Iterable<string>): GuideMeta[] {
+  const published = new Set(publishedSlugs)
+  return GUIDES.filter((g) => STATIC_GUIDE_SLUGS.has(g.slug) || published.has(g.slug))
+}
+
+const MONTHS = [
+  'january', 'february', 'march', 'april', 'may', 'june',
+  'july', 'august', 'september', 'october', 'november', 'december',
+]
+
+/**
+ * When a static guide last changed, for the sitemap: its review date, else the
+ * first of its `updated` month. A fixed date, unlike the `now` the sitemap used
+ * to send, which told Google every guide changed on every fetch.
+ */
+export function guideLastModified(meta: GuideMeta): Date | undefined {
+  if (meta.reviewedAt) return new Date(meta.reviewedAt)
+  const [month, year] = meta.updated.trim().toLowerCase().split(/\s+/)
+  const m = MONTHS.indexOf(month)
+  const y = Number(year)
+  return m >= 0 && Number.isInteger(y) ? new Date(Date.UTC(y, m, 1)) : undefined
+}
+
 export function getGuide(slug: string): GuideMeta | undefined {
   return GUIDES.find((g) => g.slug === slug)
 }
 
-/** Up to `n` other guides, preferring the same category, for the "Related" sidebar. */
-export function relatedGuides(slug: string, n = 3): GuideMeta[] {
+/**
+ * Up to `n` other guides from `pool`, preferring the same category, for the
+ * "Related" sidebar. Pass the live guides so the sidebar never links a 404.
+ */
+export function relatedGuides(slug: string, pool: readonly GuideMeta[], n = 3): GuideMeta[] {
   const current = getGuide(slug)
-  const others = GUIDES.filter((g) => g.slug !== slug)
+  const others = pool.filter((g) => g.slug !== slug)
   const sorted = others.sort((a, b) => {
     const aMatch = current && a.category === current.category ? 0 : 1
     const bMatch = current && b.category === current.category ? 0 : 1

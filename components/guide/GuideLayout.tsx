@@ -8,7 +8,8 @@ import { articleLd, breadcrumbLd } from '@/lib/seo'
 import { GUIDE_HERO_MAP } from '@/components/art/DanangScene'
 import { GuideRating } from '@/components/guide/GuideRating'
 import { GuideVideos } from '@/components/videos/GuideVideos'
-import { createClient } from '@/lib/supabase/server'
+import { createPublicClient } from '@/lib/supabase/server'
+import { getLiveGuides } from '@/lib/guides-server'
 import { WHATSAPP_NUMBER } from '@/lib/contact'
 
 interface GuideLayoutProps {
@@ -20,10 +21,12 @@ interface GuideLayoutProps {
   children: React.ReactNode
 }
 
+// Read with the publishable key, not the cookie client: touching cookies() made
+// every guide render per request (1.5–4.5s to first byte, uncacheable), and
+// Search Console left the guides "Discovered – currently not indexed".
 async function fetchRating(slug: string) {
   try {
-    const supabase = await createClient()
-    const { data } = await supabase
+    const { data } = await createPublicClient()
       .from('guide_rating_aggregates')
       .select('rating_value, review_count')
       .eq('guide_slug', slug)
@@ -38,9 +41,9 @@ async function fetchRating(slug: string) {
 export async function GuideLayout({ meta, checklist, sidebarExtra, children }: GuideLayoutProps) {
   const wa = WHATSAPP_NUMBER
   const service = meta.service ? getService(meta.service) : undefined
-  const related = relatedGuides(meta.slug)
   const HeroArt = GUIDE_HERO_MAP[meta.slug]
-  const rating = await fetchRating(meta.slug)
+  const [rating, live] = await Promise.all([fetchRating(meta.slug), getLiveGuides()])
+  const related = relatedGuides(meta.slug, live)
   const reviewedLabel = meta.reviewedAt
     ? new Date(meta.reviewedAt).toLocaleDateString('en-US', { month: 'long', year: 'numeric' })
     : null
