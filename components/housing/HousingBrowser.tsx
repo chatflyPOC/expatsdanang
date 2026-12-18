@@ -4,9 +4,9 @@ import { HousingListingPublic, HousingFilters as FiltersType, HousingSortKey } f
 import { HousingCard, HousingCardSkeleton } from './HousingCard'
 import { HousingFilters } from './HousingFilters'
 import { CustomSearchForm } from './CustomSearchForm'
-import { CloseIcon, FiltersIcon, MoneyIcon } from '@/components/icons'
+import { FiltersIcon, MoneyIcon } from '@/components/icons'
 import { clsx } from 'clsx'
-import { IconButton } from '@/components/ui/Button'
+import { Button } from '@/components/ui/Button'
 
 // Shown when DB has no listings yet (demo / seed not yet applied)
 const MOCK_LISTING: HousingListingPublic = {
@@ -204,9 +204,14 @@ export function HousingBrowser({
         </button>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-[1fr_260px] gap-0">
+      <div className="grid grid-cols-1 lg:grid-cols-[272px_1fr] lg:gap-8">
+        {/* Desktop sidebar — left column */}
+        <div className="hidden lg:block">
+          <HousingFilters filters={filters} onChange={setFilters} />
+        </div>
+
         {/* Listings grid */}
-        <div className="pr-0 lg:pr-8 pb-12">
+        <div className="min-w-0 pb-12">
           {loading ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
               {[...Array(6)].map((_, i) => <HousingCardSkeleton key={i} />)}
@@ -262,25 +267,26 @@ export function HousingBrowser({
           </div>
         </div>
 
-        {/* Desktop sidebar */}
-        <div className="hidden lg:block">
-          <HousingFilters filters={filters} onChange={setFilters} />
-        </div>
       </div>
 
       {/* Mobile filter drawer */}
       {mobileFiltersOpen && (
         <div className="fixed inset-0 z-50 lg:hidden">
           <div className="absolute inset-0 bg-black/40" onClick={() => setMobileFiltersOpen(false)} />
-          <div className="absolute right-0 top-0 bottom-0 w-80 bg-white shadow-xl overflow-y-auto">
-            <div className="flex items-center justify-between p-4 border-b border-[#E5E7EB]">
-              <p className="font-semibold text-gray-900">Filters</p>
-              <IconButton label="Close filters" variant="quiet" size="sm" className="-mr-2.5" onClick={() => setMobileFiltersOpen(false)}>
-                <CloseIcon />
-              </IconButton>
+          <div className="absolute left-0 top-0 bottom-0 w-80 max-w-[85vw] bg-white shadow-xl flex flex-col">
+            {/* Stays open while filters change, so several can be picked in one go */}
+            <div className="flex-1 overflow-y-auto overscroll-contain">
+              <HousingFilters
+                variant="drawer"
+                filters={filters}
+                onChange={setFilters}
+                onClose={() => setMobileFiltersOpen(false)}
+              />
             </div>
-            <div className="p-4">
-              <HousingFilters filters={filters} onChange={f => { setFilters(f); setMobileFiltersOpen(false) }} />
+            <div className="border-t border-[#E5E7EB] p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+              <Button block loading={loading} onClick={() => setMobileFiltersOpen(false)}>
+                Show {listings.length} listing{listings.length !== 1 ? 's' : ''}
+              </Button>
             </div>
           </div>
         </div>
