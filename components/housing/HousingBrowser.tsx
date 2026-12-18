@@ -6,7 +6,7 @@ import { HousingFilters } from './HousingFilters'
 import { CustomSearchForm } from './CustomSearchForm'
 import { FiltersIcon, MoneyIcon } from '@/components/icons'
 import { clsx } from 'clsx'
-import { Button } from '@/components/ui/Button'
+import { FilterDrawer } from '@/components/filters/FilterPanel'
 
 // Shown when DB has no listings yet (demo / seed not yet applied)
 const MOCK_LISTING: HousingListingPublic = {
@@ -109,6 +109,7 @@ export function HousingBrowser({
   const [showVnd, setShowVnd] = useState(false)
   const [page, setPage] = useState(1)
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false)
+  const closeMobileFilters = useCallback(() => setMobileFiltersOpen(false), [])
 
   const fetchListings = useCallback(async () => {
     setLoading(true)
@@ -270,27 +271,19 @@ export function HousingBrowser({
       </div>
 
       {/* Mobile filter drawer */}
-      {mobileFiltersOpen && (
-        <div className="fixed inset-0 z-50 lg:hidden">
-          <div className="absolute inset-0 bg-black/40" onClick={() => setMobileFiltersOpen(false)} />
-          <div className="absolute left-0 top-0 bottom-0 w-80 max-w-[85vw] bg-white shadow-xl flex flex-col">
-            {/* Stays open while filters change, so several can be picked in one go */}
-            <div className="flex-1 overflow-y-auto overscroll-contain">
-              <HousingFilters
-                variant="drawer"
-                filters={filters}
-                onChange={setFilters}
-                onClose={() => setMobileFiltersOpen(false)}
-              />
-            </div>
-            <div className="border-t border-[#E5E7EB] p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
-              <Button block loading={loading} onClick={() => setMobileFiltersOpen(false)}>
-                Show {listings.length} listing{listings.length !== 1 ? 's' : ''}
-              </Button>
-            </div>
-          </div>
-        </div>
-      )}
+      <FilterDrawer
+        open={mobileFiltersOpen}
+        onClose={closeMobileFilters}
+        loading={loading}
+        resultLabel={`Show ${listings.length} listing${listings.length !== 1 ? 's' : ''}`}
+      >
+        <HousingFilters
+          variant="drawer"
+          filters={filters}
+          onChange={setFilters}
+          onClose={closeMobileFilters}
+        />
+      </FilterDrawer>
     </>
   )
 }
