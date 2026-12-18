@@ -155,6 +155,19 @@ function describeIssue(issue: Issue, body: unknown): string {
   }
 }
 
+/**
+ * Drop the cached /sitemap.xml. On Vercel, revalidatePath('/sitemap.xml') on
+ * its own left the sitemap served from cache (x-vercel-cache: HIT, age past the
+ * publish) after a guide went live. The sitemap's cache entry also carries the
+ * tags Next derives from its route file, app/sitemap.xml/route, so those are
+ * expired as well.
+ */
+function revalidateSitemap() {
+  revalidatePath('/sitemap.xml')
+  revalidatePath('/sitemap.xml/route')
+  revalidatePath('/sitemap.xml', 'layout')
+}
+
 function error(status: number, message: string, extra?: Record<string, unknown>) {
   return NextResponse.json({ error: message, ...extra }, { status })
 }
@@ -270,7 +283,7 @@ export async function POST(req: NextRequest) {
   const revalidated = status === 'published' || existing?.status === 'published'
   if (revalidated) {
     revalidatePath('/guides', 'layout')
-    revalidatePath('/sitemap.xml')
+    revalidateSitemap()
   }
 
   console.log(`[api/guides] ${action} ${slug} (${status})`)

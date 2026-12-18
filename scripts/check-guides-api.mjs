@@ -330,8 +330,10 @@ async function smokeTest() {
     check('hand-built guide slug \u2192 409', r.status === 409, `got ${r.status}`)
     r = await api(guide, { key, dryRun: true })
     check('dry run \u2192 200, would create', r.status === 200 && r.json?.action === 'create', `got ${r.status} ${r.json?.action}`)
-    const before = await get(`/guides/${slug}`)
-    check('dry run wrote nothing (page 404)', before.status === 404, `got ${before.status}`)
+    // Asked through the API, not by loading the page: a visit before the guide
+    // exists caches a 404 for its URL, which no real publish ever goes through.
+    r = await api(guide, { key, dryRun: true })
+    check('dry run wrote nothing (still "create")', r.json?.action === 'create', `got ${r.json?.action}`)
 
     section('2. Publish')
     r = await api(guide, { key })
