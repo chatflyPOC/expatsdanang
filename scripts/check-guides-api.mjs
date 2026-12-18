@@ -4,7 +4,7 @@
  *
  * Full smoke test: creates a temporary guide, publishes it, edits it,
  * unpublishes it and deletes it, checking the guide page, the /guides hub and
- * the sitemap at every step:
+ * the sitemap at every step (the sitemap only as a warning: see SITEMAP_NOTE):
  *
  *   node scripts/check-guides-api.mjs --base https://www.expatsdanang.com
  *
@@ -50,6 +50,20 @@ loadEnvLocal()
 let passed = 0
 let failed = 0
 const failures = []
+const warnings = []
+
+/**
+ * On Vercel, /sitemap.xml is not dropped by on-demand revalidation (measured
+ * 2026-12-18): it picks a guide up, or drops it, on its hourly ISR refresh. So
+ * a sitemap miss within the first hour is a warning, not a failure.
+ */
+const SITEMAP_NOTE = 'the sitemap refreshes within an hour on Vercel'
+const SITEMAP_GRACE_MS = 65 * 60 * 1000
+
+function warn(name, detail = '') {
+  warnings.push(name)
+  console.log(`  ! ${name}${detail ? ` \u2014 ${detail}` : ''}`)
+}
 
 function check(name, ok, detail = '') {
   if (ok) {
@@ -249,7 +263,14 @@ async function checkLive(slug) {
   const hub = await get('/guides')
   check('/guides hub links to it', hubHasLink(hub.text, slug))
   const sitemap = await get('/sitemap.xml')
-  check('sitemap.xml lists it', sitemapHas(sitemap.text, slug))
+  const article = page.status === 200
+    ? jsonLd(page.text).find((d) => ['Article', 'BlogPosting', 'NewsArticle'].includes(d['@type']))
+    : null
+  const publishedMs = article?.datePublished ? Date.parse(article.datePublished) : NaN
+  const recent = Number.isNaN(publishedMs) || Date.now() - publishedMs < SITEMAP_GRACE_MS
+  if (sitemapHas(sitemap.text, slug)) check('sitemap.xml lists it', true)
+  else if (recent) warn('sitemap.xml does not list it yet', `published under an hour ago; ${SITEMAP_NOTE}`)
+  else check('sitemap.xml lists it', false, 'published over an hour ago')
 }
 
 async function deleteRow(slug) {
@@ -351,8 +372,9 @@ async function smokeTest() {
     const onHub = await eventually(() => get('/guides'), (p) => hubHasLink(p.text, slug))
     check('/guides hub links to it', onHub.ok)
     check('hub card shows the title', onHub.ok && onHub.result.text.includes(guide.title))
-    const inSitemap = await eventually(() => get('/sitemap.xml'), (p) => sitemapHas(p.text, slug))
-    check('sitemap.xml lists it', inSitemap.ok)
+    const inSitemap = await eventually(() => get('/sitemap.xml'), (p) => sitemapHas(p.text, slug), { tries: 4 })
+    if (inSitemap.ok) check('sitemap.xml lists it', true)
+    else warn('sitemap.xml does not list it yet', SITEMAP_NOTE)
 
     section('3. Edit (same slug, no status)')
     const editedTitle = `${guide.title} v2`
@@ -373,8 +395,9 @@ async function smokeTest() {
     check('guide page \u2192 404', gone.ok, `last status ${gone.result.status}`)
     const offHub = await eventually(() => get('/guides'), (p) => !hubHasLink(p.text, slug))
     check('hub no longer links to it', offHub.ok)
-    const offSitemap = await eventually(() => get('/sitemap.xml'), (p) => !sitemapHas(p.text, slug))
-    check('sitemap.xml no longer lists it', offSitemap.ok)
+    const offSitemap = await eventually(() => get('/sitemap.xml'), (p) => !sitemapHas(p.text, slug), { tries: 4 })
+    if (offSitemap.ok) check('sitemap.xml does not list it', true)
+    else warn('sitemap.xml still lists it', SITEMAP_NOTE)
   } catch (e) {
     check('smoke test ran without crashing', false, e?.stack ?? String(e))
   } finally {
@@ -393,6 +416,6 @@ async function smokeTest() {
 // ---------------------------------------------------------------------------
 
 await (SLUG ? checkLive(SLUG) : smokeTest())
-console.log(`\n${passed} passed, ${failed} failed`)
+console.log(`\n${passed} passed, ${failed} failed, ${warnings.length} warning(s)`)
 if (failed) console.log(`Failed:\n${failures.map((f) => `  - ${f}`).join('\n')}`)
 process.exit(failed ? 1 : 0)

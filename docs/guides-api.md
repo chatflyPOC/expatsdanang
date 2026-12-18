@@ -117,9 +117,14 @@ Không ghi được vào:
 }
 ```
 
-Khi bài ở trạng thái `published` (hoặc vừa bị chuyển về `draft`), cache của `/guides`, trang bài,
-các mục "Related" và `/sitemap.xml` được xoá, nên bài hiện ngay ở lần truy cập tiếp theo.
-Bài mới đăng qua API nằm sau các bài có sẵn ở `/guides`, mới nhất trước.
+Khi bài ở trạng thái `published` (hoặc vừa bị chuyển về `draft`), cache của `/guides`, trang bài
+và các mục "Related" được xoá, nên thay đổi hiện ngay ở lần truy cập tiếp theo (đã đo trên
+production). Bài mới đăng qua API nằm sau các bài có sẵn ở `/guides`, mới nhất trước.
+
+**`/sitemap.xml` cập nhật chậm hơn, trong vòng 1 giờ.** Trên Vercel, sitemap không bị xoá cache
+theo yêu cầu (đã thử nhiều cách, xem ghi chú trong `app/api/guides/route.ts`), mà chỉ làm mới theo
+chu kỳ ISR 1 giờ (`revalidate` trong `app/sitemap.ts`). Với SEO thì không sao: Google cũng chỉ đọc
+lại sitemap theo lịch của họ, và trang `/guides` đã link tới bài ngay lập tức.
 
 ## Kiểm tra sau khi release hoặc sau khi đăng bài
 
@@ -128,7 +133,8 @@ biến môi trường, nếu không có thì đọc `.env.local`.
 
 **Smoke test toàn bộ (sau mỗi lần release):** tạo một bài tạm `zz-api-smoke-…`, publish, sửa,
 unpublish rồi xoá. Ở mỗi bước, script kiểm tra trang bài, `/guides` và sitemap. Bài tạm chỉ hiện
-trên site khoảng 20 giây.
+trên site khoảng 20 giây. Trên production, sitemap sẽ báo cảnh báo (`!`) chứ không báo lỗi,
+vì sitemap chỉ cập nhật trong vòng 1 giờ.
 
 ```bash
 GUIDES_API_KEY=<key production> node scripts/check-guides-api.mjs --base https://www.expatsdanang.com
@@ -138,14 +144,14 @@ GUIDES_API_KEY=<key production> node scripts/check-guides-api.mjs --base https:/
 - trang trả 200, có đúng một h1;
 - title, meta description, canonical và JSON-LD;
 - link nội bộ và ảnh trong bài;
-- bài có trong `/guides` và sitemap.
+- bài có trong `/guides` và sitemap (sitemap chỉ báo cảnh báo nếu bài mới đăng chưa tới 1 giờ).
 
 ```bash
 node scripts/check-guides-api.mjs --base https://www.expatsdanang.com --slug best-sim-cards-for-expats-in-da-nang
 ```
 
-Exit code 0 nghĩa là qua hết, 1 là có bước lỗi (danh sách lỗi in ở cuối). Có thể dùng exit code
-trong cron để báo động.
+Exit code 0 nghĩa là không có lỗi (có thể có cảnh báo), 1 là có bước lỗi. Danh sách lỗi in ở
+cuối. Có thể dùng exit code trong cron để báo động.
 
 ## Mã trả về
 
