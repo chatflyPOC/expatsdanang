@@ -32,10 +32,7 @@ export async function sendAdminNotification(data: ServiceRequestInput & { id: st
         <tr>
           <td style="background:#0A3A5C;padding:20px 24px;">
             <table cellpadding="0" cellspacing="0"><tr>
-              <td style="width:40px;height:40px;background:#1D9E75;border-radius:8px;text-align:center;vertical-align:middle;">
-                <span style="font-size:20px;line-height:40px;">✉</span>
-              </td>
-              <td style="padding-left:12px;">
+              <td>
                 <p style="margin:0;color:#FFFFFF;font-weight:600;font-size:15px;">New service request</p>
                 <p style="margin:0;color:#A8D4F0;font-size:12px;">expatsdanang.com</p>
               </td>
@@ -59,30 +56,30 @@ export async function sendAdminNotification(data: ServiceRequestInput & { id: st
             <!-- Info table -->
             <table cellpadding="0" cellspacing="0" width="100%" style="font-size:14px;border-collapse:collapse;">
               <tr style="border-bottom:1px solid #F3F4F6;">
-                <td style="padding:10px 0;color:#6B7280;width:36%;vertical-align:top;">👤 Name</td>
+                <td style="padding:10px 0;color:#6B7280;width:36%;vertical-align:top;">Name</td>
                 <td style="padding:10px 0;font-weight:600;color:#111827;">${data.name}</td>
               </tr>
               <tr style="border-bottom:1px solid #F3F4F6;">
-                <td style="padding:10px 0;color:#6B7280;vertical-align:top;">💼 Services</td>
+                <td style="padding:10px 0;color:#6B7280;vertical-align:top;">Services</td>
                 <td style="padding:10px 0;">${serviceBadges}</td>
               </tr>
               <tr style="border-bottom:1px solid #F3F4F6;">
-                <td style="padding:10px 0;color:#6B7280;vertical-align:top;">⏱ Timeline</td>
+                <td style="padding:10px 0;color:#6B7280;vertical-align:top;">Timeline</td>
                 <td style="padding:10px 0;color:#111827;">${data.timeline}</td>
               </tr>
               <tr style="border-bottom:1px solid #F3F4F6;">
-                <td style="padding:10px 0;color:#6B7280;vertical-align:top;">💬 Details</td>
+                <td style="padding:10px 0;color:#6B7280;vertical-align:top;">Details</td>
                 <td style="padding:10px 0;color:#374151;line-height:1.6;">${data.details || '<span style="color:#9CA3AF">No details provided</span>'}</td>
               </tr>
               <tr style="border-bottom:1px solid #F3F4F6;">
-                <td style="padding:10px 0;color:#6B7280;vertical-align:top;">📱 Contact</td>
+                <td style="padding:10px 0;color:#6B7280;vertical-align:top;">Contact</td>
                 <td style="padding:10px 0;color:#111827;">
                   <span style="color:#6B7280;font-size:13px;">${data.contact_pref} · </span>
                   <strong>${data.contact_value}</strong>
                 </td>
               </tr>
               <tr>
-                <td style="padding:10px 0;color:#6B7280;vertical-align:top;">📅 Submitted</td>
+                <td style="padding:10px 0;color:#6B7280;vertical-align:top;">Submitted</td>
                 <td style="padding:10px 0;color:#6B7280;font-size:13px;">${submittedAt} (ICT)</td>
               </tr>
             </table>
@@ -174,21 +171,21 @@ export async function sendHousingInquiryNotification(
           <td style="background:#FFFFFF;padding:24px;">
             <table cellpadding="0" cellspacing="0" width="100%" style="font-size:14px;border-collapse:collapse;">
               <tr style="border-bottom:1px solid #F3F4F6;">
-                <td style="padding:10px 0;color:#6B7280;width:36%;">🏠 Listing</td>
+                <td style="padding:10px 0;color:#6B7280;width:36%;">Listing</td>
                 <td style="padding:10px 0;font-weight:600;color:#111827;">${data.listing_title}</td>
               </tr>
               <tr style="border-bottom:1px solid #F3F4F6;">
-                <td style="padding:10px 0;color:#6B7280;">👤 Name</td>
+                <td style="padding:10px 0;color:#6B7280;">Name</td>
                 <td style="padding:10px 0;font-weight:600;color:#111827;">${data.name}</td>
               </tr>
               <tr style="border-bottom:1px solid #F3F4F6;">
-                <td style="padding:10px 0;color:#6B7280;">📱 Contact</td>
+                <td style="padding:10px 0;color:#6B7280;">Contact</td>
                 <td style="padding:10px 0;color:#111827;">${data.contact_channel} · <strong>${data.contact_value}</strong></td>
               </tr>
-              ${data.rental_duration ? `<tr style="border-bottom:1px solid #F3F4F6;"><td style="padding:10px 0;color:#6B7280;">⏱ Duration</td><td style="padding:10px 0;color:#111827;">${data.rental_duration}</td></tr>` : ''}
-              ${data.preferred_viewing_date ? `<tr style="border-bottom:1px solid #F3F4F6;"><td style="padding:10px 0;color:#6B7280;">📅 Viewing</td><td style="padding:10px 0;color:#111827;">${data.preferred_viewing_date}</td></tr>` : ''}
-              ${data.message ? `<tr style="border-bottom:1px solid #F3F4F6;"><td style="padding:10px 0;color:#6B7280;vertical-align:top;">💬 Message</td><td style="padding:10px 0;color:#374151;line-height:1.6;">${data.message}</td></tr>` : ''}
-              <tr><td style="padding:10px 0;color:#6B7280;">🕐 Submitted</td><td style="padding:10px 0;color:#6B7280;font-size:13px;">${submittedAt} (ICT)</td></tr>
+              ${data.rental_duration ? `<tr style="border-bottom:1px solid #F3F4F6;"><td style="padding:10px 0;color:#6B7280;">Duration</td><td style="padding:10px 0;color:#111827;">${data.rental_duration}</td></tr>` : ''}
+              ${data.preferred_viewing_date ? `<tr style="border-bottom:1px solid #F3F4F6;"><td style="padding:10px 0;color:#6B7280;">Viewing</td><td style="padding:10px 0;color:#111827;">${data.preferred_viewing_date}</td></tr>` : ''}
+              ${data.message ? `<tr style="border-bottom:1px solid #F3F4F6;"><td style="padding:10px 0;color:#6B7280;vertical-align:top;">Message</td><td style="padding:10px 0;color:#374151;line-height:1.6;">${data.message}</td></tr>` : ''}
+              <tr><td style="padding:10px 0;color:#6B7280;">Submitted</td><td style="padding:10px 0;color:#6B7280;font-size:13px;">${submittedAt} (ICT)</td></tr>
             </table>
             <table cellpadding="0" cellspacing="0" style="margin-top:20px;padding-top:20px;border-top:1px solid #F3F4F6;">
               <tr>
@@ -259,7 +256,7 @@ export async function sendMotorbikeInquiryNotification(data: {
       <table width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;border-radius:12px;overflow:hidden;border:1px solid #E5E7EB;">
         <tr>
           <td style="background:#0A3A5C;padding:20px 24px;">
-            <p style="margin:0;color:#FFFFFF;font-weight:600;font-size:15px;">🛵 New motorbike inquiry</p>
+            <p style="margin:0;color:#FFFFFF;font-weight:600;font-size:15px;">New motorbike inquiry</p>
             <p style="margin:0;color:#A8D4F0;font-size:12px;">expatsdanang.com/motorbike-rental</p>
           </td>
         </tr>
@@ -267,25 +264,25 @@ export async function sendMotorbikeInquiryNotification(data: {
           <td style="background:#FFFFFF;padding:24px;">
             <table cellpadding="0" cellspacing="0" width="100%" style="font-size:14px;border-collapse:collapse;">
               <tr style="border-bottom:1px solid #F3F4F6;">
-                <td style="padding:10px 0;color:#6B7280;width:36%;">🛵 Bike</td>
+                <td style="padding:10px 0;color:#6B7280;width:36%;">Bike</td>
                 <td style="padding:10px 0;font-weight:600;color:#111827;">${data.listing_title}</td>
               </tr>
               <tr style="border-bottom:1px solid #F3F4F6;">
-                <td style="padding:10px 0;color:#6B7280;">👤 Name</td>
+                <td style="padding:10px 0;color:#6B7280;">Name</td>
                 <td style="padding:10px 0;font-weight:600;color:#111827;">${data.name}</td>
               </tr>
               <tr style="border-bottom:1px solid #F3F4F6;">
-                <td style="padding:10px 0;color:#6B7280;">📱 Contact</td>
+                <td style="padding:10px 0;color:#6B7280;">Contact</td>
                 <td style="padding:10px 0;color:#111827;">${data.contact_channel} · <strong>${data.contact_value}</strong></td>
               </tr>
-              ${data.start_date ? `<tr style="border-bottom:1px solid #F3F4F6;"><td style="padding:10px 0;color:#6B7280;">📅 Start date</td><td style="padding:10px 0;color:#111827;">${data.start_date}</td></tr>` : ''}
-              ${data.duration_days ? `<tr style="border-bottom:1px solid #F3F4F6;"><td style="padding:10px 0;color:#6B7280;">⏱ Duration</td><td style="padding:10px 0;color:#111827;">${data.duration_days} day${data.duration_days > 1 ? 's' : ''}</td></tr>` : ''}
+              ${data.start_date ? `<tr style="border-bottom:1px solid #F3F4F6;"><td style="padding:10px 0;color:#6B7280;">Start date</td><td style="padding:10px 0;color:#111827;">${data.start_date}</td></tr>` : ''}
+              ${data.duration_days ? `<tr style="border-bottom:1px solid #F3F4F6;"><td style="padding:10px 0;color:#6B7280;">Duration</td><td style="padding:10px 0;color:#111827;">${data.duration_days} day${data.duration_days > 1 ? 's' : ''}</td></tr>` : ''}
               <tr style="border-bottom:1px solid #F3F4F6;">
-                <td style="padding:10px 0;color:#6B7280;">🚚 Delivery</td>
+                <td style="padding:10px 0;color:#6B7280;">Delivery</td>
                 <td style="padding:10px 0;color:#111827;">${deliveryLabel}</td>
               </tr>
-              ${data.message ? `<tr style="border-bottom:1px solid #F3F4F6;"><td style="padding:10px 0;color:#6B7280;vertical-align:top;">💬 Message</td><td style="padding:10px 0;color:#374151;line-height:1.6;">${data.message}</td></tr>` : ''}
-              <tr><td style="padding:10px 0;color:#6B7280;">🕐 Submitted</td><td style="padding:10px 0;color:#6B7280;font-size:13px;">${submittedAt} (ICT)</td></tr>
+              ${data.message ? `<tr style="border-bottom:1px solid #F3F4F6;"><td style="padding:10px 0;color:#6B7280;vertical-align:top;">Message</td><td style="padding:10px 0;color:#374151;line-height:1.6;">${data.message}</td></tr>` : ''}
+              <tr><td style="padding:10px 0;color:#6B7280;">Submitted</td><td style="padding:10px 0;color:#6B7280;font-size:13px;">${submittedAt} (ICT)</td></tr>
             </table>
             <table cellpadding="0" cellspacing="0" style="margin-top:20px;padding-top:20px;border-top:1px solid #F3F4F6;">
               <tr>
