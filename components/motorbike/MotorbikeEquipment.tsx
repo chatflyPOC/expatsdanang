@@ -1,5 +1,5 @@
 import { MotorbikeListing } from '@/types/motorbike'
-import { CheckCircle2, XCircle } from 'lucide-react'
+import { CircleXIcon, VerifiedIcon } from '@/components/icons'
 
 interface Item {
   key: keyof MotorbikeListing
@@ -25,8 +25,8 @@ function Row({ label, desc, included }: { label: string; desc: string; included:
   return (
     <div className={`flex items-center gap-3 py-2.5 border-b border-[#E5E7EB] last:border-0 ${!included ? 'opacity-50' : ''}`}>
       {included
-        ? <CheckCircle2 size={16} className="text-[#1D9E75] flex-none" />
-        : <XCircle size={16} className="text-gray-300 flex-none" />
+        ? <VerifiedIcon size={16} className="text-[#1D9E75] flex-none" />
+        : <CircleXIcon size={16} className="text-gray-300 flex-none" />
       }
       <div>
         <p className={`text-sm font-medium ${included ? 'text-gray-900' : 'text-gray-400 line-through'}`}>{label}</p>

@@ -6,7 +6,7 @@ import { housingSearchRequestSchema, HousingSearchRequestInput } from '@/lib/val
 import { Input, Textarea } from '@/components/ui/Input'
 import { Button } from '@/components/ui/Button'
 import { Chip } from '@/components/ui/Chip'
-import { CheckCircle, Search } from 'lucide-react'
+import { ArrowRightIcon, SearchIcon, VerifiedIcon } from '@/components/icons'
 import { DISTRICTS, HOUSING_TYPES } from '@/types/housing'
 
 const CHANNELS = ['WhatsApp', 'Zalo', 'Telegram']
@@ -57,10 +57,10 @@ export function CustomSearchForm() {
     setSelectedTypes(prev => prev.includes(v) ? prev.filter(x => x !== v) : [...prev, v])
 
   return (
-    <div className="bg-gradient-to-br from-[#E1F5EE] to-[#F0FAF6] border border-[#B6E5D4] rounded-2xl p-6 sm:p-8">
+    <div className="bg-[#E1F5EE] rounded-2xl p-6 sm:p-8">
       <div className="flex items-start gap-4 mb-6">
-        <div className="w-10 h-10 bg-[#1D9E75] rounded-full flex items-center justify-center flex-none">
-          <Search size={18} className="text-white" />
+        <div className="w-11 h-11 bg-[#0F6E56] rounded-xl flex items-center justify-center flex-none">
+          <SearchIcon size={22} className="text-white" />
         </div>
         <div>
           <h2 className="text-lg font-semibold text-[#085041]">
@@ -74,7 +74,7 @@ export function CustomSearchForm() {
 
       {submitted ? (
         <div className="text-center py-6">
-          <CheckCircle size={40} className="text-[#1D9E75] mx-auto mb-3" />
+          <VerifiedIcon size={40} className="text-[#1D9E75] mx-auto mb-3" />
           <p className="font-semibold text-[#085041] mb-1">Got it! We&apos;ll get searching.</p>
           <p className="text-sm text-[#0F6E56]">We&apos;ll be in touch within 24 hours with matching options.</p>
         </div>
@@ -177,8 +177,8 @@ export function CustomSearchForm() {
 
           {error && <p className="text-sm text-red-500 bg-red-50 p-3 rounded-lg">{error}</p>}
 
-          <Button type="submit" disabled={submitting} className="w-full sm:w-auto">
-            {submitting ? 'Sending…' : 'Send my requirements →'}
+          <Button type="submit" size="lg" loading={submitting} className="w-full sm:w-auto">
+            Send my requirements <ArrowRightIcon />
           </Button>
         </form>
       )}

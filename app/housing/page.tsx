@@ -4,7 +4,7 @@ import { JsonLd } from '@/components/JsonLd'
 import { absoluteUrl, breadcrumbLd, pageMetadata } from '@/lib/seo'
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { ChevronRight } from 'lucide-react'
+import { ChevronRightIcon } from '@/components/icons'
 
 export const revalidate = 3600
 
@@ -42,7 +42,7 @@ export default async function HousingPage() {
       {/* Breadcrumb */}
       <nav className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 py-3 flex items-center gap-1.5 text-xs text-gray-400">
         <Link href="/" className="hover:text-gray-700">Home</Link>
-        <ChevronRight size={12} />
+        <ChevronRightIcon size={12} />
         <span className="text-gray-700">Housing</span>
       </nav>
 

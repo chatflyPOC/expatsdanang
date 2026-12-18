@@ -1,6 +1,6 @@
 'use client'
 import { useState, useEffect, useCallback } from 'react'
-import { ChevronLeft, ChevronRight, X, Play, ZoomIn, ImageIcon } from 'lucide-react'
+import { ChevronLeftIcon, ChevronRightIcon, CloseIcon, ExpandIcon, PhotoIcon, PlayIcon } from '@/components/icons'
 
 interface Props {
   images: string[]
@@ -41,7 +41,7 @@ export function ImageGallery({ images, videoUrl, alt }: Props) {
   if (!all.length) {
     return (
       <div className="h-72 rounded-xl bg-gray-100 flex items-center justify-center border border-[#E5E7EB]">
-        <ImageIcon size={40} className="text-gray-300" />
+        <PhotoIcon size={40} className="text-gray-300" />
       </div>
     )
   }
@@ -62,13 +62,13 @@ export function ImageGallery({ images, videoUrl, alt }: Props) {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={main} alt={alt} className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-500" />
           {videoUrl && (
-            <div className="absolute top-3 left-3 flex items-center gap-1.5 bg-black/60 text-white text-xs font-semibold px-3 py-1.5 rounded-full backdrop-blur-sm">
-              <Play size={11} fill="white" /> Video tour
+            <div className="absolute top-3 left-3 flex items-center gap-1.5 bg-black/65 text-white text-xs font-bold px-2 py-1 rounded-md">
+              <PlayIcon size={12} filled /> Video tour
             </div>
           )}
           <div className="absolute bottom-3 left-3 opacity-0 group-hover:opacity-100 transition-opacity">
             <span className="flex items-center gap-1.5 bg-black/55 text-white text-xs px-2.5 py-1.5 rounded-lg backdrop-blur-sm">
-              <ZoomIn size={12} /> View all {all.length} photos
+              <ExpandIcon size={12} /> View all {all.length} photos
             </span>
           </div>
         </div>
@@ -120,15 +120,15 @@ export function ImageGallery({ images, videoUrl, alt }: Props) {
 
         {all.length > 1 && (
           <>
-            <button onClick={prev} className="absolute left-2 top-1/2 -translate-y-1/2 bg-black/40 hover:bg-black/60 text-white p-1.5 rounded-full">
-              <ChevronLeft size={18} />
+            <button onClick={prev} aria-label="Previous photo" className="absolute left-1 top-1/2 -translate-y-1/2 flex size-11 items-center justify-center text-white active:scale-90 focus-visible:outline-2 focus-visible:outline-white">
+              <span className="flex size-8 items-center justify-center rounded-[10px] bg-black/45"><ChevronLeftIcon size={18} /></span>
             </button>
-            <button onClick={next} className="absolute right-2 top-1/2 -translate-y-1/2 bg-black/40 hover:bg-black/60 text-white p-1.5 rounded-full">
-              <ChevronRight size={18} />
+            <button onClick={next} aria-label="Next photo" className="absolute right-1 top-1/2 -translate-y-1/2 flex size-11 items-center justify-center text-white active:scale-90 focus-visible:outline-2 focus-visible:outline-white">
+              <span className="flex size-8 items-center justify-center rounded-[10px] bg-black/45"><ChevronRightIcon size={18} /></span>
             </button>
           </>
         )}
-        <div className="absolute bottom-3 right-3 bg-black/50 text-white text-[11px] px-2.5 py-1 rounded-full">
+        <div className="absolute bottom-3 right-3 bg-black/55 text-white text-xs font-semibold tabular-nums px-2 py-1 rounded-md">
           {current + 1} / {all.length}
         </div>
 
@@ -149,8 +149,12 @@ export function ImageGallery({ images, videoUrl, alt }: Props) {
           {/* Header */}
           <div className="flex items-center justify-between px-4 py-3 flex-none">
             <span className="text-white/60 text-sm">{current + 1} / {all.length}</span>
-            <button onClick={() => setLightboxOpen(false)} className="text-white hover:text-gray-300 p-1">
-              <X size={22} />
+            <button
+              onClick={() => setLightboxOpen(false)}
+              aria-label="Close photos"
+              className="flex size-11 items-center justify-center rounded-xl text-white transition-colors hover:bg-white/10 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+            >
+              <CloseIcon size={22} />
             </button>
           </div>
 
@@ -158,11 +162,11 @@ export function ImageGallery({ images, videoUrl, alt }: Props) {
           <div className="flex-1 flex items-center justify-center px-12 min-h-0 relative">
             {all.length > 1 && (
               <>
-                <button onClick={prev} className="absolute left-2 sm:left-4 text-white/70 hover:text-white p-2">
-                  <ChevronLeft size={32} />
+                <button onClick={prev} aria-label="Previous photo" className="absolute left-1 sm:left-3 flex size-12 items-center justify-center rounded-xl text-white/75 hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-white">
+                  <ChevronLeftIcon size={30} />
                 </button>
-                <button onClick={next} className="absolute right-2 sm:right-4 text-white/70 hover:text-white p-2">
-                  <ChevronRight size={32} />
+                <button onClick={next} aria-label="Next photo" className="absolute right-1 sm:right-3 flex size-12 items-center justify-center rounded-xl text-white/75 hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-white">
+                  <ChevronRightIcon size={30} />
                 </button>
               </>
             )}

@@ -4,9 +4,9 @@ import { useForm, Controller } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { serviceRequestSchema, ServiceRequestInput } from '@/lib/validations'
 import { Input, Textarea } from '@/components/ui/Input'
-import { Button } from '@/components/ui/Button'
+import { Button, ButtonLink } from '@/components/ui/Button'
 import { Chip } from '@/components/ui/Chip'
-import { CheckCircle } from 'lucide-react'
+import { ArrowRightIcon, ChatIcon, VerifiedIcon } from '@/components/icons'
 import { WHATSAPP_NUMBER } from '@/lib/contact'
 
 const ALL_SERVICES = [
@@ -112,17 +112,16 @@ export function RequestForm() {
     const wa = WHATSAPP_NUMBER
     return (
       <div className="text-center py-16">
-        <CheckCircle size={48} className="text-[#1D9E75] mx-auto mb-4" />
+        <VerifiedIcon size={48} className="text-[#1D9E75] mx-auto mb-4" />
         <h2 className="text-2xl font-semibold text-gray-900 mb-2">We&apos;re on it!</h2>
         <p className="text-gray-600 mb-8">We&apos;ll be in touch within 2 hours.</p>
-        <a
+        <ButtonLink
           href={`https://wa.me/${wa}?text=Hi!+I+just+submitted+a+request+on+your+website.`}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex items-center bg-[#1D9E75] text-white font-medium px-6 py-3 rounded-full hover:bg-[#0F6E56] transition-colors"
+          variant="whatsapp"
+          size="lg"
         >
-          Message us on WhatsApp too →
-        </a>
+          <ChatIcon /> Message us on WhatsApp too
+        </ButtonLink>
       </div>
     )
   }
@@ -210,8 +209,8 @@ export function RequestForm() {
 
       {error && <p className="text-sm text-red-500 bg-red-50 p-3 rounded-lg">{error}</p>}
 
-      <Button type="submit" size="lg" disabled={submitting} className="w-full sm:w-auto">
-        {submitting ? 'Sending...' : 'Send request →'}
+      <Button type="submit" size="lg" loading={submitting} className="w-full sm:w-auto">
+        Send request <ArrowRightIcon />
       </Button>
     </form>
   )

@@ -1,7 +1,8 @@
 import Link from 'next/link'
 import Image from 'next/image'
-import { MapPin, Zap, Shield, Truck, Star, ImageIcon } from 'lucide-react'
+import { BoltIcon, DeliveryIcon, PhotoIcon, PinIcon, ShieldIcon, StarIcon } from '@/components/icons'
 import { MotorbikeListing, typeLabel, CONDITION_LABELS } from '@/types/motorbike'
+import { ButtonLink } from '@/components/ui/Button'
 
 interface Props {
   listing: MotorbikeListing
@@ -35,7 +36,7 @@ export function MotorbikeCard({ listing, isMock, imageSizes = DEFAULT_IMAGE_SIZE
           />
         ) : (
           <div className="w-full h-full flex items-center justify-center">
-            <ImageIcon size={28} className="text-gray-300" />
+            <PhotoIcon size={28} className="text-gray-300" />
           </div>
         )}
 
@@ -43,7 +44,7 @@ export function MotorbikeCard({ listing, isMock, imageSizes = DEFAULT_IMAGE_SIZE
         <div className="absolute top-2.5 left-2.5 flex gap-1.5">
           {listing.featured && (
             <span className="flex items-center gap-1 text-[10px] font-semibold bg-[#1D9E75] text-white px-2 py-0.5 rounded-full">
-              <Star size={9} fill="white" /> Featured
+              <StarIcon size={9} fill="white" /> Featured
             </span>
           )}
           {isNew && !listing.featured && (
@@ -74,12 +75,12 @@ export function MotorbikeCard({ listing, isMock, imageSizes = DEFAULT_IMAGE_SIZE
         </p>
 
         <div className="flex items-center gap-1.5 text-xs text-gray-400 mb-3">
-          <MapPin size={11} />
+          <PinIcon size={11} />
           <span>{listing.district_label}</span>
           {listing.engine_cc && (
             <>
               <span className="text-gray-300">·</span>
-              <Zap size={11} />
+              <BoltIcon size={11} />
               <span>{listing.engine_cc}cc</span>
             </>
           )}
@@ -102,19 +103,22 @@ export function MotorbikeCard({ listing, isMock, imageSizes = DEFAULT_IMAGE_SIZE
 
         {/* Chips */}
         <div className="flex flex-wrap gap-1.5">
-          {listing.helmet_included && <Chip><Shield size={9} /> Helmet</Chip>}
-          {listing.insurance_included && <Chip><Shield size={9} /> Insured</Chip>}
-          {listing.delivery_available && <Chip><Truck size={9} /> Delivery</Chip>}
+          {listing.helmet_included && <Chip><ShieldIcon size={9} /> Helmet</Chip>}
+          {listing.insurance_included && <Chip><ShieldIcon size={9} /> Insured</Chip>}
+          {listing.delivery_available && <Chip><DeliveryIcon size={9} /> Delivery</Chip>}
           {listing.gps_tracker && <Chip>GPS</Chip>}
         </div>
 
         {!isMock && (
-          <Link
+          <ButtonLink
             href={`/motorbike-rental/${listing.id}#inquire`}
-            className="relative z-20 mt-4 block w-full rounded-full bg-[#1D9E75] px-4 py-2 text-center text-sm font-medium text-white transition-colors hover:bg-[#0F6E56]"
+            variant="secondary"
+            size="sm"
+            block
+            className="z-20 mt-4"
           >
             Inquire
-          </Link>
+          </ButtonLink>
         )}
       </div>
     </div>

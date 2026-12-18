@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { MapPin, Heart, ShieldCheck, MessageCircle } from 'lucide-react'
+import { ChatIcon, HeartIcon, PinIcon, ShieldIcon } from '@/components/icons'
 import { pageMetadata } from '@/lib/seo'
 import { WHATSAPP_NUMBER } from '@/lib/contact'
 
@@ -12,22 +12,22 @@ export const metadata = pageMetadata({
 
 const VALUES = [
   {
-    icon: MapPin,
+    icon: PinIcon,
     title: 'We actually live here',
     body: 'We are not a booking platform run from abroad. Our team is based in Da Nang — we know the landlords, the banks, and the shortcuts.',
   },
   {
-    icon: ShieldCheck,
+    icon: ShieldIcon,
     title: 'Vetted partners only',
     body: 'Every provider we recommend has been personally tested or comes with verified track records from our community. No kickbacks, no fake reviews.',
   },
   {
-    icon: Heart,
+    icon: HeartIcon,
     title: 'Expat-first mindset',
     body: 'We have been through the confusion of arriving in a new country. Everything we do is designed to remove friction for the expat, not add to it.',
   },
   {
-    icon: MessageCircle,
+    icon: ChatIcon,
     title: 'Real humans, fast replies',
     body: 'No bots, no auto-responders. You get a real person who replies within 2 hours and follows up until your problem is solved.',
   },

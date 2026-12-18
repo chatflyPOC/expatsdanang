@@ -1,7 +1,8 @@
 'use client'
 import { clsx } from 'clsx'
 import { DISTRICTS, HOUSING_TYPES, type HousingFilters } from '@/types/housing'
-import { X } from 'lucide-react'
+import { ArrowRightIcon, CloseIcon } from '@/components/icons'
+import { ButtonLink } from '@/components/ui/Button'
 
 const PRICE_PRESETS = [
   { label: 'Under $300', min: 0, max: 300 },
@@ -66,7 +67,7 @@ export function HousingFilters({ filters, onChange }: Props) {
         <p className="text-xs font-semibold uppercase tracking-widest text-gray-400">Filters</p>
         {activeCount > 0 && (
           <button onClick={reset} className="text-xs text-[#1D9E75] flex items-center gap-1 hover:text-[#0F6E56]">
-            <X size={12} /> Clear all ({activeCount})
+            <CloseIcon size={12} /> Clear all ({activeCount})
           </button>
         )}
       </div>
@@ -174,12 +175,9 @@ export function HousingFilters({ filters, onChange }: Props) {
         <p className="text-xs text-[#0F6E56] leading-relaxed mb-3">
           Tell us your requirements and we&apos;ll search for you.
         </p>
-        <a
-          href="#custom-search"
-          className="block text-center text-xs font-medium bg-[#1D9E75] text-white px-4 py-2.5 rounded-full hover:bg-[#0F6E56] transition-colors"
-        >
-          Send your wishlist →
-        </a>
+        <ButtonLink href="#custom-search" size="sm" block>
+          Send your wishlist <ArrowRightIcon />
+        </ButtonLink>
       </div>
     </aside>
   )

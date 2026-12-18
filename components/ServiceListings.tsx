@@ -3,17 +3,17 @@ import { useState, useEffect } from 'react'
 import { FilterSidebar } from '@/components/FilterSidebar'
 import { ListingCard, ListingCardSkeleton } from '@/components/ListingCard'
 import { Listing } from '@/types'
-import Link from 'next/link'
-import { ArrowRight, Home, Bike } from 'lucide-react'
+import { ArrowRightIcon, HomeIcon, ScooterIcon } from '@/components/icons'
+import { ButtonLink } from '@/components/ui/Button'
 
 const PER_PAGE = 6
 
 function MotorbikeCta() {
   return (
     <div className="border-t border-[#E5E7EB] py-10">
-      <div className="flex flex-col sm:flex-row items-start sm:items-center gap-6 bg-gradient-to-br from-[#E1F5EE] to-[#F0FAF6] border border-[#B6E5D4] rounded-2xl p-6 sm:p-8">
-        <div className="w-12 h-12 bg-[#1D9E75] rounded-xl flex items-center justify-center flex-none">
-          <Bike size={22} className="text-white" />
+      <div className="flex flex-col sm:flex-row items-start sm:items-center gap-6 bg-[#E1F5EE] rounded-2xl p-6 sm:p-8">
+        <div className="w-12 h-12 bg-[#0F6E56] rounded-xl flex items-center justify-center flex-none">
+          <ScooterIcon size={24} className="text-white" />
         </div>
         <div className="flex-1">
           <h2 className="text-lg font-semibold text-[#085041] mb-1">Browse verified bikes</h2>
@@ -22,12 +22,9 @@ function MotorbikeCta() {
             helmet included, delivery available. Book directly, no middleman fees.
           </p>
         </div>
-        <Link
-          href="/motorbike-rental"
-          className="flex items-center gap-2 bg-[#1D9E75] text-white font-semibold text-sm px-5 py-3 rounded-full hover:bg-[#0F6E56] transition-colors whitespace-nowrap"
-        >
-          View all bikes <ArrowRight size={15} />
-        </Link>
+        <ButtonLink href="/motorbike-rental" className="whitespace-nowrap">
+          View all bikes <ArrowRightIcon />
+        </ButtonLink>
       </div>
     </div>
   )
@@ -36,9 +33,9 @@ function MotorbikeCta() {
 function HousingCta() {
   return (
     <div className="border-t border-[#E5E7EB] py-10">
-      <div className="flex flex-col sm:flex-row items-start sm:items-center gap-6 bg-gradient-to-br from-[#E1F5EE] to-[#F0FAF6] border border-[#B6E5D4] rounded-2xl p-6 sm:p-8">
-        <div className="w-12 h-12 bg-[#1D9E75] rounded-xl flex items-center justify-center flex-none">
-          <Home size={22} className="text-white" />
+      <div className="flex flex-col sm:flex-row items-start sm:items-center gap-6 bg-[#E1F5EE] rounded-2xl p-6 sm:p-8">
+        <div className="w-12 h-12 bg-[#0F6E56] rounded-xl flex items-center justify-center flex-none">
+          <HomeIcon size={24} className="text-white" />
         </div>
         <div className="flex-1">
           <h2 className="text-lg font-semibold text-[#085041] mb-1">Browse verified listings</h2>
@@ -47,12 +44,9 @@ function HousingCta() {
             and direct inquiry to our concierge. No agent commissions for you.
           </p>
         </div>
-        <Link
-          href="/housing"
-          className="flex items-center gap-2 bg-[#1D9E75] text-white font-semibold text-sm px-5 py-3 rounded-full hover:bg-[#0F6E56] transition-colors whitespace-nowrap"
-        >
-          View all listings <ArrowRight size={15} />
-        </Link>
+        <ButtonLink href="/housing" className="whitespace-nowrap">
+          View all listings <ArrowRightIcon />
+        </ButtonLink>
       </div>
     </div>
   )

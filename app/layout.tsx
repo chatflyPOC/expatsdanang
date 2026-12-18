@@ -1,11 +1,20 @@
 import type { Metadata, Viewport } from 'next'
-import { Inter } from 'next/font/google'
+import { Manrope } from 'next/font/google'
 import Script from 'next/script'
 import './globals.css'
 import { SiteChrome } from '@/components/SiteChrome'
 import { SITE } from '@/lib/seo'
 
-const inter = Inter({ subsets: ['latin'], display: 'swap' })
+/**
+ * Manrope, the face onehousing.vn uses: one variable file (200–800) for both
+ * headings (`font-display`) and body (`font-sans`). The Vietnamese subset keeps
+ * place names like "Ngũ Hành Sơn" in the same face instead of a fallback.
+ */
+const manrope = Manrope({
+  subsets: ['latin', 'latin-ext', 'vietnamese'],
+  display: 'swap',
+  variable: '--font-manrope',
+})
 
 /** Google Tag Manager container. Override per-environment if a staging container is added. */
 const GTM_ID = process.env.NEXT_PUBLIC_GTM_ID || 'GTM-N9VF2W8W'
@@ -62,7 +71,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" className={manrope.variable}>
       <head>
         {/* Google Tag Manager */}
         <Script
@@ -85,7 +94,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
           }}
         />
       </head>
-      <body className={`${inter.className} text-gray-900 bg-white`}>
+      <body className="font-sans text-gray-900 bg-white">
         {/* Google Tag Manager (noscript) */}
         <noscript>
           <iframe

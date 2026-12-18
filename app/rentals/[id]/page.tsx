@@ -19,7 +19,7 @@ import { StickyMobileBar } from '@/components/rentals/StickyMobileBar'
 import { SimilarSection } from '@/components/rentals/SimilarSection'
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { ChevronRight } from 'lucide-react'
+import { ChevronRightIcon } from '@/components/icons'
 
 // ── Security: PUBLIC_COLUMNS never includes lat, lng, owner_name, owner_phone,
 //             owner_zalo, exact_address, commission_note, admin_notes, listing_source
@@ -185,9 +185,9 @@ export default async function RentalDetailPage({ params }: Props) {
           {/* Breadcrumb */}
           <nav className="flex items-center gap-1.5 text-xs text-gray-400 mb-5">
             <Link href="/" className="hover:text-gray-600 transition-colors">Home</Link>
-            <ChevronRight size={12} />
+            <ChevronRightIcon size={12} />
             <Link href="/housing" className="hover:text-gray-600 transition-colors">Rentals</Link>
-            <ChevronRight size={12} />
+            <ChevronRightIcon size={12} />
             <span className="text-gray-600 line-clamp-1">{listing.title_en}</span>
           </nav>
 

@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
-import { ArrowRight, Check, ChevronRight, ExternalLink, MapPin } from 'lucide-react'
+import { ArrowRightIcon, CheckIcon, ChevronRightIcon, ExternalIcon, PinIcon } from '@/components/icons'
 import { JsonLd } from '@/components/JsonLd'
 import { StoryCard } from '@/components/videos/StoryCard'
 import { TikTokPlayer } from '@/components/videos/TikTokPlayer'
@@ -95,9 +95,9 @@ export default async function StoryPage({ params }: { params: Promise<{ slug: st
         <nav aria-label="Breadcrumb" className="mb-8 text-sm text-gray-500">
           <ol className="flex flex-wrap items-center gap-1.5">
             <li><Link href="/" className="hover:text-[#0F6E56]">Home</Link></li>
-            <li aria-hidden><ChevronRight size={14} /></li>
+            <li aria-hidden><ChevronRightIcon size={14} /></li>
             <li><Link href="/stories" className="hover:text-[#0F6E56]">Expat Stories</Link></li>
-            <li aria-hidden><ChevronRight size={14} /></li>
+            <li aria-hidden><ChevronRightIcon size={14} /></li>
             <li aria-current="page" className="text-gray-700 truncate max-w-[16rem] sm:max-w-md">{video.title}</li>
           </ol>
         </nav>
@@ -155,7 +155,7 @@ export default async function StoryPage({ params }: { params: Promise<{ slug: st
               rel="noopener noreferrer"
               className="mt-3 flex items-center justify-center gap-1.5 text-xs text-gray-500 hover:text-[#0F6E56]"
             >
-              Watch on TikTok <ExternalLink size={12} />
+              Watch on TikTok <ExternalIcon size={12} />
             </a>
           </div>
 
@@ -167,7 +167,7 @@ export default async function StoryPage({ params }: { params: Promise<{ slug: st
                   {video.bullets.map((point, i) => (
                     <li key={i} className="flex items-start gap-3 text-[16px] text-gray-700 leading-relaxed">
                       <span className="mt-1 w-5 h-5 rounded-full bg-[#1D9E75] text-white flex items-center justify-center flex-none">
-                        <Check size={12} strokeWidth={3} />
+                        <CheckIcon size={12} strokeWidth={3} />
                       </span>
                       <span>{point}</span>
                     </li>
@@ -197,7 +197,7 @@ export default async function StoryPage({ params }: { params: Promise<{ slug: st
                           <span className="block text-xs font-medium text-gray-500 mb-0.5">Guide</span>
                           <span className="block font-medium text-gray-900 group-hover:text-[#0F6E56]">{g.title}</span>
                         </span>
-                        <ArrowRight size={16} className="mt-5 flex-none text-gray-400 group-hover:text-[#0F6E56]" />
+                        <ArrowRightIcon size={16} className="mt-5 flex-none text-gray-400 group-hover:text-[#0F6E56]" />
                       </Link>
                     </li>
                   ))}
@@ -207,7 +207,7 @@ export default async function StoryPage({ params }: { params: Promise<{ slug: st
                         href={video.place.href}
                         className="group flex items-center gap-2 border border-[#E5E7EB] rounded-xl px-4 py-3 font-medium text-gray-900 hover:border-[#1D9E75] hover:text-[#0F6E56]"
                       >
-                        <MapPin size={16} className="text-[#1D9E75]" /> {video.place.name}
+                        <PinIcon size={16} className="text-[#1D9E75]" /> {video.place.name}
                       </Link>
                     </li>
                   )}
@@ -227,7 +227,7 @@ export default async function StoryPage({ params }: { params: Promise<{ slug: st
             <div className="flex items-end justify-between gap-4 mb-6">
               <h2 id="more-stories" className="text-2xl font-semibold text-gray-900">More expat stories</h2>
               <Link href="/stories" className="text-sm font-medium text-[#0F6E56] hover:underline inline-flex items-center gap-1">
-                See all <ArrowRight size={14} />
+                See all <ArrowRightIcon size={14} />
               </Link>
             </div>
             <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">

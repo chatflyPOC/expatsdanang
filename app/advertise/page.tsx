@@ -1,8 +1,6 @@
 import Link from 'next/link'
 import type { Metadata } from 'next'
-import {
-  ChevronRight, MapPinned, BookOpen, Check, Send, QrCode, SearchCheck, CalendarCheck,
-} from 'lucide-react'
+import { BookIcon, CalendarIcon, CheckIcon, ChevronRightIcon, PinIcon, QrIcon, SearchIcon, SendIcon } from '@/components/icons'
 import { pageMetadata } from '@/lib/seo'
 import { PACKAGES, REVIEW_TIME, formatUsd, formatVnd, usdToVnd, AdvertisePackage } from '@/lib/advertise'
 
@@ -29,10 +27,10 @@ const GUIDE_POINTS = [
 ]
 
 const STEPS = [
-  { icon: Send, title: 'Submit', text: 'Fill in the form with your own text and photos.' },
-  { icon: QrCode, title: 'Pay', text: 'Scan the VietQR code — amount and message are filled in.' },
-  { icon: SearchCheck, title: 'Review', text: `We check it and publish, usually within ${REVIEW_TIME}.` },
-  { icon: CalendarCheck, title: 'Live 12 months', text: 'Renew at the same price when the year is up.' },
+  { icon: SendIcon, title: 'Submit', text: 'Fill in the form with your own text and photos.' },
+  { icon: QrIcon, title: 'Pay', text: 'Scan the VietQR code — amount and message are filled in.' },
+  { icon: SearchIcon, title: 'Review', text: `We check it and publish, usually within ${REVIEW_TIME}.` },
+  { icon: CalendarIcon, title: 'Live 12 months', text: 'Renew at the same price when the year is up.' },
 ]
 
 const FAQS = [
@@ -62,7 +60,7 @@ function PackageCard({
   pkg, icon: Icon, points, cta,
 }: {
   pkg: AdvertisePackage
-  icon: typeof MapPinned
+  icon: typeof PinIcon
   points: string[]
   cta: string
 }) {
@@ -82,7 +80,7 @@ function PackageCard({
       <ul className="mt-5 space-y-2.5 flex-1">
         {points.map((p) => (
           <li key={p} className="flex items-start gap-2 text-sm text-gray-600">
-            <Check size={15} className="text-[#1D9E75] flex-none mt-0.5" />
+            <CheckIcon size={15} className="text-[#1D9E75] flex-none mt-0.5" />
             {p}
           </li>
         ))}
@@ -104,7 +102,7 @@ export default function AdvertisePage() {
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
           <nav className="flex items-center gap-1.5 text-xs text-gray-400 mb-5">
             <Link href="/" className="hover:text-gray-700">Home</Link>
-            <ChevronRight size={12} />
+            <ChevronRightIcon size={12} />
             <span className="text-gray-700">For businesses</span>
           </nav>
           <span className="inline-block text-xs font-semibold text-[#1D9E75] bg-[#E1F5EE] border border-[#B6E5D4] px-3 py-1 rounded-full mb-4">
@@ -126,8 +124,8 @@ export default function AdvertisePage() {
 
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 space-y-16">
         <div className="grid md:grid-cols-2 gap-6">
-          <PackageCard pkg={PACKAGES.listing} icon={MapPinned} points={LISTING_POINTS} cta="List my business" />
-          <PackageCard pkg={PACKAGES.guide} icon={BookOpen} points={GUIDE_POINTS} cta="Submit a guide" />
+          <PackageCard pkg={PACKAGES.listing} icon={PinIcon} points={LISTING_POINTS} cta="List my business" />
+          <PackageCard pkg={PACKAGES.guide} icon={BookIcon} points={GUIDE_POINTS} cta="Submit a guide" />
         </div>
 
         <section>
@@ -195,7 +193,7 @@ export default function AdvertisePage() {
               <details key={f.q} className="group border border-[#E5E7EB] rounded-xl overflow-hidden">
                 <summary className="flex items-center justify-between px-5 py-4 cursor-pointer font-medium text-gray-900 list-none hover:bg-gray-50">
                   {f.q}
-                  <ChevronRight size={16} className="text-gray-400 transition-transform group-open:rotate-90" />
+                  <ChevronRightIcon size={16} className="text-gray-400 transition-transform group-open:rotate-90" />
                 </summary>
                 <p className="px-5 pb-4 pt-1 text-sm text-gray-600 leading-relaxed">{f.a}</p>
               </details>

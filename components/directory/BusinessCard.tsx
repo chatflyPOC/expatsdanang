@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import Image from 'next/image'
-import { MapPin, BadgeCheck, Globe, ImageIcon, Star } from 'lucide-react'
+import { GlobeIcon, PhotoIcon, PinIcon, StarIcon, VerifiedIcon } from '@/components/icons'
 import {
   Business, amenityLabel, priceLevelLabel, verificationState,
   englishLabel,
@@ -50,19 +50,19 @@ export function BusinessCard({ business, imageSizes = DEFAULT_IMAGE_SIZES }: Pro
           />
         ) : (
           <div className="w-full h-full flex items-center justify-center">
-            <ImageIcon size={26} className="text-gray-300" />
+            <PhotoIcon size={26} className="text-gray-300" />
           </div>
         )}
 
         <div className="absolute top-2.5 left-2.5 flex flex-wrap gap-1.5">
           {verification.current && (
             <span className="flex items-center gap-1 text-[10px] font-semibold bg-white text-[#0F6E56] px-2 py-0.5 rounded-full border border-[#B6E5D4]">
-              <BadgeCheck size={10} /> Verified {verification.label}
+              <VerifiedIcon size={10} /> Verified {verification.label}
             </span>
           )}
           {business.featured && (
             <span className="flex items-center gap-1 text-[10px] font-semibold bg-[#1D9E75] text-white px-2 py-0.5 rounded-full">
-              <Star size={9} fill="white" /> Featured
+              <StarIcon size={9} fill="white" /> Featured
             </span>
           )}
         </div>
@@ -80,12 +80,12 @@ export function BusinessCard({ business, imageSizes = DEFAULT_IMAGE_SIZES }: Pro
         </p>
 
         <div className="flex items-center gap-1.5 text-xs text-gray-400 mb-2">
-          <MapPin size={11} />
+          <PinIcon size={11} />
           <span>{business.district_label}</span>
           {english && (
             <>
               <span className="text-gray-300">·</span>
-              <Globe size={11} />
+              <GlobeIcon size={11} />
               <span>{english}</span>
             </>
           )}

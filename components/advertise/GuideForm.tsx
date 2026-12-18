@@ -5,7 +5,7 @@ import { Controller, useFieldArray, useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import type { JSONContent } from '@tiptap/react'
-import { Plus, Trash2 } from 'lucide-react'
+import { PlusIcon, TrashIcon } from '@/components/icons'
 import { Input, Textarea } from '@/components/ui/Input'
 import { Button } from '@/components/ui/Button'
 import {
@@ -191,12 +191,12 @@ export function GuideForm() {
                         className="border border-[#E5E7EB] rounded-lg px-3 py-2 text-sm outline-none focus:border-[#1D9E75] flex-1"
                       />
                       <button type="button" onClick={() => field.onChange(items.filter((_, idx) => idx !== i))}
-                        className="text-gray-400 hover:text-red-500 px-2" aria-label="Remove takeaway"><Trash2 size={15} /></button>
+                        className="text-gray-400 hover:text-red-500 px-2" aria-label="Remove takeaway"><TrashIcon size={15} /></button>
                     </div>
                   ))}
                   {items.length < 5 && (
                     <Button type="button" variant="secondary" size="sm" onClick={() => field.onChange([...items, ''])}>
-                      <Plus size={14} className="mr-1" /> Add takeaway
+                      <PlusIcon size={14} className="mr-1" /> Add takeaway
                     </Button>
                   )}
                   <FieldError message={e.key_takeaways?.message || (Array.isArray(e.key_takeaways) ? 'Each takeaway needs at least 5 characters' : undefined)} />
@@ -214,7 +214,7 @@ export function GuideForm() {
                   <input placeholder="Question" maxLength={200} {...register(`data.faqs.${i}.q`)}
                     className="border border-[#E5E7EB] rounded-lg px-3 py-2 text-sm outline-none focus:border-[#1D9E75] flex-1" />
                   <button type="button" onClick={() => faqs.remove(i)} className="text-gray-400 hover:text-red-500 px-2" aria-label="Remove question">
-                    <Trash2 size={15} />
+                    <TrashIcon size={15} />
                   </button>
                 </div>
                 <textarea placeholder="Answer" rows={2} maxLength={800} {...register(`data.faqs.${i}.a`)}
@@ -224,7 +224,7 @@ export function GuideForm() {
             ))}
             {faqs.fields.length < 6 && (
               <Button type="button" variant="secondary" size="sm" onClick={() => faqs.append({ q: '', a: '' })}>
-                <Plus size={14} className="mr-1" /> Add question
+                <PlusIcon size={14} className="mr-1" /> Add question
               </Button>
             )}
           </div>

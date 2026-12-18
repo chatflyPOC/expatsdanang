@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { ChevronRight, Clock, ArrowRight } from 'lucide-react'
+import { ArrowRightIcon, ChevronRightIcon, ClockIcon } from '@/components/icons'
 import { GuideMeta, CATEGORY_COLORS, relatedGuides } from '@/lib/guides'
 import { getService } from '@/lib/services'
 import { ReadingProgress } from '@/components/guide/ReadingProgress'
@@ -62,9 +62,9 @@ export async function GuideLayout({ meta, checklist, sidebarExtra, children }: G
         {/* Breadcrumb */}
         <nav className="flex items-center gap-1.5 text-xs text-gray-400 mb-8">
           <Link href="/" className="hover:text-gray-700">Home</Link>
-          <ChevronRight size={12} />
+          <ChevronRightIcon size={12} />
           <Link href="/guides" className="hover:text-gray-700">Guides</Link>
-          <ChevronRight size={12} />
+          <ChevronRightIcon size={12} />
           <span className="text-gray-700">{meta.category}</span>
         </nav>
 
@@ -84,7 +84,7 @@ export async function GuideLayout({ meta, checklist, sidebarExtra, children }: G
               </span>
               <h1 className="text-3xl font-semibold text-gray-900 leading-snug mt-4 mb-3">{meta.title}</h1>
               <div className="flex items-center gap-4 text-sm text-gray-400 flex-wrap">
-                <span className="flex items-center gap-1"><Clock size={13} /> {meta.readTime}</span>
+                <span className="flex items-center gap-1"><ClockIcon size={13} /> {meta.readTime}</span>
                 {meta.updated && <span>Updated {meta.updated}</span>}
                 {reviewedLabel && <span>Reviewed {reviewedLabel}</span>}
               </div>
@@ -192,7 +192,7 @@ export async function GuideLayout({ meta, checklist, sidebarExtra, children }: G
                     className="flex items-center justify-between gap-2 text-sm text-gray-600 hover:text-[#1D9E75] group"
                   >
                     <span className="leading-snug">{g.title}</span>
-                    <ArrowRight size={13} className="flex-shrink-0 text-gray-300 group-hover:text-[#1D9E75]" />
+                    <ArrowRightIcon size={13} className="flex-shrink-0 text-gray-300 group-hover:text-[#1D9E75]" />
                   </Link>
                 ))}
               </div>

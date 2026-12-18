@@ -1,8 +1,5 @@
-import type { LucideIcon } from 'lucide-react'
-import {
-  Stethoscope, Coffee, Dumbbell, UtensilsCrossed,
-  GraduationCap, Scissors, PawPrint, Wrench,
-} from 'lucide-react'
+import type { IconComponent } from '@/components/icons'
+import { CoffeeIcon, DumbbellIcon, FoodIcon, GradCapIcon, MedicalIcon, PawIcon, ScissorsIcon, WrenchIcon } from '@/components/icons'
 
 export type BusinessCategory =
   | 'healthcare'
@@ -92,7 +89,7 @@ export interface CategoryConfig {
   label: string
   /** Plural noun used in copy: "12 clinics", "No cafes yet". */
   noun: string
-  icon: LucideIcon
+  icon: IconComponent
   blurb: string
   /** Page title + meta description for /directory/<slug>. */
   metaTitle: string
@@ -109,7 +106,7 @@ export const CATEGORIES: CategoryConfig[] = [
     slug: 'healthcare',
     label: 'Healthcare & dental',
     noun: 'clinics',
-    icon: Stethoscope,
+    icon: MedicalIcon,
     blurb: 'Clinics, dentists and specialists that treat foreign patients.',
     metaTitle: 'English-Speaking Doctors & Dentists in Da Nang',
     metaDescription:
@@ -125,7 +122,7 @@ export const CATEGORIES: CategoryConfig[] = [
     slug: 'cafe-coworking',
     label: 'Cafes & coworking',
     noun: 'places',
-    icon: Coffee,
+    icon: CoffeeIcon,
     blurb: 'Where to work: measured wifi, power outlets and laptop policy.',
     metaTitle: 'Best Cafes & Coworking Spaces to Work From in Da Nang',
     metaDescription:
@@ -141,7 +138,7 @@ export const CATEGORIES: CategoryConfig[] = [
     slug: 'fitness',
     label: 'Gyms & fitness',
     noun: 'gyms',
-    icon: Dumbbell,
+    icon: DumbbellIcon,
     blurb: 'Gyms, yoga and martial arts with month-to-month terms.',
     metaTitle: 'Gyms, Yoga & Fitness Studios in Da Nang for Expats',
     metaDescription:
@@ -157,7 +154,7 @@ export const CATEGORIES: CategoryConfig[] = [
     slug: 'restaurants',
     label: 'Restaurants',
     noun: 'restaurants',
-    icon: UtensilsCrossed,
+    icon: FoodIcon,
     blurb: 'Places with an English menu and prices on the wall.',
     metaTitle: 'Expat-Friendly Restaurants in Da Nang',
     metaDescription:
@@ -173,7 +170,7 @@ export const CATEGORIES: CategoryConfig[] = [
     slug: 'education',
     label: 'Schools & lessons',
     noun: 'schools',
-    icon: GraduationCap,
+    icon: GradCapIcon,
     blurb: 'International schools, kindergartens and Vietnamese lessons.',
     metaTitle: 'International Schools & Vietnamese Lessons in Da Nang',
     metaDescription:
@@ -189,7 +186,7 @@ export const CATEGORIES: CategoryConfig[] = [
     slug: 'beauty',
     label: 'Salons & spas',
     noun: 'salons',
-    icon: Scissors,
+    icon: ScissorsIcon,
     blurb: 'Hair, nails and massage where the price list is posted.',
     metaTitle: 'Hair Salons, Nails & Spas in Da Nang for Foreigners',
     metaDescription:
@@ -205,7 +202,7 @@ export const CATEGORIES: CategoryConfig[] = [
     slug: 'pets',
     label: 'Vets & pet care',
     noun: 'vets',
-    icon: PawPrint,
+    icon: PawIcon,
     blurb: 'Vets, grooming and boarding, including export paperwork.',
     metaTitle: 'Vets & Pet Care in Da Nang',
     metaDescription:
@@ -221,7 +218,7 @@ export const CATEGORIES: CategoryConfig[] = [
     slug: 'essentials',
     label: 'Everyday services',
     noun: 'services',
-    icon: Wrench,
+    icon: WrenchIcon,
     blurb: 'Laundry, repairs, movers, lawyers and accountants.',
     metaTitle: 'Everyday Services for Expats in Da Nang',
     metaDescription:

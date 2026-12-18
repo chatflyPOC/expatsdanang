@@ -1,12 +1,18 @@
 'use client'
 import React from 'react'
-import Link from 'next/link'
 import { SERVICE_CONTENT } from '@/lib/service-content'
 import { ServiceAuthorByline } from '@/components/AuthorByline'
-import { ArrowRight, CheckCircle2 } from 'lucide-react'
+import { ArrowRightIcon, CheckIcon, CloseIcon, StarIcon, VerifiedIcon } from '@/components/icons'
+import { ButtonLink } from '@/components/ui/Button'
 
 type ServiceContentProps = {
   serviceSlug: 'airport-transfer' | 'bank-account' | 'visa-documents' | 'translation'
+}
+
+/** The service copy marks lines with emoji (✅ ⭐ ⏰). The page draws its own
+ *  icons, so strip the leading one before rendering the text. */
+function cleanLine(line: string) {
+  return line.replace(/^\s*(?:✅|⭐|⏰)\uFE0F?\s*/u, '')
 }
 
 export function ServiceContent({ serviceSlug }: ServiceContentProps) {
@@ -49,12 +55,12 @@ export function ServiceContent({ serviceSlug }: ServiceContentProps) {
                           <li key={j} className="flex gap-2">
                             {line.includes('✅') ? (
                               <>
-                                <CheckCircle2 size={16} className="text-[#1D9E75] shrink-0 mt-0.5" />
-                                <span>{line.replace('✅ ', '')}</span>
+                                <CheckIcon size={16} strokeWidth={2.25} className="text-[#0F6E56] shrink-0 mt-0.5" />
+                                <span>{cleanLine(line)}</span>
                               </>
                             ) : (
                               <>
-                                <span className="text-red-500 font-bold shrink-0">•</span>
+                                <CloseIcon size={16} className="text-[#B42318] shrink-0 mt-0.5" />
                                 <span>{line}</span>
                               </>
                             )}
@@ -144,7 +150,7 @@ export function ServiceContent({ serviceSlug }: ServiceContentProps) {
                   if (typeof benefit !== 'string') return null
                   return (
                     <li key={i} className="flex gap-3">
-                      <CheckCircle2 size={20} className="text-[#1D9E75] shrink-0 mt-0.5" />
+                      <VerifiedIcon size={20} className="text-[#1D9E75] shrink-0 mt-0.5" />
                       <span className="text-gray-700">{benefit}</span>
                     </li>
                   )
@@ -160,8 +166,10 @@ export function ServiceContent({ serviceSlug }: ServiceContentProps) {
                     if (typeof item !== 'string') return null
                     return (
                       <li key={i} className="flex gap-2">
-                        <span className="text-[#1D9E75] font-bold">•</span>
-                        <span>{item}</span>
+                        {/^\s*✅/u.test(item)
+                          ? <CheckIcon size={16} strokeWidth={2.25} className="text-[#0F6E56] shrink-0 mt-1" />
+                          : <span className="text-[#0F6E56] font-bold">•</span>}
+                        <span>{cleanLine(item)}</span>
                       </li>
                     )
                   })}
@@ -176,12 +184,20 @@ export function ServiceContent({ serviceSlug }: ServiceContentProps) {
                 {(section as any).banks?.map((bank: any, i: number) => {
                   if (typeof bank !== 'object' || !('name' in bank)) return null
                   return (
-                    <div key={i} className="border-l-4 border-[#1D9E75] bg-[#f0fdf9] p-4">
+                    <div key={i} className="rounded-r-xl border-l-4 border-[#0F6E56] bg-[#F4F2EC] p-4">
                       <h4 className="font-semibold text-gray-900 mb-2">{(bank as any).name}</h4>
                       <ul className="text-sm text-gray-700 space-y-1">
-                        {(bank as any).details?.map((detail: string, j: number) => (
-                          <li key={j}>• {detail}</li>
-                        ))}
+                        {(bank as any).details?.map((detail: string, j: number) =>
+                          detail.startsWith('⭐') ? (
+                            <li key={j} className="pt-1">
+                              <span className="inline-flex items-center gap-1 rounded-md bg-[#F5A623] px-2 py-0.5 text-xs font-bold text-[#3D2600]">
+                                <StarIcon size={12} filled /> {cleanLine(detail)}
+                              </span>
+                            </li>
+                          ) : (
+                            <li key={j}>• {detail}</li>
+                          )
+                        )}
                       </ul>
                     </div>
                   )
@@ -197,9 +213,9 @@ export function ServiceContent({ serviceSlug }: ServiceContentProps) {
                   return (
                     <div key={i}>
                       <h4 className="font-semibold text-gray-900 mb-2">{(reqSection as any).title}</h4>
-                      <ul className="text-gray-700 space-y-1 ml-4">
+                      <ul className="text-gray-700 space-y-1.5">
                         {(reqSection as any).items?.map((item: string, j: number) => (
-                          <li key={j}>✓ {item}</li>
+                          <li key={j} className="flex gap-2"><CheckIcon size={16} strokeWidth={2.25} className="text-[#0F6E56] shrink-0 mt-1" /> {item}</li>
                         ))}
                       </ul>
                     </div>
@@ -303,9 +319,9 @@ export function ServiceContent({ serviceSlug }: ServiceContentProps) {
                 {(section as any).categories?.map((cat: any, i: number) => (
                   <div key={i}>
                     <h4 className="font-semibold text-gray-900 mb-2">{cat.name}</h4>
-                    <ul className="text-gray-700 space-y-1 ml-4">
+                    <ul className="text-gray-700 space-y-1.5">
                       {cat.items?.map((item: string, j: number) => (
-                        <li key={j}>✓ {item}</li>
+                        <li key={j} className="flex gap-2"><CheckIcon size={16} strokeWidth={2.25} className="text-[#0F6E56] shrink-0 mt-1" /> {item}</li>
                       ))}
                     </ul>
                   </div>
@@ -320,20 +336,14 @@ export function ServiceContent({ serviceSlug }: ServiceContentProps) {
 
       {/* CTA Section */}
       <div className="mt-12 pt-8 border-t border-gray-200">
-        <div className="bg-[#f0fdf9] rounded-lg p-8 text-center">
-          <h3 className="text-xl font-semibold text-gray-900 mb-3">Ready to Get Started?</h3>
-          <p className="text-gray-600 mb-6">
-            Questions? We reply within 2 hours.
-          </p>
-          <div className="flex gap-3 justify-center">
-            <Link
-              href="/get-help"
-              className="inline-flex items-center gap-2 bg-[#1D9E75] hover:bg-[#0F6E56] text-white font-medium px-6 py-3 rounded-full transition-colors"
-            >
-              Send us a message
-              <ArrowRight size={16} />
-            </Link>
+        <div className="flex flex-col gap-5 rounded-2xl bg-[#0A3A5C] p-6 text-white sm:flex-row sm:items-center sm:justify-between sm:p-8">
+          <div>
+            <h3 className="text-xl font-extrabold tracking-tight">Want us to handle it?</h3>
+            <p className="mt-1 text-[15px] text-white/75">Tell us what you need. A real person replies within 2 hours.</p>
           </div>
+          <ButtonLink href="/get-help" variant="inverse" size="lg" className="flex-none">
+            Send us a message <ArrowRightIcon />
+          </ButtonLink>
         </div>
       </div>
 

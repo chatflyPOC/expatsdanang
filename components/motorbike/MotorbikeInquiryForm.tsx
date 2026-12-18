@@ -1,6 +1,7 @@
 'use client'
 import { useState } from 'react'
-import { X, Loader2, Home, Store } from 'lucide-react'
+import { ArrowRightIcon, CloseIcon, HomeIcon, ScooterIcon, StorefrontIcon } from '@/components/icons'
+import { Button, IconButton } from '@/components/ui/Button'
 
 type DeliveryMethod = 'home_delivery' | 'store_pickup'
 
@@ -75,24 +76,26 @@ export function MotorbikeInquiryForm({
             <h3 className="font-semibold text-gray-900 text-sm">Book this bike</h3>
             <p className="text-xs text-gray-400 line-clamp-1">{listingTitle}</p>
           </div>
-          <button onClick={onClose} className="p-1.5 rounded-full hover:bg-gray-100 transition-colors">
-            <X size={16} className="text-gray-500" />
-          </button>
+          <IconButton label="Close" variant="quiet" size="sm" className="-mr-2.5" onClick={onClose}>
+            <CloseIcon />
+          </IconButton>
         </div>
 
         {done ? (
           <div className="px-5 py-10 text-center">
-            <div className="text-4xl mb-3">🏍️</div>
-            <p className="font-semibold text-gray-900 mb-1">Request sent!</p>
+            <span className="mx-auto mb-3 flex size-14 items-center justify-center rounded-2xl bg-[#E1F5EE] text-[#0F6E56]">
+              <ScooterIcon size={30} />
+            </span>
+            <p className="font-bold text-[#0E1E2B] mb-1">Request sent</p>
             <p className="text-sm text-gray-500 mb-1">
               {deliveryMethod === 'home_delivery'
                 ? 'We will deliver the bike to your address.'
                 : 'Please come to the store to pick up the bike.'}
             </p>
             <p className="text-xs text-gray-400 mb-5">We&apos;ll contact you within 2 hours via {channel}.</p>
-            <button onClick={onClose} className="px-6 py-2 bg-[#1D9E75] text-white rounded-full text-sm font-medium hover:bg-[#0F6E56] transition-colors">
+            <Button variant="secondary" onClick={onClose}>
               Close
-            </button>
+            </Button>
           </div>
         ) : (
           <form onSubmit={submit} className="px-5 py-4 space-y-4 max-h-[80vh] overflow-y-auto">
@@ -112,7 +115,7 @@ export function MotorbikeInquiryForm({
                       : 'border-[#E5E7EB] text-gray-500 hover:border-[#1D9E75]/50'
                   }`}
                 >
-                  <Store size={20} />
+                  <StorefrontIcon size={20} />
                   <span className="text-xs font-semibold">Store pickup</span>
                   <span className="text-[10px] text-gray-400">Free</span>
                 </button>
@@ -129,7 +132,7 @@ export function MotorbikeInquiryForm({
                         : 'border-[#E5E7EB] text-gray-500 hover:border-[#1D9E75]/50'
                   }`}
                 >
-                  <Home size={20} />
+                  <HomeIcon size={20} />
                   <span className="text-xs font-semibold">Home delivery</span>
                   <span className="text-[10px] text-gray-400">
                     {!deliveryAvailable
@@ -235,15 +238,12 @@ export function MotorbikeInquiryForm({
               />
             </div>
 
-            <button
-              type="submit" disabled={loading}
-              className="w-full bg-[#1D9E75] hover:bg-[#0F6E56] text-white font-semibold py-3 rounded-full text-sm transition-colors disabled:opacity-60 flex items-center justify-center gap-2"
-            >
-              {loading && <Loader2 size={14} className="animate-spin" />}
-              {deliveryMethod === 'home_delivery' ? 'Book — home delivery →' : 'Book — store pickup →'}
-            </button>
+            <Button type="submit" size="lg" block loading={loading}>
+              {deliveryMethod === 'home_delivery' ? 'Book with home delivery' : 'Book with store pickup'}
+              <ArrowRightIcon />
+            </Button>
 
-            <p className="text-center text-[10px] text-gray-400">✓ Free to inquire · ✓ Reply within 2 hours</p>
+            <p className="text-center text-xs text-[#5B6B76]">Free to inquire. We reply within 2 hours.</p>
           </form>
         )}
       </div>

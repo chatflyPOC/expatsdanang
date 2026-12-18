@@ -1,19 +1,17 @@
 'use client'
 import { useState } from 'react'
 import { createPortal } from 'react-dom'
-import { Star, X, CheckCircle, PenLine } from 'lucide-react'
+import { CloseIcon, PenIcon, StarIcon, VerifiedIcon } from '@/components/icons'
+import { Button, IconButton } from '@/components/ui/Button'
 
 export function LeaveReviewButton() {
   const [open, setOpen] = useState(false)
 
   return (
     <>
-      <button
-        onClick={() => setOpen(true)}
-        className="inline-flex items-center gap-2 text-sm font-medium border border-[#D1D5DB] text-gray-600 px-4 py-2 rounded-full hover:border-[#1D9E75]/50 hover:text-[#1D9E75] transition-colors"
-      >
-        <PenLine size={15} /> Leave a review
-      </button>
+      <Button variant="secondary" onClick={() => setOpen(true)}>
+        <PenIcon /> Leave a review
+      </Button>
       {open && createPortal(<ReviewModal onClose={() => setOpen(false)} />, document.body)}
     </>
   )
@@ -60,19 +58,19 @@ function ReviewModal({ onClose }: { onClose: () => void }) {
       >
         <div className="flex items-center justify-between px-6 py-4 border-b border-[#E5E7EB]">
           <p className="font-semibold text-gray-900">Share your experience</p>
-          <button onClick={onClose} aria-label="Close" className="text-gray-400 hover:text-gray-700">
-            <X size={18} />
-          </button>
+          <IconButton label="Close" variant="quiet" size="sm" className="-mr-2.5" onClick={onClose}>
+            <CloseIcon />
+          </IconButton>
         </div>
 
         {state === 'done' ? (
           <div className="px-6 py-12 text-center">
-            <CheckCircle size={44} className="text-[#1D9E75] mx-auto mb-4" />
-            <p className="font-semibold text-gray-900 mb-1">Thank you!</p>
+            <VerifiedIcon size={44} className="text-[#0F6E56] mx-auto mb-4" />
+            <p className="font-bold text-[#0E1E2B] mb-1">Thank you</p>
             <p className="text-sm text-gray-500 mb-6">Your review was submitted and will appear once approved.</p>
-            <button onClick={onClose} className="text-sm font-medium bg-[#1D9E75] text-white px-5 py-2.5 rounded-full hover:bg-[#0F6E56] transition-colors">
+            <Button variant="secondary" onClick={onClose}>
               Close
-            </button>
+            </Button>
           </div>
         ) : (
           <form onSubmit={submit} className="px-6 py-5 space-y-4">
@@ -88,7 +86,7 @@ function ReviewModal({ onClose }: { onClose: () => void }) {
                     onClick={() => setRating(n)}
                     aria-label={`${n} star${n > 1 ? 's' : ''}`}
                   >
-                    <Star
+                    <StarIcon
                       size={28}
                       className={(hover || rating) >= n ? 'text-amber-400 fill-amber-400' : 'text-gray-300'}
                     />
@@ -131,13 +129,9 @@ function ReviewModal({ onClose }: { onClose: () => void }) {
 
             {err && <p className="text-sm text-red-500 bg-red-50 px-3 py-2 rounded-lg">{err}</p>}
 
-            <button
-              type="submit"
-              disabled={state === 'sending'}
-              className="w-full bg-[#1D9E75] text-white text-sm font-medium px-5 py-2.5 rounded-full hover:bg-[#0F6E56] transition-colors disabled:opacity-60"
-            >
-              {state === 'sending' ? 'Submitting…' : 'Submit review'}
-            </button>
+            <Button type="submit" size="lg" block loading={state === 'sending'}>
+              Submit review
+            </Button>
           </form>
         )}
       </div>

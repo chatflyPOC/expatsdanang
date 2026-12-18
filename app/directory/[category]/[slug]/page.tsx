@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
-import { ChevronRight, BadgeCheck, AlertCircle, MapPin, Store } from 'lucide-react'
+import { AlertIcon, ChevronRightIcon, PinIcon, StarIcon, StorefrontIcon, VerifiedIcon } from '@/components/icons'
 import { ImageGallery } from '@/components/rentals/ImageGallery'
 import { BusinessAttributes, BusinessContact } from '@/components/directory/BusinessAttributes'
 import { BusinessCard } from '@/components/directory/BusinessCard'
@@ -12,6 +12,7 @@ import {
 } from '@/types/directory'
 import { JsonLd } from '@/components/JsonLd'
 import { absoluteUrl, breadcrumbLd } from '@/lib/seo'
+import { ButtonLink } from '@/components/ui/Button'
 
 interface Props {
   params: Promise<{ category: string; slug: string }>
@@ -129,13 +130,13 @@ export default async function BusinessDetailPage({ params }: Props) {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5">
         <nav className="flex items-center gap-1.5 text-xs text-gray-400 mb-5 flex-wrap">
           <Link href="/" className="hover:text-gray-600">Home</Link>
-          <ChevronRight size={12} />
+          <ChevronRightIcon size={12} />
           <Link href="/directory" className="hover:text-gray-600">Directory</Link>
-          <ChevronRight size={12} />
+          <ChevronRightIcon size={12} />
           <Link href={`/directory/${business.category}`} className="hover:text-gray-600">
             {config?.label}
           </Link>
-          <ChevronRight size={12} />
+          <ChevronRightIcon size={12} />
           <span className="text-gray-600 line-clamp-1">{business.name}</span>
         </nav>
 
@@ -154,18 +155,18 @@ export default async function BusinessDetailPage({ params }: Props) {
               <div className="flex flex-wrap items-center gap-2 mb-3">
                 <Link
                   href={`/directory/${business.category}`}
-                  className="text-xs font-semibold px-3 py-1 bg-gray-100 text-gray-600 rounded-full hover:bg-gray-200 transition-colors"
+                  className="inline-flex items-center rounded-md bg-[#F1EEE6] px-2 py-1 text-xs font-bold text-[#3B4A55] hover:bg-[#E6E1D5] transition-colors"
                 >
                   {config?.label}
                 </Link>
                 {verification.current && (
-                  <span className="flex items-center gap-1 text-xs font-semibold bg-[#E1F5EE] text-[#0F6E56] border border-[#B6E5D4] px-3 py-1 rounded-full">
-                    <BadgeCheck size={13} /> Verified {verification.label}
+                  <span className="inline-flex items-center gap-1 rounded-md bg-[#E1F5EE] px-2 py-1 text-xs font-bold text-[#0B5C48]">
+                    <VerifiedIcon size={13} /> Verified {verification.label}
                   </span>
                 )}
                 {business.featured && (
-                  <span className="text-xs font-semibold bg-[#1D9E75] text-white px-3 py-1 rounded-full">
-                    ⭐ Featured
+                  <span className="inline-flex items-center gap-1 rounded-md bg-[#F5A623] px-2 py-1 text-xs font-bold text-[#3D2600]">
+                    <StarIcon size={13} filled /> Featured
                   </span>
                 )}
               </div>
@@ -175,7 +176,7 @@ export default async function BusinessDetailPage({ params }: Props) {
               </h1>
 
               <div className="flex items-center gap-1.5 text-sm text-gray-500">
-                <MapPin size={14} className="text-[#1D9E75]" />
+                <PinIcon size={14} className="text-[#1D9E75]" />
                 <span>{business.district_label}, Da Nang</span>
               </div>
 
@@ -191,7 +192,7 @@ export default async function BusinessDetailPage({ params }: Props) {
                 verified it, the badge speaks for itself and this note goes. */}
             {fromOwner && !verification.current && (
               <div className="flex gap-3 bg-gray-50 border border-[#E5E7EB] rounded-xl p-4">
-                <Store size={16} className="text-gray-500 flex-none mt-0.5" />
+                <StorefrontIcon size={16} className="text-gray-500 flex-none mt-0.5" />
                 <p className="text-sm text-gray-600">
                   Listed by the business. The details below come from the owner and have not been
                   checked by our team yet.
@@ -201,7 +202,7 @@ export default async function BusinessDetailPage({ params }: Props) {
 
             {verification.stale && (
               <div className="flex gap-3 bg-amber-50 border border-amber-200 rounded-xl p-4">
-                <AlertCircle size={16} className="text-amber-500 flex-none mt-0.5" />
+                <AlertIcon size={16} className="text-amber-500 flex-none mt-0.5" />
                 <p className="text-sm text-amber-800">
                   Last checked {verification.label}. Anything older than{' '}
                   {VERIFICATION_VALID_MONTHS} months loses its badge until we visit again,
@@ -280,12 +281,9 @@ export default async function BusinessDetailPage({ params }: Props) {
               <p className="text-xs text-gray-500 mb-3">
                 Prices, hours and staff change. Tell us and we will re-check this listing.
               </p>
-              <Link
-                href="/get-help"
-                className="inline-flex items-center justify-center w-full rounded-full bg-[#1D9E75] px-4 py-2 text-sm font-medium text-white hover:bg-[#0F6E56] transition-colors"
-              >
+              <ButtonLink href="/get-help" variant="secondary" size="sm" block>
                 Report a change
-              </Link>
+              </ButtonLink>
             </div>
           </aside>
         </div>

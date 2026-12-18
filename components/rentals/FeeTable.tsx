@@ -1,7 +1,7 @@
 'use client'
 import { HousingListingPublic, fmtPrice } from '@/types/housing'
 import { usePrefs } from './PreferencesContext'
-import { CheckCircle, AlertCircle } from 'lucide-react'
+import { AlertIcon, VerifiedIcon } from '@/components/icons'
 
 interface FeeRow {
   label: string
@@ -52,11 +52,11 @@ export function FeeTable({ listing }: { listing: HousingListingPublic }) {
               <td className="px-4 py-3 text-center">
                 {row.included ? (
                   <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#0F6E56] bg-[#E1F5EE] px-2 py-0.5 rounded-full">
-                    <CheckCircle size={10} /> Included
+                    <VerifiedIcon size={10} /> Included
                   </span>
                 ) : (
                   <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full">
-                    <AlertCircle size={10} /> Extra
+                    <AlertIcon size={10} /> Extra
                   </span>
                 )}
               </td>

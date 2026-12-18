@@ -1,6 +1,6 @@
 'use client'
 import { useRef, useState } from 'react'
-import { ImagePlus, Loader2, X, Star } from 'lucide-react'
+import { CloseIcon, PhotoAddIcon, SpinnerIcon, StarIcon } from '@/components/icons'
 import { UPLOAD_MAX_BYTES } from '@/lib/advertise'
 
 /** Uploads one photo through the public endpoint and returns its URL. */
@@ -69,7 +69,7 @@ export function ImageUploader({ value, onChange, max, showCover, error }: Props)
                   title="Use as cover"
                   className="w-6 h-6 rounded-full bg-white/90 text-gray-600 flex items-center justify-center hover:text-[#1D9E75]"
                 >
-                  <Star size={12} />
+                  <StarIcon size={12} />
                 </button>
               )}
               <button
@@ -78,7 +78,7 @@ export function ImageUploader({ value, onChange, max, showCover, error }: Props)
                 title="Remove"
                 className="w-6 h-6 rounded-full bg-white/90 text-gray-600 flex items-center justify-center hover:text-red-500"
               >
-                <X size={13} />
+                <CloseIcon size={13} />
               </button>
             </div>
           </div>
@@ -90,7 +90,7 @@ export function ImageUploader({ value, onChange, max, showCover, error }: Props)
             disabled={uploading}
             className="aspect-[4/3] rounded-lg border-2 border-dashed border-[#D1D5DB] text-gray-400 flex flex-col items-center justify-center gap-1 text-xs hover:border-[#1D9E75] hover:text-[#1D9E75] transition-colors disabled:opacity-60"
           >
-            {uploading ? <Loader2 size={18} className="animate-spin" /> : <ImagePlus size={18} />}
+            {uploading ? <SpinnerIcon size={18} className="animate-spin" /> : <PhotoAddIcon size={18} />}
             {uploading ? 'Uploading…' : 'Add photo'}
           </button>
         )}

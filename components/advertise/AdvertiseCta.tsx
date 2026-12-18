@@ -1,17 +1,17 @@
 import Link from 'next/link'
 import { clsx } from 'clsx'
-import { MapPinned, PenLine } from 'lucide-react'
+import { PenIcon, PinIcon } from '@/components/icons'
 import { PACKAGES, formatUsd } from '@/lib/advertise'
 
 const COPY = {
   listing: {
-    icon: MapPinned,
+    icon: PinIcon,
     title: 'Run a business expats use?',
     text: 'Add it to the directory with your own photos, hours and contact links.',
     cta: 'Get listed',
   },
   guide: {
-    icon: PenLine,
+    icon: PenIcon,
     title: 'Know something expats should know?',
     text: 'Publish a sponsored guide with your name and a link to your business.',
     cta: 'Submit a guide',

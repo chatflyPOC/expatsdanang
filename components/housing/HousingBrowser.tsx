@@ -4,8 +4,9 @@ import { HousingListingPublic, HousingFilters as FiltersType, HousingSortKey } f
 import { HousingCard, HousingCardSkeleton } from './HousingCard'
 import { HousingFilters } from './HousingFilters'
 import { CustomSearchForm } from './CustomSearchForm'
-import { SlidersHorizontal, X, DollarSign } from 'lucide-react'
+import { CloseIcon, FiltersIcon, MoneyIcon } from '@/components/icons'
 import { clsx } from 'clsx'
+import { IconButton } from '@/components/ui/Button'
 
 // Shown when DB has no listings yet (demo / seed not yet applied)
 const MOCK_LISTING: HousingListingPublic = {
@@ -68,6 +69,32 @@ const DEFAULT_FILTERS: FiltersType = {
 
 const PER_PAGE = 9
 
+/**
+ * Filters passed in the URL by the homepage search and its quick chips
+ * (`/housing?district=an-thuong&price_max=1500&type=studio`). Returns null when
+ * the URL carries none, so the server-rendered default list stays as it is.
+ */
+function filtersFromSearch(search: string): FiltersType | null {
+  const p = new URLSearchParams(search)
+  const num = (key: string) => {
+    const n = Number(p.get(key))
+    return Number.isFinite(n) && n > 0 ? n : null
+  }
+  const next: FiltersType = {
+    ...DEFAULT_FILTERS,
+    districts: p.get('district') ? [p.get('district') as string] : [],
+    types: p.get('type') ? [p.get('type') as string] : [],
+    priceMin: num('price_min') ?? DEFAULT_FILTERS.priceMin,
+    priceMax: num('price_max') ?? DEFAULT_FILTERS.priceMax,
+    minBedrooms: num('min_bedrooms'),
+    petsAllowed: p.get('pets_allowed') === 'true',
+    hasPool: p.get('has_pool') === 'true',
+    hasSeaview: p.get('has_seaview') === 'true',
+    fullyFurnished: p.get('fully_furnished') === 'true',
+  }
+  return JSON.stringify(next) === JSON.stringify(DEFAULT_FILTERS) ? null : next
+}
+
 export function HousingBrowser({
   initialListings = [],
 }: {
@@ -114,6 +141,15 @@ export function HousingBrowser({
     }
   }, [filters, sort])
 
+  // Apply filters carried in the URL. Read once on mount from window.location
+  // rather than useSearchParams, which would opt this ISR page out of static
+  // rendering. Changing `filters` re-runs fetchListings through the effect below.
+  useEffect(() => {
+    const fromUrl = filtersFromSearch(window.location.search)
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time read of the URL after hydration; reading it during render would mismatch the server HTML
+    if (fromUrl) setFilters(fromUrl)
+  }, [])
+
   useEffect(() => {
     if (skipInitialFetch.current) {
       skipInitialFetch.current = false
@@ -143,7 +179,7 @@ export function HousingBrowser({
               : 'border-[#E5E7EB] text-gray-500 hover:bg-gray-50'
           )}
         >
-          <DollarSign size={12} />
+          <MoneyIcon size={12} />
           {showVnd ? 'VND' : 'USD'} — click to switch
         </button>
 
@@ -164,7 +200,7 @@ export function HousingBrowser({
           onClick={() => setMobileFiltersOpen(o => !o)}
           className="lg:hidden flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-full border border-[#E5E7EB] text-gray-600 hover:bg-gray-50"
         >
-          <SlidersHorizontal size={13} /> Filters
+          <FiltersIcon size={13} /> Filters
         </button>
       </div>
 
@@ -239,9 +275,9 @@ export function HousingBrowser({
           <div className="absolute right-0 top-0 bottom-0 w-80 bg-white shadow-xl overflow-y-auto">
             <div className="flex items-center justify-between p-4 border-b border-[#E5E7EB]">
               <p className="font-semibold text-gray-900">Filters</p>
-              <button onClick={() => setMobileFiltersOpen(false)}>
-                <X size={20} className="text-gray-500" />
-              </button>
+              <IconButton label="Close filters" variant="quiet" size="sm" className="-mr-2.5" onClick={() => setMobileFiltersOpen(false)}>
+                <CloseIcon />
+              </IconButton>
             </div>
             <div className="p-4">
               <HousingFilters filters={filters} onChange={f => { setFilters(f); setMobileFiltersOpen(false) }} />

@@ -1,7 +1,7 @@
 'use client'
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { Check, Copy } from 'lucide-react'
+import { CheckIcon, CopyIcon } from '@/components/icons'
 
 export function CopyButton({ value, label }: { value: string; label: string }) {
   const [copied, setCopied] = useState(false)
@@ -20,7 +20,7 @@ export function CopyButton({ value, label }: { value: string; label: string }) {
       className="inline-flex items-center gap-1 text-xs text-[#1D9E75] hover:text-[#0F6E56] px-2 py-1 rounded-md hover:bg-[#E1F5EE] transition-colors"
       aria-label={`Copy ${label}`}
     >
-      {copied ? <Check size={13} /> : <Copy size={13} />}
+      {copied ? <CheckIcon size={13} /> : <CopyIcon size={13} />}
       {copied ? 'Copied' : 'Copy'}
     </button>
   )

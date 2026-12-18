@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { AuthorByline } from '@/components/AuthorByline'
 import { markLinksSponsored } from '@/lib/tiptap-render'
 import { GuideVideos } from '@/components/videos/GuideVideos'
+import { CheckIcon } from '@/components/icons'
 
 type FaqItem = { q: string; a: string }
 type Source  = { title: string; url: string }
@@ -192,7 +193,7 @@ export default async function DynamicGuidePage({ params }: Props) {
                 <ul className="space-y-2">
                   {guide.key_takeaways.map((t, i) => (
                     <li key={i} className="flex items-start gap-2 text-sm text-gray-700">
-                      <span className="w-4 h-4 rounded-full bg-[#1D9E75] text-white flex items-center justify-center text-[10px] font-bold flex-shrink-0 mt-0.5">✓</span>
+                      <span className="size-4 rounded-[4px] bg-[#0F6E56] text-white flex items-center justify-center flex-shrink-0 mt-0.5"><CheckIcon size={12} strokeWidth={2.75} /></span>
                       {t}
                     </li>
                   ))}

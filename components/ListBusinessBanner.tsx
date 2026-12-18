@@ -1,5 +1,6 @@
 import Link from 'next/link'
-import { ArrowRight } from 'lucide-react'
+import { ArrowRightIcon } from '@/components/icons'
+import { ButtonLink } from '@/components/ui/Button'
 import { PACKAGES, formatUsd } from '@/lib/advertise'
 import { whatsappHref } from '@/lib/contact'
 
@@ -29,7 +30,7 @@ export function ListBusinessBanner({ expatsHelped, listings, categories }: Props
     <section className="bg-[#0F6E56] py-16 px-4 sm:px-6 lg:px-8">
       <div className="max-w-5xl mx-auto text-center">
         <p className="text-sm font-medium uppercase tracking-wider text-[#9FE1CB] mb-3">For businesses</p>
-        <h2 className="text-2xl sm:text-3xl font-semibold text-white mb-3">
+        <h2 className="font-display text-[26px] sm:text-[36px] font-extrabold tracking-[-0.03em] leading-[1.1] text-white mb-3">
           Put your business in front of Da Nang&apos;s expats
         </h2>
         <p className="text-[#D4F2E7] max-w-2xl mx-auto mb-10">
@@ -41,21 +42,19 @@ export function ListBusinessBanner({ expatsHelped, listings, categories }: Props
           {stats.map((s) => (
             <div key={s.label} className="bg-[#0F6E56] px-4 py-6 flex flex-col-reverse gap-1">
               <dt className="text-sm text-[#D4F2E7]">{s.label}</dt>
-              <dd className="text-3xl font-semibold text-white">{s.value}</dd>
+              <dd className="font-display text-3xl font-extrabold tabular-nums text-white">{s.value}</dd>
             </div>
           ))}
         </dl>
 
-        <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
-          <Link
-            href={listing.formPath}
-            className="inline-flex items-center gap-2 bg-[#E1F5EE] text-[#085041] font-medium px-6 py-3 rounded-full hover:bg-white transition-colors"
-          >
-            List your business <ArrowRight size={18} aria-hidden />
-          </Link>
+        {/* One button and one plain link: the second choice doesn't need to shout */}
+        <div className="flex flex-col sm:flex-row items-center justify-center gap-x-6 gap-y-4">
+          <ButtonLink href={listing.formPath} variant="inverse" size="lg">
+            List your business <ArrowRightIcon className="transition-transform group-hover/btn:translate-x-0.5" />
+          </ButtonLink>
           <Link
             href="/advertise"
-            className="inline-flex items-center border border-[#9FE1CB] text-white font-medium px-6 py-3 rounded-full hover:bg-[#0B5C48] transition-colors"
+            className="inline-flex items-center min-h-11 font-semibold text-white underline decoration-[#9FE1CB] decoration-2 underline-offset-[6px] hover:decoration-white rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
           >
             See both packages
           </Link>

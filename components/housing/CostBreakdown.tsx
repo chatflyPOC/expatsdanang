@@ -1,5 +1,5 @@
 import { HousingListingPublic, fmtPrice, USD_TO_VND } from '@/types/housing'
-import { CheckCircle, Info } from 'lucide-react'
+import { InfoIcon, VerifiedIcon } from '@/components/icons'
 
 interface Props {
   listing: HousingListingPublic
@@ -56,9 +56,9 @@ export function CostBreakdown({ listing, showVnd }: Props) {
             <tr key={row.label} className="border-b border-[#F3F4F6] last:border-0">
               <td className="px-4 py-3 text-gray-600 flex items-center gap-2">
                 {row.included ? (
-                  <CheckCircle size={14} className="text-[#1D9E75] flex-none" />
+                  <VerifiedIcon size={14} className="text-[#1D9E75] flex-none" />
                 ) : (
-                  <Info size={14} className="text-gray-300 flex-none" />
+                  <InfoIcon size={14} className="text-gray-300 flex-none" />
                 )}
                 {row.label}
               </td>

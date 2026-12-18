@@ -1,6 +1,6 @@
 'use client'
 import { useEffect, useRef, useState } from 'react'
-import { Play, VolumeX } from 'lucide-react'
+import { MuteIcon, PlayIcon } from '@/components/icons'
 import { formatDuration, TOPIC_PALETTE, tiktokPlayerUrl, type StoryTopic } from '@/lib/videos'
 
 interface TikTokPlayerProps {
@@ -162,7 +162,7 @@ export function TikTokPlayer({ tiktokId, title, handle, thumbnailUrl, durationSe
               onClick={unmute}
               className="absolute left-1/2 -translate-x-1/2 bottom-16 inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-black/65 hover:bg-black/80 text-white text-sm font-semibold px-4 py-2 shadow-lg backdrop-blur-sm focus:outline-none focus-visible:ring-4 focus-visible:ring-white/50"
             >
-              <VolumeX size={16} aria-hidden />
+              <MuteIcon size={16} aria-hidden />
               Tap for sound
             </button>
           )}
@@ -207,7 +207,7 @@ export function TikTokPlayer({ tiktokId, title, handle, thumbnailUrl, durationSe
             aria-hidden
             className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-16 h-16 rounded-full bg-white/90 text-[#0A3A5C] flex items-center justify-center shadow-lg transition-transform duration-200 group-hover:scale-110"
           >
-            <Play size={26} className="ml-1" fill="currentColor" />
+            <PlayIcon size={26} className="ml-1" fill="currentColor" />
           </span>
 
           <span aria-hidden className="absolute inset-x-4 bottom-4 flex items-center justify-between gap-2 text-white text-xs font-medium">

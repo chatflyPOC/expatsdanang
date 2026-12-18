@@ -1,7 +1,7 @@
 'use client'
 import { useState, useEffect } from 'react'
-import { Heart } from 'lucide-react'
 import { clsx } from 'clsx'
+import { HeartIcon } from '@/components/icons'
 
 const KEY = 'housing_wishlist'
 
@@ -13,6 +13,11 @@ function getWishlist(): string[] {
   }
 }
 
+/**
+ * Save-for-later heart on listing photos. 36px to look at, 44px to hit (the
+ * ::before grows the target), and the press scales it the way the site's
+ * buttons do.
+ */
 export function WishlistButton({ listingId, className }: { listingId: string; className?: string }) {
   const [saved, setSaved] = useState(false)
 
@@ -33,17 +38,19 @@ export function WishlistButton({ listingId, className }: { listingId: string; cl
 
   return (
     <button
+      type="button"
       onClick={toggle}
-      aria-label={saved ? 'Remove from wishlist' : 'Save to wishlist'}
+      aria-label="Save to wishlist"
+      aria-pressed={saved}
       className={clsx(
-        'p-1.5 rounded-full transition-colors',
+        "relative size-9 rounded-[10px] flex items-center justify-center transition-[color,background-color,transform] active:scale-90 before:absolute before:-inset-1 before:content-[''] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A3A5C]",
         saved
-          ? 'text-rose-500 bg-rose-50 hover:bg-rose-100'
-          : 'text-gray-300 bg-white/80 hover:text-rose-400 hover:bg-rose-50',
+          ? 'bg-white text-[#E0475B]'
+          : 'bg-white/90 text-[#3E4E59] hover:bg-white hover:text-[#E0475B]',
         className
       )}
     >
-      <Heart size={16} fill={saved ? 'currentColor' : 'none'} />
+      <HeartIcon size={19} filled={saved} />
     </button>
   )
 }

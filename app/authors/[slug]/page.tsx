@@ -1,7 +1,7 @@
 import { notFound } from 'next/navigation'
 import { AUTHORS } from '@/lib/authors'
 import Link from 'next/link'
-import { Mail, ExternalLink, Globe } from 'lucide-react'
+import { ExternalIcon, GlobeIcon, MailIcon } from '@/components/icons'
 import type { Metadata } from 'next'
 
 export async function generateStaticParams() {
@@ -68,7 +68,7 @@ export default async function AuthorPage({ params }: { params: Promise<{ slug: s
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-[#1D9E75] text-[#1D9E75] hover:bg-[#1D9E75] hover:text-white transition-colors"
                   >
-                    <ExternalLink size={18} />
+                    <ExternalIcon size={18} />
                     LinkedIn
                   </a>
                 )}
@@ -79,7 +79,7 @@ export default async function AuthorPage({ params }: { params: Promise<{ slug: s
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-[#1D9E75] text-[#1D9E75] hover:bg-[#1D9E75] hover:text-white transition-colors"
                   >
-                    <Globe size={18} />
+                    <GlobeIcon size={18} />
                     Website
                   </a>
                 )}
@@ -90,7 +90,7 @@ export default async function AuthorPage({ params }: { params: Promise<{ slug: s
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-[#1D9E75] text-[#1D9E75] hover:bg-[#1D9E75] hover:text-white transition-colors"
                   >
-                    <Mail size={18} />
+                    <MailIcon size={18} />
                     Twitter
                   </a>
                 )}

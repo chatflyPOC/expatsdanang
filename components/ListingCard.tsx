@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { MapPin, ShieldCheck, ArrowRight, ImageIcon } from 'lucide-react'
+import { ArrowRightIcon, PhotoIcon, PinIcon, ShieldIcon } from '@/components/icons'
 import { Listing } from '@/types'
 
 export function ListingCard({ listing }: { listing: Listing }) {
@@ -18,7 +18,7 @@ export function ListingCard({ listing }: { listing: Listing }) {
           // eslint-disable-next-line @next/next/no-img-element
           <img src={listing.image_url} alt={listing.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
         ) : (
-          <ImageIcon size={28} className="text-gray-300" />
+          <PhotoIcon size={28} className="text-gray-300" />
         )}
       </div>
       <div className="p-4">
@@ -28,7 +28,7 @@ export function ListingCard({ listing }: { listing: Listing }) {
         </div>
         {listing.location && (
           <p className="text-xs text-gray-400 flex items-center gap-1 mb-3">
-            <MapPin size={11} /> {listing.location}
+            <PinIcon size={11} /> {listing.location}
           </p>
         )}
         {listing.tags && listing.tags.length > 0 && (
@@ -43,11 +43,11 @@ export function ListingCard({ listing }: { listing: Listing }) {
         <div className="flex items-center justify-between">
           {listing.verified ? (
             <span className="text-xs text-[#0F6E56] flex items-center gap-1">
-              <ShieldCheck size={12} /> Verified
+              <ShieldIcon size={12} /> Verified
             </span>
           ) : <span />}
           <span className="text-xs font-medium text-[#1D9E75] flex items-center gap-1">
-            Request this <ArrowRight size={11} className="group-hover:translate-x-1 transition-transform" />
+            Request this <ArrowRightIcon size={11} className="group-hover:translate-x-1 transition-transform" />
           </span>
         </div>
       </div>

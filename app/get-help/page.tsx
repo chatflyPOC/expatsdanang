@@ -1,7 +1,8 @@
 import { RequestForm } from '@/components/RequestForm'
-import { MessageCircle, Clock, ShieldCheck } from 'lucide-react'
+import { ChatIcon, ClockIcon, ShieldIcon } from '@/components/icons'
 import { pageMetadata } from '@/lib/seo'
 import { WHATSAPP_NUMBER } from '@/lib/contact'
+import { ButtonLink } from '@/components/ui/Button'
 
 export const metadata = pageMetadata({
   title: 'Get Help',
@@ -29,24 +30,23 @@ export default function GetHelpPage() {
           <div className="border border-[#E5E7EB] rounded-xl p-6">
             <p className="font-semibold text-gray-900 mb-1">Prefer to chat?</p>
             <p className="text-sm text-gray-500 mb-4">Reach us directly on WhatsApp</p>
-            <a
+            <ButtonLink
               href={`https://wa.me/${wa}?text=Hi!+I+need+some+help+in+Da+Nang.`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center justify-center gap-2 bg-[#25D366] text-white font-medium px-5 py-2.5 rounded-full hover:bg-[#1ebe5e] transition-colors text-sm"
+              variant="whatsapp"
+              block
             >
-              <MessageCircle size={16} />
+              <ChatIcon />
               Open WhatsApp
-            </a>
+            </ButtonLink>
           </div>
 
           <div className="border border-[#E5E7EB] rounded-xl p-6">
             <p className="font-semibold text-gray-900 mb-4">What happens next</p>
             <div className="space-y-4">
               {[
-                { icon: Clock, text: 'We review your request within 2 hours' },
-                { icon: ShieldCheck, text: 'We match you with the right local partner' },
-                { icon: MessageCircle, text: 'We contact you via your preferred channel' },
+                { icon: ClockIcon, text: 'We review your request within 2 hours' },
+                { icon: ShieldIcon, text: 'We match you with the right local partner' },
+                { icon: ChatIcon, text: 'We contact you via your preferred channel' },
               ].map(({ icon: Icon, text }, i) => (
                 <div key={i} className="flex items-start gap-3">
                   <div className="w-6 h-6 rounded-full bg-[#E1F5EE] flex items-center justify-center flex-shrink-0">

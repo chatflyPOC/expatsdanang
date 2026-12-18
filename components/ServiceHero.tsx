@@ -1,22 +1,24 @@
-import { Check } from 'lucide-react'
-import { Badge } from '@/components/ui/Badge'
+import { CheckIcon } from '@/components/icons'
 import { ServiceConfig } from '@/types'
 
 export function ServiceHero({ service }: { service: ServiceConfig }) {
   return (
-    <div className="bg-gray-50 border-b border-[#E5E7EB] px-4 sm:px-6 lg:px-8 py-10">
+    <div className="bg-[#FBFAF6] border-b border-[#ECE8DF] px-4 sm:px-6 lg:px-8 pt-10 pb-8">
       <div className="max-w-[1200px] mx-auto">
-        <Badge className="mb-4">{service.title}</Badge>
-        <h1 className="text-3xl font-semibold text-gray-900 mb-3">{getHeroTitle(service.slug)}</h1>
-        <p className="text-gray-600 leading-relaxed max-w-xl mb-8">{service.description}</p>
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <p className="mb-3 text-sm font-bold text-[#0F6E56]">{service.title}</p>
+        <h1 className="mb-3 text-[32px] font-extrabold leading-[1.1] tracking-[-0.03em] text-[#0E1E2B] sm:text-[40px] [text-wrap:balance]">
+          {getHeroTitle(service.slug)}
+        </h1>
+        <p className="mb-7 max-w-xl text-[17px] leading-relaxed text-[#3B4A55]">{service.description}</p>
+        {/* What you get, as a list on hairlines rather than three identical cards */}
+        <ul className="grid grid-cols-1 border-t border-[#ECE8DF] sm:grid-cols-3 sm:divide-x sm:divide-[#ECE8DF]">
           {service.bullets.map((b) => (
-            <div key={b} className="bg-white border border-[#E5E7EB] rounded-lg p-4 flex items-start gap-3">
-              <Check size={16} className="text-[#1D9E75] mt-0.5 flex-shrink-0" />
-              <p className="text-sm text-gray-600 leading-relaxed">{b}</p>
-            </div>
+            <li key={b} className="flex items-start gap-2.5 border-b border-[#ECE8DF] py-3.5 sm:border-b-0 sm:px-5 sm:first:pl-0">
+              <CheckIcon size={18} strokeWidth={2.25} className="mt-0.5 flex-shrink-0 text-[#0F6E56]" />
+              <p className="text-[15px] leading-relaxed text-[#3B4A55]">{b}</p>
+            </li>
           ))}
-        </div>
+        </ul>
       </div>
     </div>
   )

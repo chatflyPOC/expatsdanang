@@ -1,13 +1,13 @@
 'use client'
 import { useEffect, useRef, useState } from 'react'
-import { Check, Clock, Star, MessageCircle } from 'lucide-react'
+import { ChatIcon, CheckIcon, ClockIcon, StarIcon } from '@/components/icons'
 import { SiteStat } from '@/types'
 
 const ICONS: Record<string, React.ElementType> = {
-  expats_helped: Check,
-  reply_time: Clock,
-  rating: Star,
-  support: MessageCircle,
+  expats_helped: CheckIcon,
+  reply_time: ClockIcon,
+  rating: StarIcon,
+  support: ChatIcon,
 }
 
 /** Animates the leading number of a value (e.g. "200+" → counts 0→200, keeps "+"). */
@@ -71,7 +71,7 @@ export function TrustBar({ stats }: TrustBarProps) {
     <div className="bg-white border-b border-[#E5E7EB]">
       <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-wrap gap-x-8 gap-y-3 items-center">
         {stats.map((stat) => {
-          const Icon = ICONS[stat.key] || Check
+          const Icon = ICONS[stat.key] || CheckIcon
           const isSupport = stat.key === 'support'
           return (
             <div key={stat.key} className="flex items-center gap-2 text-sm text-gray-600">
@@ -97,10 +97,10 @@ export function TrustBarFallback() {
     <div className="bg-white border-b border-[#E5E7EB]">
       <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-wrap gap-x-8 gap-y-3 items-center">
         {[
-          { icon: Check, text: '200+ expats helped' },
-          { icon: Clock, text: 'Reply within 2 hours' },
-          { icon: Star, text: '4.9/5 rating' },
-          { icon: MessageCircle, text: 'WhatsApp support' },
+          { icon: CheckIcon, text: '200+ expats helped' },
+          { icon: ClockIcon, text: 'Reply within 2 hours' },
+          { icon: StarIcon, text: '4.9/5 rating' },
+          { icon: ChatIcon, text: 'WhatsApp support' },
         ].map(({ icon: Icon, text }) => (
           <div key={text} className="flex items-center gap-2 text-sm text-gray-600">
             <Icon size={16} className="text-[#1D9E75]" />

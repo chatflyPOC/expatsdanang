@@ -1,4 +1,5 @@
 import { HousingListingPublic } from '@/types/housing'
+import { CalendarIcon, ContractIcon, KeyIcon, LightbulbIcon, PassportIcon, PawIcon, type IconComponent } from '@/components/icons'
 import { clsx } from 'clsx'
 
 const DURATION_LABEL: Record<string, string> = {
@@ -8,24 +9,22 @@ const DURATION_LABEL: Record<string, string> = {
   '1y': '1 year',
 }
 
-interface TermCardProps {
-  emoji: string
+interface TermProps {
+  icon: IconComponent
   label: string
   value: string
-  highlight?: boolean
+  /** A term in the tenant's favour: shown in teal. */
+  good?: boolean
 }
 
-function TermCard({ emoji, label, value, highlight }: TermCardProps) {
+/* Rows in a list rather than a grid of identical tiles with a big emoji each:
+   the terms are something you scan down, label then answer. */
+function Term({ icon: Icon, label, value, good }: TermProps) {
   return (
-    <div className={clsx(
-      'flex flex-col items-center text-center p-4 rounded-xl border',
-      highlight ? 'bg-[#E1F5EE] border-[#B6E5D4]' : 'bg-gray-50 border-[#E5E7EB]'
-    )}>
-      <span className="text-2xl mb-2">{emoji}</span>
-      <p className="text-xs text-gray-400 mb-1">{label}</p>
-      <p className={clsx('text-sm font-semibold', highlight ? 'text-[#085041]' : 'text-gray-800')}>
-        {value}
-      </p>
+    <div className="flex items-center gap-3 py-3">
+      <Icon size={20} className={good ? 'text-[#0F6E56]' : 'text-[#8A969E]'} />
+      <dt className="flex-1 text-[15px] text-[#5B6B76]">{label}</dt>
+      <dd className={clsx('text-[15px] font-bold', good ? 'text-[#0B5C48]' : 'text-[#0E1E2B]')}>{value}</dd>
     </div>
   )
 }
@@ -35,42 +34,45 @@ export function LeaseTerms({ listing }: { listing: HousingListingPublic }) {
 
   return (
     <div className="space-y-4">
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-2 xl:grid-cols-3 gap-3">
-        <TermCard emoji="📅" label="Min. stay" value={dur ?? 'Flexible'} />
-        <TermCard
-          emoji={listing.pets_allowed ? '🐾' : '🚫'}
+      <dl className="divide-y divide-[#ECE8DF] border-y border-[#ECE8DF]">
+        <Term icon={CalendarIcon} label="Minimum stay" value={dur ?? 'Flexible'} />
+        <Term
+          icon={PawIcon}
           label="Pets"
           value={listing.pets_allowed ? 'Allowed' : 'Not allowed'}
-          highlight={listing.pets_allowed}
+          good={listing.pets_allowed}
         />
-        <TermCard
-          emoji={listing.english_contract ? '📄' : '📋'}
+        <Term
+          icon={ContractIcon}
           label="English contract"
           value={listing.english_contract ? 'Available' : 'Vietnamese only'}
-          highlight={listing.english_contract}
+          good={listing.english_contract}
         />
-        <TermCard
-          emoji={listing.temp_residence_support ? '✅' : '❓'}
-          label="Temp. residence"
-          value={listing.temp_residence_support ? 'Supported' : 'Ask landlord'}
-          highlight={listing.temp_residence_support}
+        <Term
+          icon={PassportIcon}
+          label="Temporary residence"
+          value={listing.temp_residence_support ? 'Landlord registers you' : 'Ask the landlord'}
+          good={listing.temp_residence_support}
         />
         {listing.available_date && (
-          <TermCard
-            emoji="🗝"
+          <Term
+            icon={KeyIcon}
             label="Available from"
             value={new Date(listing.available_date).toLocaleDateString('en-US', {
               day: 'numeric', month: 'short', year: 'numeric',
             })}
           />
         )}
-      </div>
+      </dl>
 
       {(listing.temp_residence_support || listing.english_contract) && (
-        <div className="bg-[#E1F5EE] rounded-xl p-3 text-xs text-[#085041] leading-relaxed">
-          💡 Temp. residence registration allows you to legally stay long-term and is required for many services in Vietnam.
-          {listing.english_contract && ' This landlord provides an English contract — important for understanding your rights.'}
-        </div>
+        <p className="flex gap-2.5 rounded-lg bg-[#FFF6E5] px-3.5 py-3 text-sm leading-relaxed text-[#5A3D00]">
+          <LightbulbIcon size={18} className="mt-0.5 flex-none text-[#B7791F]" />
+          <span>
+            Registering temporary residence lets you stay long-term legally, and many services in Vietnam ask for it.
+            {listing.english_contract && ' This landlord also offers an English contract, so you can read your rights before you sign.'}
+          </span>
+        </p>
       )}
     </div>
   )

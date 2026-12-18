@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import type { Metadata } from 'next'
-import { Clapperboard } from 'lucide-react'
+import { StoryIcon } from '@/components/icons'
 import { JsonLd } from '@/components/JsonLd'
 import { StoryCard } from '@/components/videos/StoryCard'
 import { VideosBrowser } from '@/components/videos/VideosBrowser'
@@ -92,7 +92,7 @@ export default async function VideosPage() {
           />
         ) : (
           <div className="border border-dashed border-[#D1D5DB] rounded-2xl py-16 px-6 text-center">
-            <Clapperboard size={32} className="mx-auto text-gray-300 mb-3" />
+            <StoryIcon size={32} className="mx-auto text-gray-300 mb-3" />
             <p className="font-medium text-gray-700">The first stories are on their way.</p>
             <p className="text-sm text-gray-500 mt-1">
               In the meantime, our <Link href="/guides" className="text-[#0F6E56] underline">guides</Link> cover

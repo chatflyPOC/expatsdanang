@@ -1,5 +1,5 @@
 'use client'
-import { Share2 } from 'lucide-react'
+import { ShareIcon } from '@/components/icons'
 
 export function ShareButton({ title }: { title: string }) {
   const handleShare = () => {
@@ -16,7 +16,7 @@ export function ShareButton({ title }: { title: string }) {
       title="Share listing"
       className="p-1.5 rounded-full border border-[#E5E7EB] text-gray-400 hover:text-gray-600 hover:bg-gray-50 transition-colors"
     >
-      <Share2 size={16} />
+      <ShareIcon size={16} />
     </button>
   )
 }

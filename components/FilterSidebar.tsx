@@ -1,6 +1,7 @@
 'use client'
-import Link from 'next/link'
 import { clsx } from 'clsx'
+import { ButtonLink } from '@/components/ui/Button'
+import { ArrowRightIcon } from '@/components/icons'
 
 interface FilterGroup {
   title: string
@@ -60,12 +61,9 @@ export function FilterSidebar({ serviceSlug, activeFilters, onFilter }: FilterSi
       <div className="bg-[#E1F5EE] rounded-xl p-5">
         <p className="text-sm font-semibold text-[#085041] mb-1">Can&apos;t find what you need?</p>
         <p className="text-xs text-[#0F6E56] leading-relaxed mb-4">Tell us your requirements and we&apos;ll search for you.</p>
-        <Link
-          href="/get-help"
-          className="block text-center text-xs font-medium bg-[#1D9E75] text-white px-4 py-2.5 rounded-full hover:bg-[#0F6E56] transition-colors"
-        >
-          Send your wishlist →
-        </Link>
+        <ButtonLink href="/get-help" size="sm" block>
+          Send your wishlist <ArrowRightIcon />
+        </ButtonLink>
       </div>
     </aside>
   )

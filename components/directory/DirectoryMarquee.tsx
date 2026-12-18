@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { ArrowRight, BadgeCheck, MapPin } from 'lucide-react'
+import { ArrowRightIcon, PinIcon, VerifiedIcon } from '@/components/icons'
 import { Reveal } from '@/components/Reveal'
 import { BusinessCard } from '@/components/directory/BusinessCard'
 import { getBusinesses } from '@/lib/directory'
@@ -58,7 +58,7 @@ export async function DirectoryMarquee() {
               <p className="text-xs font-semibold uppercase tracking-widest text-[#1D9E75] mb-3">
                 Directory
               </p>
-              <h2 className="text-3xl font-semibold text-gray-900 mb-3 max-w-lg leading-snug">
+              <h2 className="font-display text-[28px] sm:text-[40px] font-bold tracking-[-0.02em] leading-[1.08] text-[#0E1E2B] mb-3 max-w-lg">
                 Places in Da Nang that work for foreigners
               </h2>
               <p className="text-gray-600 max-w-xl">
@@ -73,7 +73,7 @@ export async function DirectoryMarquee() {
               className="inline-flex items-center gap-2 text-sm font-medium text-[#1D9E75] hover:text-[#0F6E56] transition-colors whitespace-nowrap"
             >
               Browse the directory
-              <ArrowRight size={15} />
+              <ArrowRightIcon size={16} />
             </Link>
           </div>
         </Reveal>
@@ -112,7 +112,7 @@ export async function DirectoryMarquee() {
       {showing === 'categories' && (
         <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 mt-8">
           <p className="text-xs text-gray-400 flex items-center gap-1.5">
-            <BadgeCheck size={13} className="text-[#1D9E75]" />
+            <VerifiedIcon size={14} className="text-[#0F6E56]" />
             Nothing listed yet. The badge goes on a listing once someone has been
             there.
           </p>
@@ -136,7 +136,7 @@ function CategoryTile({ category }: { category: CategoryConfig }) {
       <p className="font-semibold text-gray-900 mb-1.5">{category.label}</p>
       <p className="text-sm text-gray-500 leading-relaxed line-clamp-2 mb-4">{category.blurb}</p>
       <span className="text-xs text-gray-400 inline-flex items-center gap-1.5">
-        <MapPin size={12} /> Da Nang
+        <PinIcon size={13} /> Da Nang
       </span>
     </Link>
   )

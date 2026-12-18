@@ -7,7 +7,7 @@ import { MotorbikePricing } from '@/components/motorbike/MotorbikePricing'
 import { MotorbikeStickyBar } from '@/components/motorbike/MotorbikeStickyBar'
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { ChevronRight, MapPin, Info } from 'lucide-react'
+import { ChevronRightIcon, DeliveryIcon, InfoIcon, PinIcon, StarIcon } from '@/components/icons'
 
 export const metadata: Metadata = {
   title: 'Demo — Motorbike Rental | ExpatsDanang',
@@ -21,7 +21,7 @@ export default function MotorbikeDemoPage() {
     <>
       {/* Demo banner */}
       <div className="bg-amber-50 border-b border-amber-200 text-center py-2 px-4 text-xs text-amber-700 font-medium">
-        🎭 Demo listing — Real bikes coming soon!
+        Sample listing to show the layout. Real bikes are being added.
       </div>
 
       <div className="min-h-screen bg-white pb-24 lg:pb-0">
@@ -30,9 +30,9 @@ export default function MotorbikeDemoPage() {
           {/* Breadcrumb */}
           <nav className="flex items-center gap-1.5 text-xs text-gray-400 mb-5">
             <Link href="/" className="hover:text-gray-600 transition-colors">Home</Link>
-            <ChevronRight size={12} />
+            <ChevronRightIcon size={12} />
             <Link href="/motorbike-rental" className="hover:text-gray-600 transition-colors">Motorbike Rental</Link>
-            <ChevronRight size={12} />
+            <ChevronRightIcon size={12} />
             <span className="text-gray-600 line-clamp-1">{listing.brand} {listing.model}</span>
           </nav>
 
@@ -52,21 +52,21 @@ export default function MotorbikeDemoPage() {
             <div className="flex-1 min-w-0 space-y-8">
               <div>
                 <div className="flex flex-wrap items-center gap-2 mb-3">
-                  <span className="text-xs font-semibold px-3 py-1 bg-gray-100 text-gray-600 rounded-full">
+                  <span className="inline-flex items-center rounded-md bg-[#F1EEE6] px-2 py-1 text-xs font-bold text-[#3B4A55]">
                     {typeLabel(listing.type)}
                   </span>
-                  <span className="text-xs font-semibold bg-[#1D9E75] text-white px-3 py-1 rounded-full">
-                    ⭐ Featured
+                  <span className="inline-flex items-center gap-1 rounded-md bg-[#F5A623] px-2 py-1 text-xs font-bold text-[#3D2600]">
+                    <StarIcon size={13} filled /> Featured
                   </span>
-                  <span className="text-xs font-semibold bg-amber-100 text-amber-700 px-3 py-1 rounded-full">
-                    🎭 Demo
+                  <span className="inline-flex items-center rounded-md border border-[#E8C77A] px-2 py-1 text-xs font-bold text-[#7A4E00]">
+                    Sample
                   </span>
                 </div>
 
                 <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-2">{listing.title}</h1>
 
                 <div className="flex items-center gap-1.5 text-sm text-gray-500">
-                  <MapPin size={14} className="text-[#1D9E75]" />
+                  <PinIcon size={14} className="text-[#1D9E75]" />
                   <span>Pickup: {listing.district_label}</span>
                   {listing.engine_cc && <><span className="text-gray-300">·</span><span>{listing.engine_cc}cc</span></>}
                   {listing.year_made && <><span className="text-gray-300">·</span><span>{listing.year_made}</span></>}
@@ -83,19 +83,22 @@ export default function MotorbikeDemoPage() {
 
               {listing.delivery_available && (
                 <Section title="Delivery">
-                  <div className="bg-[#E1F5EE] border border-[#B6E5D4] rounded-xl p-4 text-sm text-[#085041]">
-                    🛵 {listing.delivery_fee_usd
-                      ? `Delivery available for $${listing.delivery_fee_usd} fee`
-                      : 'Free delivery to your location'}
-                    . Contact us to arrange a pickup time.
-                  </div>
+                  <p className="flex gap-3 rounded-xl bg-[#E1F5EE] p-4 text-[15px] text-[#085041]">
+                    <DeliveryIcon size={20} className="mt-0.5 flex-none text-[#0F6E56]" />
+                    <span>
+                      {listing.delivery_fee_usd
+                        ? `Delivered to your door for $${listing.delivery_fee_usd}.`
+                        : 'Free delivery to your door.'}
+                      {' '}Tell us where and when, and we arrange the drop-off.
+                    </span>
+                  </p>
                 </Section>
               )}
 
               {listing.notes && (
                 <Section title="Owner notes">
                   <div className="flex gap-3 bg-gray-50 border border-[#E5E7EB] rounded-xl p-4">
-                    <Info size={16} className="text-gray-400 flex-none mt-0.5" />
+                    <InfoIcon size={16} className="text-gray-400 flex-none mt-0.5" />
                     <p className="text-sm text-gray-600">{listing.notes}</p>
                   </div>
                 </Section>
@@ -103,7 +106,7 @@ export default function MotorbikeDemoPage() {
 
               <Section title="Pickup area">
                 <div className="border border-[#E5E7EB] rounded-xl p-4 bg-gray-50 text-sm text-gray-600">
-                  <p className="font-medium text-gray-800 mb-1">📍 {listing.district_label}</p>
+                  <p className="mb-1 flex items-center gap-1.5 font-bold text-[#0E1E2B]"><PinIcon size={16} className="text-[#0F6E56]" /> {listing.district_label}</p>
                   <p className="text-xs text-gray-400">Exact pickup address confirmed after booking.</p>
                 </div>
               </Section>

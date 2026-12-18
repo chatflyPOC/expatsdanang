@@ -1,6 +1,6 @@
 'use client'
 import { useState } from 'react'
-import { ChevronLeft, ChevronRight, X, ImageIcon, Expand } from 'lucide-react'
+import { ChevronLeftIcon, ChevronRightIcon, CloseIcon, ExpandIcon, PhotoIcon } from '@/components/icons'
 
 interface Props {
   images: string[]
@@ -14,7 +14,7 @@ export function PhotoGallery({ images, alt }: Props) {
   if (!images.length) {
     return (
       <div className="h-72 bg-gray-100 rounded-xl flex items-center justify-center border border-[#E5E7EB]">
-        <ImageIcon size={36} className="text-gray-300" />
+        <PhotoIcon size={36} className="text-gray-300" />
       </div>
     )
   }
@@ -41,13 +41,13 @@ export function PhotoGallery({ images, alt }: Props) {
               onClick={prev}
               className="absolute left-3 top-1/2 -translate-y-1/2 p-2 bg-black/40 hover:bg-black/60 text-white rounded-full transition-colors"
             >
-              <ChevronLeft size={18} />
+              <ChevronLeftIcon size={18} />
             </button>
             <button
               onClick={next}
               className="absolute right-3 top-1/2 -translate-y-1/2 p-2 bg-black/40 hover:bg-black/60 text-white rounded-full transition-colors"
             >
-              <ChevronRight size={18} />
+              <ChevronRightIcon size={18} />
             </button>
           </>
         )}
@@ -56,7 +56,7 @@ export function PhotoGallery({ images, alt }: Props) {
           onClick={() => setLightbox(true)}
           className="absolute bottom-3 right-3 p-1.5 bg-black/40 hover:bg-black/60 text-white rounded-lg transition-colors"
         >
-          <Expand size={16} />
+          <ExpandIcon size={16} />
         </button>
 
         <div className="absolute bottom-3 left-3 bg-black/50 text-white text-xs px-2.5 py-1 rounded-full">
@@ -89,7 +89,7 @@ export function PhotoGallery({ images, alt }: Props) {
             onClick={() => setLightbox(false)}
             className="absolute top-4 right-4 p-2 text-white hover:text-gray-300"
           >
-            <X size={24} />
+            <CloseIcon size={24} />
           </button>
 
           {images.length > 1 && (
@@ -98,13 +98,13 @@ export function PhotoGallery({ images, alt }: Props) {
                 onClick={prev}
                 className="absolute left-4 p-3 text-white hover:text-gray-300"
               >
-                <ChevronLeft size={32} />
+                <ChevronLeftIcon size={32} />
               </button>
               <button
                 onClick={next}
                 className="absolute right-4 p-3 text-white hover:text-gray-300"
               >
-                <ChevronRight size={32} />
+                <ChevronRightIcon size={32} />
               </button>
             </>
           )}

@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import type { Metadata } from 'next'
-import { ChevronRight } from 'lucide-react'
+import { ChevronRightIcon } from '@/components/icons'
 import { pageMetadata } from '@/lib/seo'
 import { PACKAGES } from '@/lib/advertise'
 import { GuideForm } from '@/components/advertise/GuideForm'
@@ -20,7 +20,7 @@ export default function GuideFormPage() {
     <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 py-10">
       <nav className="flex items-center gap-1.5 text-xs text-gray-400 mb-5">
         <Link href="/advertise" className="hover:text-gray-700">For businesses</Link>
-        <ChevronRight size={12} />
+        <ChevronRightIcon size={12} />
         <span className="text-gray-700">Sponsored guide</span>
       </nav>
       <h1 className="text-3xl font-semibold text-gray-900 mb-2">Submit a sponsored guide</h1>

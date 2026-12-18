@@ -1,4 +1,4 @@
-import { Star } from 'lucide-react'
+import { StarIcon } from '@/components/icons'
 import { Review } from '@/types'
 import { Reveal } from '@/components/Reveal'
 import { LeaveReviewButton } from '@/components/LeaveReviewButton'
@@ -17,11 +17,11 @@ export function ReviewsSection({ reviews }: ReviewsSectionProps) {
         <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-10">
           <div>
             <p className="text-xs font-semibold uppercase tracking-widest text-[#1D9E75] mb-3">What expats say</p>
-            <h2 className="text-3xl font-semibold text-gray-900 mb-3">Trusted by expats across Da Nang</h2>
+            <h2 className="font-display text-[28px] sm:text-[40px] font-bold tracking-[-0.02em] leading-[1.08] text-[#0E1E2B] mb-3">Trusted by expats across Da Nang</h2>
             <div className="flex items-center gap-2">
               <div className="flex">
                 {[1, 2, 3, 4, 5].map((n) => (
-                  <Star key={n} size={18} className={avg >= n - 0.4 ? 'text-amber-400 fill-amber-400' : 'text-gray-200'} />
+                  <StarIcon key={n} size={18} filled className={avg >= n - 0.4 ? 'text-[#E8961A]' : 'text-[#E2DED4]'} />
                 ))}
               </div>
               <span className="text-sm text-gray-500">
@@ -39,7 +39,7 @@ export function ReviewsSection({ reviews }: ReviewsSectionProps) {
             <div className="lift h-full border border-[#E5E7EB] rounded-2xl p-6 bg-white hover:border-[#1D9E75]/40">
               <div className="flex mb-3">
                 {[1, 2, 3, 4, 5].map((n) => (
-                  <Star key={n} size={15} className={r.rating >= n ? 'text-amber-400 fill-amber-400' : 'text-gray-200'} />
+                  <StarIcon key={n} size={15} filled className={r.rating >= n ? 'text-[#E8961A]' : 'text-[#E2DED4]'} />
                 ))}
               </div>
               <p className="text-gray-600 italic leading-relaxed mb-4">&ldquo;{r.quote}&rdquo;</p>

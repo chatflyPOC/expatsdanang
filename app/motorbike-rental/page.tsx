@@ -4,6 +4,7 @@ import { MotorbikeBrowser } from '@/components/motorbike/MotorbikeBrowser'
 import { getInitialMotorbikeListings } from '@/lib/listings'
 import { JsonLd } from '@/components/JsonLd'
 import { absoluteUrl, breadcrumbLd, pageMetadata } from '@/lib/seo'
+import { CheckIcon, ScooterIcon } from '@/components/icons'
 
 export const metadata: Metadata = pageMetadata({
   title: 'Motorbike Rental in Da Nang — From $5/day',
@@ -83,7 +84,7 @@ export default async function MotorbikeRentalPage() {
       />
 
       {/* Hero */}
-      <div className="bg-gradient-to-br from-[#E1F5EE] via-white to-white border-b border-[#E5E7EB]">
+      <div className="bg-[#FBFAF6] border-b border-[#ECE8DF]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
           <nav className="flex items-center gap-1.5 text-xs text-gray-400 mb-5">
             <Link href="/" className="hover:text-gray-700">Home</Link>
@@ -91,29 +92,29 @@ export default async function MotorbikeRentalPage() {
             <span className="text-gray-700">Motorbike Rental</span>
           </nav>
 
-          <span className="inline-block text-xs font-semibold text-[#1D9E75] bg-[#E1F5EE] border border-[#B6E5D4] px-3 py-1 rounded-full mb-4">
-            🏍️ Motorbike Rental
-          </span>
-          <h1 className="text-3xl sm:text-4xl font-bold text-gray-900 mb-3">
+          <p className="mb-3 flex items-center gap-1.5 text-sm font-bold text-[#0F6E56]">
+            <ScooterIcon size={20} /> Motorbike rental
+          </p>
+          <h1 className="text-[32px] sm:text-[42px] font-extrabold leading-[1.08] tracking-[-0.03em] text-[#0E1E2B] mb-3 [text-wrap:balance]">
             Motorbike rental in Da Nang
           </h1>
-          <p className="text-gray-500 max-w-xl mb-6">
+          <p className="text-[17px] leading-relaxed text-[#3B4A55] max-w-xl mb-6">
             Verified scooters, semi-autos, manuals and trail bikes from local owners
             {from ? ` from $${from}/day` : ''}. Helmets included, delivery to your door,
             flexible daily to monthly rates.
           </p>
-          <div className="flex flex-wrap gap-3">
+          <ul className="flex flex-wrap gap-x-6 gap-y-2">
             {[
-              '✓ Verified, well-maintained bikes',
-              '✓ Helmet always included',
-              '✓ Delivery available',
-              '✓ Daily, weekly & monthly rates',
+              'Checked, well-kept bikes',
+              'Helmet always included',
+              'Delivery to your door',
+              'Daily, weekly or monthly',
             ].map((b) => (
-              <span key={b} className="text-xs text-[#085041] bg-white border border-[#B6E5D4] px-3 py-1.5 rounded-full shadow-sm">
-                {b}
-              </span>
+              <li key={b} className="flex items-center gap-1.5 text-[15px] font-semibold text-[#0B4D3C]">
+                <CheckIcon size={16} strokeWidth={2.25} className="text-[#0F6E56]" /> {b}
+              </li>
             ))}
-          </div>
+          </ul>
         </div>
       </div>
 

@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { ArrowRight } from 'lucide-react'
+import { ArrowRightIcon } from '@/components/icons'
 import { getVideosForGuide } from '@/lib/videos-server'
 import { VideoCard } from './VideoCard'
 
@@ -28,7 +28,7 @@ export async function GuideVideos({ guideSlug }: { guideSlug: string }) {
         href="/stories"
         className="mt-6 inline-flex items-center gap-1.5 text-sm font-medium text-[#0F6E56] hover:underline"
       >
-        See all expat stories <ArrowRight size={14} />
+        See all expat stories <ArrowRightIcon size={14} />
       </Link>
     </section>
   )

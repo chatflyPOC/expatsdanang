@@ -3,7 +3,7 @@ import { useState, useEffect, useCallback, useRef } from 'react'
 import { MotorbikeListing, MotorbikeType, MOTORBIKE_TYPES, DISTRICTS } from '@/types/motorbike'
 import { MOCK_MOTORBIKE } from '@/lib/motorbike-mock'
 import { MotorbikeCard, MotorbikeCardSkeleton } from './MotorbikeCard'
-import { SlidersHorizontal, X } from 'lucide-react'
+import { CloseIcon, FiltersIcon } from '@/components/icons'
 
 const PRICE_PRESETS = [
   { label: 'Under $7', max: 7 },
@@ -78,7 +78,7 @@ export function MotorbikeBrowser({
             onClick={() => setShowFilters(v => !v)}
             className="flex items-center gap-2 text-sm font-medium text-gray-700 border border-[#E5E7EB] px-3 py-1.5 rounded-full hover:border-[#1D9E75] transition-colors"
           >
-            <SlidersHorizontal size={14} />
+            <FiltersIcon size={14} />
             Filters
             {activeFilterCount > 0 && (
               <span className="bg-[#1D9E75] text-white text-[10px] w-4 h-4 rounded-full flex items-center justify-center">
@@ -182,7 +182,7 @@ export function MotorbikeBrowser({
             <div className="sm:col-span-3 flex justify-end">
               <button onClick={() => { setTypes([]); setDistrict(''); setMaxPrice(null); setHelmet(false); setInsurance(false); setDelivery(false) }}
                 className="flex items-center gap-1.5 text-xs text-gray-500 hover:text-gray-800 transition-colors">
-                <X size={12} /> Clear all filters
+                <CloseIcon size={12} /> Clear all filters
               </button>
             </div>
           )}

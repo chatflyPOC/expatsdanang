@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { clsx } from 'clsx'
-import { ArrowRight, Check, ExternalLink, MapPin } from 'lucide-react'
+import { ArrowRightIcon, CheckIcon, ExternalIcon, PinIcon } from '@/components/icons'
 import { CATEGORY_COLORS, getGuide } from '@/lib/guides'
 import { formatDuration, primaryTopic, storyPath, tiktokProfileUrl, type PublicVideo } from '@/lib/videos'
 import { TikTokPlayer } from './TikTokPlayer'
@@ -57,7 +57,7 @@ export function VideoCard({
           rel="noopener noreferrer"
           className="mt-3 flex items-center justify-center gap-1.5 text-xs text-gray-500 hover:text-[#0F6E56]"
         >
-          Watch on TikTok <ExternalLink size={12} />
+          Watch on TikTok <ExternalIcon size={12} />
         </a>
       </div>
 
@@ -101,7 +101,7 @@ export function VideoCard({
             {video.bullets.map((point, i) => (
               <li key={i} className="flex items-start gap-2.5 text-[15px] text-gray-700 leading-relaxed">
                 <span className="mt-1 w-4 h-4 rounded-full bg-[#1D9E75] text-white flex items-center justify-center flex-none">
-                  <Check size={10} strokeWidth={3} />
+                  <CheckIcon size={10} strokeWidth={3} />
                 </span>
                 <span>{point}</span>
               </li>
@@ -120,12 +120,12 @@ export function VideoCard({
           <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-sm">
             {guide && (
               <Link href={`/guides/${guide.slug}`} className="inline-flex items-center gap-1.5 font-medium text-[#0F6E56] hover:underline">
-                Read the guide: {guide.title} <ArrowRight size={14} />
+                Read the guide: {guide.title} <ArrowRightIcon size={14} />
               </Link>
             )}
             {video.place && (
               <Link href={video.place.href} className="inline-flex items-center gap-1.5 font-medium text-[#0F6E56] hover:underline">
-                <MapPin size={14} /> {video.place.name}
+                <PinIcon size={14} /> {video.place.name}
               </Link>
             )}
           </div>

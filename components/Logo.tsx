@@ -2,7 +2,7 @@
  * Brand logo — a scalable "mark + wordmark" lockup.
  * The mark keeps the Da Nang story (Dragon Bridge arches + rising sun)
  * but simplified into a modern rounded-square icon that stays legible
- * down to favicon size. Typography matches the site (Inter).
+ * down to favicon size. Typography matches the site (Manrope).
  */
 
 interface LogoProps {

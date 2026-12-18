@@ -1,5 +1,12 @@
 @import "tailwindcss";
 
+/* Manrope for everything, loaded by next/font in app/layout.tsx. `font-display`
+   stays as its own utility so headings can be re-pointed later in one place. */
+@theme inline {
+  --font-sans: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+}
+
 :root {
   --brand-teal: #1D9E75;
   --brand-teal-dark: #0F6E56;
@@ -7,6 +14,10 @@
   --brand-navy: #0A3A5C;
   --brand-amber: #F5A623;
   --brand-sky: #1AA5D8;
+  /* Homepage redesign: warm page ground, ink and muted text */
+  --brand-sand: #FBFAF6;
+  --brand-ink: #0E1E2B;
+  --brand-muted: #5B6B76;
 }
 
 html {
@@ -14,7 +25,7 @@ html {
 }
 
 body {
-  font-family: Inter, sans-serif;
+  font-family: var(--font-sans);
   color: #111;
   background: #fff;
 }

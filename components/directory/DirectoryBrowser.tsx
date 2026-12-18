@@ -5,8 +5,9 @@ import {
   amenityLabel, getCategory,
 } from '@/types/directory'
 import { BusinessCard, BusinessCardSkeleton } from './BusinessCard'
-import { SlidersHorizontal, X, Search } from 'lucide-react'
+import { CloseIcon, FiltersIcon, SearchIcon } from '@/components/icons'
 import { clsx } from 'clsx'
+import { ButtonLink, buttonClass } from '@/components/ui/Button'
 
 /** Attributes offered as filters on every category. */
 const BASE_AMENITIES = ['english-staff', 'card-accepted', 'parking', 'air-con']
@@ -106,10 +107,10 @@ export function DirectoryBrowser({ initialBusinesses = [], category }: Props) {
 
   return (
     <div>
-      {/* Search + toolbar */}
+      {/* SearchIcon + toolbar */}
       <div className="flex flex-col sm:flex-row sm:items-center gap-3 py-4 border-b border-[#E5E7EB] mb-6">
         <div className="relative flex-1 min-w-0">
-          <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+          <SearchIcon size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
@@ -124,7 +125,7 @@ export function DirectoryBrowser({ initialBusinesses = [], category }: Props) {
             onClick={() => setShowFilters((v) => !v)}
             className="flex items-center gap-2 text-sm font-medium text-gray-700 border border-[#E5E7EB] px-3 py-1.5 rounded-full hover:border-[#1D9E75] transition-colors"
           >
-            <SlidersHorizontal size={14} />
+            <FiltersIcon size={14} />
             Filters
             {activeFilterCount > 0 && (
               <span className="bg-[#1D9E75] text-white text-[10px] w-4 h-4 rounded-full flex items-center justify-center">
@@ -230,7 +231,7 @@ export function DirectoryBrowser({ initialBusinesses = [], category }: Props) {
                 onClick={clearAll}
                 className="flex items-center gap-1.5 text-xs text-gray-500 hover:text-gray-800 transition-colors"
               >
-                <X size={12} /> Clear all filters
+                <CloseIcon size={12} /> Clear all filters
               </button>
             </div>
           )}
@@ -262,17 +263,14 @@ export function DirectoryBrowser({ initialBusinesses = [], category }: Props) {
                   clearAll()
                   setQuery('')
                 }}
-                className="text-xs border border-[#E5E7EB] px-4 py-2 rounded-full text-gray-600 hover:border-[#1D9E75] transition-colors"
+                className={buttonClass({ variant: 'secondary', size: 'sm' })}
               >
                 Clear filters
               </button>
             )}
-            <a
-              href="/get-help"
-              className="text-xs bg-[#1D9E75] text-white px-4 py-2 rounded-full hover:bg-[#0F6E56] transition-colors"
-            >
+            <ButtonLink href="/get-help" size="sm">
               Ask us to find one
-            </a>
+            </ButtonLink>
           </div>
         </div>
       ) : (

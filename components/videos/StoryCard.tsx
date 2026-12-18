@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { Play } from 'lucide-react'
+import { PlayIcon } from '@/components/icons'
 import { formatDuration, primaryTopic, storyPath, TOPIC_PALETTE, topicLabel, type PublicVideo } from '@/lib/videos'
 
 interface StoryCardProps {
@@ -44,7 +44,7 @@ export function StoryCard({ video, headingLevel = 2 }: StoryCardProps) {
             aria-hidden
             className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-12 h-12 rounded-full bg-white/90 text-[#0A3A5C] flex items-center justify-center shadow-lg transition-transform duration-200 group-hover:scale-110"
           >
-            <Play size={20} className="ml-0.5" fill="currentColor" />
+            <PlayIcon size={20} filled className="ml-0.5" />
           </span>
           <span className="absolute inset-x-3 bottom-3 flex items-center justify-between gap-2 text-white text-xs font-medium">
             <span className="truncate">@{video.creator_handle}</span>
@@ -86,7 +86,7 @@ export function StoryCard({ video, headingLevel = 2 }: StoryCardProps) {
               className="w-9 h-9 @xs:w-10 @xs:h-10 rounded-full bg-white/90 flex items-center justify-center shadow-lg transition-transform duration-200 group-hover:scale-110"
               style={{ color: palette.to }}
             >
-              <Play size={16} className="ml-0.5" fill="currentColor" />
+              <PlayIcon size={16} filled className="ml-0.5" />
             </span>
           </span>
         </div>

@@ -1,6 +1,8 @@
 'use client'
 import { useState } from 'react'
 import { MotorbikeInquiryForm } from './MotorbikeInquiryForm'
+import { Button } from '@/components/ui/Button'
+import { ArrowRightIcon } from '@/components/icons'
 
 interface Props {
   listingId: string
@@ -24,12 +26,9 @@ export function MotorbikeStickyBar({ listingId, listingTitle, pricePerDay, deliv
               <span className="text-xs font-normal text-gray-400">/day</span>
             </p>
           </div>
-          <button
-            onClick={() => setOpen(true)}
-            className="flex-none bg-[#1D9E75] hover:bg-[#0F6E56] text-white font-semibold px-5 py-3 rounded-full text-sm transition-colors whitespace-nowrap"
-          >
-            Book / Inquire →
-          </button>
+          <Button size="lg" className="flex-none whitespace-nowrap" onClick={() => setOpen(true)}>
+            Book or inquire <ArrowRightIcon />
+          </Button>
         </div>
       </div>
 

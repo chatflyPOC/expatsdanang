@@ -1,4 +1,4 @@
-import { MapPin, Waves, Coffee, Wifi } from 'lucide-react'
+import { CoffeeIcon, PinIcon, WavesIcon, WifiIcon } from '@/components/icons'
 import { HousingListingPublic } from '@/types/housing'
 
 const DISTRICT_BG: Record<string, string> = {
@@ -29,7 +29,7 @@ export function BlurredMap({ listing }: Props) {
         {/* Pin */}
         <div className="relative flex flex-col items-center">
           <div className="w-10 h-10 bg-[#1D9E75] rounded-full flex items-center justify-center shadow-lg">
-            <MapPin size={20} className="text-white" />
+            <PinIcon size={20} className="text-white" />
           </div>
           <div className="mt-2 bg-white/90 backdrop-blur-sm border border-[#E5E7EB] rounded-full px-3 py-1 text-xs font-semibold text-gray-700 shadow-sm">
             {listing.district_label}
@@ -47,7 +47,7 @@ export function BlurredMap({ listing }: Props) {
         <div className="px-4 py-3 space-y-2">
           {listing.distance_to_beach_m !== null && (
             <div className="flex items-center gap-2 text-sm text-gray-700">
-              <Waves size={14} className="text-[#1D9E75] flex-none" />
+              <WavesIcon size={14} className="text-[#1D9E75] flex-none" />
               {listing.distance_to_beach_m < 1000
                 ? `${listing.distance_to_beach_m}m to beach`
                 : `${(listing.distance_to_beach_m / 1000).toFixed(1)}km to beach`}
@@ -55,7 +55,7 @@ export function BlurredMap({ listing }: Props) {
           )}
           {listing.nearby_refs.slice(0, 3).map((ref, i) => (
             <div key={i} className="flex items-center gap-2 text-sm text-gray-500">
-              {i % 2 === 0 ? <Coffee size={14} className="flex-none" /> : <Wifi size={14} className="flex-none" />}
+              {i % 2 === 0 ? <CoffeeIcon size={14} className="flex-none" /> : <WifiIcon size={14} className="flex-none" />}
               {ref}
             </div>
           ))}

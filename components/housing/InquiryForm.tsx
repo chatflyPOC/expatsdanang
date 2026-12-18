@@ -4,10 +4,9 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { housingInquirySchema, HousingInquiryInput } from '@/lib/validations'
 import { Input, Textarea } from '@/components/ui/Input'
-import { Button } from '@/components/ui/Button'
+import { Button, IconButton } from '@/components/ui/Button'
 import { Chip } from '@/components/ui/Chip'
-import { CheckCircle, X } from 'lucide-react'
-import { clsx } from 'clsx'
+import { ArrowRightIcon, CloseIcon, VerifiedIcon } from '@/components/icons'
 
 const CHANNELS = [
   { value: 'whatsapp' as const, label: 'WhatsApp' },
@@ -68,14 +67,14 @@ export function InquiryForm({ listingId, listingTitle, onClose }: Props) {
             <p className="font-semibold text-gray-900">Request a viewing</p>
             <p className="text-xs text-gray-400 mt-0.5 line-clamp-1">{listingTitle}</p>
           </div>
-          <button onClick={onClose} className="text-gray-400 hover:text-gray-600">
-            <X size={20} />
-          </button>
+          <IconButton label="Close" variant="quiet" size="sm" className="-mr-2.5" onClick={onClose}>
+            <CloseIcon />
+          </IconButton>
         </div>
 
         {submitted ? (
           <div className="p-8 text-center">
-            <CheckCircle size={44} className="text-[#1D9E75] mx-auto mb-4" />
+            <VerifiedIcon size={44} className="text-[#1D9E75] mx-auto mb-4" />
             <h3 className="text-lg font-semibold text-gray-900 mb-2">Inquiry sent!</h3>
             <p className="text-sm text-gray-600 mb-6">
               Our concierge will contact you within 2 hours to arrange a viewing.
@@ -162,8 +161,8 @@ export function InquiryForm({ listingId, listingTitle, onClose }: Props) {
               <p className="text-sm text-red-500 bg-red-50 p-3 rounded-lg">{error}</p>
             )}
 
-            <Button type="submit" size="lg" disabled={submitting} className="w-full">
-              {submitting ? 'Sending…' : 'Send inquiry →'}
+            <Button type="submit" size="lg" loading={submitting} block>
+              Send inquiry <ArrowRightIcon />
             </Button>
 
             <p className="text-center text-xs text-gray-400">
@@ -189,16 +188,9 @@ export function InquiryButton({
 
   return (
     <>
-      <button
-        onClick={() => setOpen(true)}
-        className={clsx(
-          'w-full bg-[#1D9E75] text-white font-semibold py-3 px-6 rounded-full',
-          'hover:bg-[#0F6E56] transition-colors text-sm',
-          className
-        )}
-      >
-        Request a viewing →
-      </button>
+      <Button size="lg" block onClick={() => setOpen(true)} className={className}>
+        Request a viewing <ArrowRightIcon />
+      </Button>
       {open && (
         <InquiryForm
           listingId={listingId}

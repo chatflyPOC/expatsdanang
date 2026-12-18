@@ -1,5 +1,5 @@
 import { HousingListingPublic } from '@/types/housing'
-import { MapPin, Waves, Coffee, Laptop, ShoppingBag } from 'lucide-react'
+import { BagIcon, CoffeeIcon, LaptopIcon, PinIcon, WavesIcon } from '@/components/icons'
 
 // Fixed district-center color themes (no real coordinates exposed)
 const DISTRICT_THEME: Record<string, { bg: string; accent: string }> = {
@@ -12,7 +12,7 @@ const DISTRICT_THEME: Record<string, { bg: string; accent: string }> = {
 }
 
 const LANDMARK_ICON = (i: number) => {
-  const icons = [Coffee, Laptop, ShoppingBag, Coffee, Waves]
+  const icons = [CoffeeIcon, LaptopIcon, BagIcon, CoffeeIcon, WavesIcon]
   const Icon = icons[i % icons.length]
   return <Icon size={13} className="flex-none text-gray-400" />
 }
@@ -38,7 +38,7 @@ export function AreaMap({ listing }: { listing: HousingListingPublic }) {
         <div className="relative z-10 flex flex-col items-center gap-2">
           <div className="w-11 h-11 rounded-full flex items-center justify-center shadow-lg"
             style={{ background: theme.accent }}>
-            <MapPin size={22} className="text-white" />
+            <PinIcon size={22} className="text-white" />
           </div>
           <div className="bg-white/90 backdrop-blur-sm border border-white/60 rounded-full px-4 py-1.5 shadow-sm">
             <span className="font-semibold text-gray-800 text-sm">{listing.district_label}</span>
@@ -57,7 +57,7 @@ export function AreaMap({ listing }: { listing: HousingListingPublic }) {
       <div className="px-4 py-3 space-y-2 bg-white">
         {listing.distance_to_beach_m !== null && (
           <div className="flex items-center gap-2 text-sm text-gray-700 font-medium">
-            <Waves size={14} className="text-[#1D9E75] flex-none" />
+            <WavesIcon size={14} className="text-[#1D9E75] flex-none" />
             {listing.distance_to_beach_m < 1000
               ? `${listing.distance_to_beach_m}m to beach`
               : `${(listing.distance_to_beach_m / 1000).toFixed(1)}km to beach`}

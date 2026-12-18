@@ -1,7 +1,7 @@
 'use client'
 import { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
-import { ArrowRight, Clock, Search } from 'lucide-react'
+import { ArrowRightIcon, ClockIcon, SearchIcon } from '@/components/icons'
 import { GUIDES, CATEGORY_COLORS, GuideCategory } from '@/lib/guides'
 
 /** A paid guide from the database, listed after the editorial ones. */
@@ -62,7 +62,7 @@ export function GuidesBrowser({ sponsored = [] }: { sponsored?: SponsoredGuideCa
           ))}
         </div>
         <div className="relative lg:w-64">
-          <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+          <SearchIcon size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
@@ -97,7 +97,7 @@ export function GuidesBrowser({ sponsored = [] }: { sponsored?: SponsoredGuideCa
                   )}
                 </span>
                 <span className="text-xs text-gray-400 flex items-center gap-1">
-                  <Clock size={11} /> {guide.readTime}
+                  <ClockIcon size={11} /> {guide.readTime}
                 </span>
               </div>
               <h2 className="font-semibold text-gray-900 leading-snug mb-3">{guide.title}</h2>
@@ -106,7 +106,7 @@ export function GuidesBrowser({ sponsored = [] }: { sponsored?: SponsoredGuideCa
                 <p className="text-xs text-gray-400 -mt-3 mb-4">By {guide.sponsorName}</p>
               )}
               <span className="text-sm font-medium text-[#1D9E75] flex items-center gap-1">
-                Read guide <ArrowRight size={14} />
+                Read guide <ArrowRightIcon size={14} />
               </span>
             </Link>
           ))}

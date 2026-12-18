@@ -5,7 +5,8 @@ import { InquiryForm } from '@/components/housing/InquiryForm'
 import { WishlistButton } from '@/components/housing/WishlistButton'
 import { ShareButton } from '@/components/housing/ShareButton'
 import { usePrefs } from './PreferencesContext'
-import { ShieldCheck, Clock } from 'lucide-react'
+import { ArrowRightIcon, ClockIcon, ShieldIcon } from '@/components/icons'
+import { Button } from '@/components/ui/Button'
 
 interface Props { listing: HousingListingPublic }
 
@@ -60,36 +61,33 @@ export function PriceBlock({ listing }: Props) {
           </div>
 
           {/* Primary CTA */}
-          <button
-            onClick={() => setInquiryOpen(true)}
-            className="w-full bg-[#1D9E75] hover:bg-[#0F6E56] text-white font-semibold py-3.5 rounded-full transition-colors text-sm"
-          >
-            Request a viewing →
-          </button>
+          <Button size="lg" block onClick={() => setInquiryOpen(true)}>
+            Request a viewing <ArrowRightIcon />
+          </Button>
 
           {/* Trust line */}
           <div className="flex items-center justify-center gap-4 mt-3">
             <span className="flex items-center gap-1 text-xs text-gray-400">
-              <ShieldCheck size={12} className="text-[#1D9E75]" /> Free service
+              <ShieldIcon size={12} className="text-[#1D9E75]" /> Free service
             </span>
             <span className="flex items-center gap-1 text-xs text-gray-400">
-              <Clock size={12} className="text-[#1D9E75]" /> Reply within 2 hrs
+              <ClockIcon size={12} className="text-[#1D9E75]" /> Reply within 2 hrs
             </span>
           </div>
         </div>
 
         {/* Quick facts */}
         <div className="border border-[#E5E7EB] rounded-2xl p-4 space-y-2.5 text-sm bg-white">
-          <p className="text-[10px] font-semibold uppercase tracking-widest text-gray-400 mb-3">At a glance</p>
+          <p className="text-sm font-bold text-[#0E1E2B] mb-3">At a glance</p>
           {[
             ['Furnishing', listing.furnishing === 'full' ? 'Fully furnished' : listing.furnishing === 'partial' ? 'Partially furnished' : listing.furnishing === 'unfurnished' ? 'Unfurnished' : '—'],
             ['Views', listing.views?.join(', ') || '—'],
             ['Min. stay', listing.min_duration === '1m' ? '1 month' : listing.min_duration === '3m' ? '3 months' : listing.min_duration === '6m' ? '6 months' : listing.min_duration === '1y' ? '1 year' : 'Flexible'],
-            ['Pets', listing.pets_allowed ? '✓ Allowed' : '✗ Not allowed'],
-            ['English contract', listing.english_contract ? '✓ Available' : '✗ Vietnamese only'],
+            ['Pets', listing.pets_allowed ? 'Allowed' : 'Not allowed'],
+            ['English contract', listing.english_contract ? 'Available' : 'Vietnamese only'],
           ].map(([k, v]) => (
             <div key={k} className="flex justify-between gap-2">
-              <span className="text-gray-400">{k}</span>
+              <span className="text-[#5B6B76]">{k}</span>
               <span className="font-medium text-gray-800 text-right">{v}</span>
             </div>
           ))}

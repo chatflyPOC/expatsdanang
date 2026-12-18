@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
-import { CheckCircle2, Clock, XCircle, ExternalLink, MessageCircle } from 'lucide-react'
+import { ChatIcon, CircleXIcon, ClockIcon, ExternalIcon, VerifiedIcon } from '@/components/icons'
 import { clsx } from 'clsx'
 import { createAdminClient } from '@/lib/supabase/server'
 import {
@@ -79,7 +79,7 @@ function Steps({ status }: { status: SubmissionStatus }) {
             'flex items-center gap-1 px-2.5 py-1 rounded-full border',
             reached[s.key] ? 'bg-[#E1F5EE] border-[#B6E5D4] text-[#0F6E56]' : 'border-[#E5E7EB] text-gray-400'
           )}>
-            {reached[s.key] ? <CheckCircle2 size={12} /> : <Clock size={12} />}
+            {reached[s.key] ? <VerifiedIcon size={12} /> : <ClockIcon size={12} />}
             {s.label}
           </span>
           {i < items.length - 1 && <span className="w-4 h-px bg-[#E5E7EB]" />}
@@ -173,7 +173,7 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
               href={order.public_path}
               className="inline-flex items-center gap-1.5 bg-[#1D9E75] text-white text-sm font-medium px-5 py-2.5 rounded-full hover:bg-[#0F6E56] transition-colors"
             >
-              View it on the site <ExternalLink size={14} />
+              View it on the site <ExternalIcon size={14} />
             </Link>
           )}
         </section>
@@ -181,7 +181,7 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
 
       {order.status === 'rejected' && (
         <section className="mt-8 bg-red-50 border border-red-200 rounded-2xl p-5 sm:p-6">
-          <p className="font-semibold text-red-700 mb-1 flex items-center gap-1.5"><XCircle size={16} /> Not approved</p>
+          <p className="font-semibold text-red-700 mb-1 flex items-center gap-1.5"><CircleXIcon size={16} /> Not approved</p>
           {order.decision_note && <p className="text-sm text-gray-700 whitespace-pre-line mb-2">{order.decision_note}</p>}
           {order.paid_at && (
             <p className="text-sm text-gray-600">
@@ -210,7 +210,7 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
       </section>
 
       <p className="text-sm text-gray-500 mt-6 flex items-center gap-2">
-        <MessageCircle size={15} className="text-[#25D366]" />
+        <ChatIcon size={15} className="text-[#25D366]" />
         Questions about this order?{' '}
         <a
           href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(`Hi, about my order ${order.code}`)}`}

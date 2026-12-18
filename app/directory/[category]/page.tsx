@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
-import { ChevronRight } from 'lucide-react'
+import { ChevronRightIcon } from '@/components/icons'
 import { DirectoryBrowser } from '@/components/directory/DirectoryBrowser'
 import { AdvertiseCta } from '@/components/advertise/AdvertiseCta'
 import { getBusinesses, getCategoryCounts } from '@/lib/directory'
@@ -90,21 +90,21 @@ export default async function DirectoryCategoryPage({ params }: Props) {
         ]}
       />
 
-      <div className="bg-gradient-to-br from-[#E1F5EE] via-white to-white border-b border-[#E5E7EB]">
+      <div className="bg-[#FBFAF6] border-b border-[#ECE8DF]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
           <nav className="flex items-center gap-1.5 text-xs text-gray-400 mb-5">
             <Link href="/" className="hover:text-gray-700">Home</Link>
-            <ChevronRight size={12} />
+            <ChevronRightIcon size={12} />
             <Link href="/directory" className="hover:text-gray-700">Directory</Link>
-            <ChevronRight size={12} />
+            <ChevronRightIcon size={12} />
             <span className="text-gray-700">{config.label}</span>
           </nav>
 
-          <span className="inline-flex items-center gap-2 text-xs font-semibold text-[#1D9E75] bg-[#E1F5EE] border border-[#B6E5D4] px-3 py-1 rounded-full mb-4">
-            <Icon size={13} /> {config.label}
-          </span>
-          <h1 className="text-3xl font-bold text-gray-900 mb-3">{config.metaTitle}</h1>
-          <p className="text-gray-500 max-w-2xl">{config.metaDescription}</p>
+          <p className="mb-3 flex items-center gap-1.5 text-sm font-bold text-[#0F6E56]">
+            <Icon size={18} /> {config.label}
+          </p>
+          <h1 className="text-[32px] sm:text-[42px] font-extrabold leading-[1.08] tracking-[-0.03em] text-[#0E1E2B] mb-3 [text-wrap:balance]">{config.metaTitle}</h1>
+          <p className="text-[17px] leading-relaxed text-[#3B4A55] max-w-2xl">{config.metaDescription}</p>
         </div>
       </div>
 

@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import type { Metadata } from 'next'
-import { ChevronRight, BadgeCheck } from 'lucide-react'
+import { ChevronRightIcon, StorefrontIcon, VerifiedIcon } from '@/components/icons'
 import { DirectoryBrowser } from '@/components/directory/DirectoryBrowser'
 import { getBusinesses, getCategoryCounts } from '@/lib/directory'
 import { CATEGORIES, VERIFICATION_VALID_MONTHS } from '@/types/directory'
@@ -54,21 +54,21 @@ export default async function DirectoryPage() {
       />
 
       {/* Hero */}
-      <div className="bg-gradient-to-br from-[#E1F5EE] via-white to-white border-b border-[#E5E7EB]">
+      <div className="bg-[#FBFAF6] border-b border-[#ECE8DF]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
           <nav className="flex items-center gap-1.5 text-xs text-gray-400 mb-5">
             <Link href="/" className="hover:text-gray-700">Home</Link>
-            <ChevronRight size={12} />
+            <ChevronRightIcon size={12} />
             <span className="text-gray-700">Directory</span>
           </nav>
 
-          <span className="inline-block text-xs font-semibold text-[#1D9E75] bg-[#E1F5EE] border border-[#B6E5D4] px-3 py-1 rounded-full mb-4">
-            📍 Expat Directory
-          </span>
-          <h1 className="text-3xl sm:text-4xl font-bold text-gray-900 mb-3">
+          <p className="mb-3 flex items-center gap-1.5 text-sm font-bold text-[#0F6E56]">
+            <StorefrontIcon size={18} /> Expat directory
+          </p>
+          <h1 className="text-[32px] sm:text-[42px] font-extrabold leading-[1.08] tracking-[-0.03em] text-[#0E1E2B] mb-3 [text-wrap:balance]">
             Places in Da Nang that work for foreigners
           </h1>
-          <p className="text-gray-500 max-w-2xl mb-6">
+          <p className="text-[17px] leading-relaxed text-[#3B4A55] max-w-2xl mb-6">
             A map search tells you where a clinic is. It does not tell you whether anyone
             there speaks English, whether they take a card, or whether the price on the
             wall is the price you pay. That is what the verified badge on a listing
@@ -137,7 +137,7 @@ export default async function DirectoryPage() {
         {/* How verification works — the badge is the product, so it gets explained */}
         <section className="mt-16 max-w-3xl">
           <h2 className="text-xl font-semibold text-gray-900 mb-3 flex items-center gap-2">
-            <BadgeCheck size={20} className="text-[#1D9E75]" />
+            <VerifiedIcon size={20} className="text-[#1D9E75]" />
             What “verified” means here
           </h2>
           <p className="text-gray-600 leading-relaxed mb-3">

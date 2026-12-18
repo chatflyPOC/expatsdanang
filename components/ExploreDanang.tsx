@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { ArrowRight, MapPin } from 'lucide-react'
+import { ArrowRightIcon, PinIcon } from '@/components/icons'
 import { Reveal } from '@/components/Reveal'
 import { DragonBridgeArt, BeachArt, RiverArt, MountainArt } from '@/components/art/DanangScene'
 
@@ -38,7 +38,7 @@ export function ExploreDanang() {
           <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-10">
             <div>
               <p className="text-xs font-semibold uppercase tracking-widest text-[#1AA5D8] mb-3">Where to live</p>
-              <h2 className="text-3xl font-semibold text-white leading-snug max-w-md">
+              <h2 className="font-display text-[28px] sm:text-[40px] font-bold tracking-[-0.02em] leading-[1.08] text-white max-w-md">
                 Find your corner of Da Nang
               </h2>
             </div>
@@ -46,7 +46,7 @@ export function ExploreDanang() {
               href="/guides/best-neighborhoods-da-nang-expats"
               className="inline-flex items-center gap-2 text-sm font-medium text-[#A8D4F0] hover:text-white transition-colors"
             >
-              Read the neighborhoods guide <ArrowRight size={15} />
+              Read the neighborhoods guide <ArrowRightIcon size={16} />
             </Link>
           </div>
         </Reveal>
@@ -62,13 +62,13 @@ export function ExploreDanang() {
                 >
                   <div className="relative h-32 overflow-hidden">
                     <Art className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
-                    <span className="absolute top-3 left-3 text-[10px] font-medium px-2 py-0.5 rounded-full bg-[#F5A623] text-[#5a3a00]">
+                    <span className="absolute top-3 left-3 text-[11px] font-bold px-2 py-0.5 rounded-md bg-[#F5A623] text-[#3D2600]">
                       {area.tag}
                     </span>
                   </div>
                   <div className="p-5">
                     <p className="font-semibold text-white flex items-center gap-1.5 mb-1.5">
-                      <MapPin size={14} className="text-[#1AA5D8]" /> {area.name}
+                      <PinIcon size={16} className="text-[#1AA5D8]" /> {area.name}
                     </p>
                     <p className="text-sm text-[#A8D4F0] leading-relaxed">{area.blurb}</p>
                   </div>

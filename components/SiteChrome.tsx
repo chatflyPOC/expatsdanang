@@ -3,6 +3,7 @@ import { usePathname } from 'next/navigation'
 import { Navbar } from '@/components/Navbar'
 import { Footer } from '@/components/Footer'
 import { FloatingActions } from '@/components/FloatingActions'
+import { MobileTabBar } from '@/components/MobileTabBar'
 import { JsonLd } from '@/components/JsonLd'
 import { organizationLd, websiteLd, localBusinessLd } from '@/lib/seo'
 
@@ -23,6 +24,7 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
       <main>{children}</main>
       <Footer />
       <FloatingActions />
+      <MobileTabBar />
     </>
   )
 }

@@ -1,14 +1,14 @@
 import { MotorbikeListing, typeLabel, CONDITION_LABELS } from '@/types/motorbike'
-import { Zap, Calendar, Palette, Award } from 'lucide-react'
+import { AwardIcon, BoltIcon, CalendarIcon, PaletteIcon } from '@/components/icons'
 
 export function MotorbikeSpecs({ listing }: { listing: MotorbikeListing }) {
   const cond = CONDITION_LABELS[listing.condition]
 
   const specs = [
-    { icon: <Award size={16} className="text-[#1D9E75]" />, label: 'Type', value: typeLabel(listing.type) },
-    { icon: <Zap size={16} className="text-[#1D9E75]" />, label: 'Engine', value: listing.engine_cc ? `${listing.engine_cc}cc` : '—' },
-    { icon: <Calendar size={16} className="text-[#1D9E75]" />, label: 'Year', value: listing.year_made ? String(listing.year_made) : '—' },
-    { icon: <Palette size={16} className="text-[#1D9E75]" />, label: 'Color', value: listing.color ?? '—' },
+    { icon: <AwardIcon size={16} className="text-[#1D9E75]" />, label: 'Type', value: typeLabel(listing.type) },
+    { icon: <BoltIcon size={16} className="text-[#1D9E75]" />, label: 'Engine', value: listing.engine_cc ? `${listing.engine_cc}cc` : '—' },
+    { icon: <CalendarIcon size={16} className="text-[#1D9E75]" />, label: 'Year', value: listing.year_made ? String(listing.year_made) : '—' },
+    { icon: <PaletteIcon size={16} className="text-[#1D9E75]" />, label: 'Color', value: listing.color ?? '—' },
   ]
 
   return (

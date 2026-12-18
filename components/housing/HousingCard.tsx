@@ -1,9 +1,10 @@
 import Link from 'next/link'
 import Image from 'next/image'
-import { MapPin, Bed, Bath, Ruler, Waves, Star, ImageIcon } from 'lucide-react'
+import { BathIcon, BedIcon, PhotoIcon, PinIcon, RulerIcon, StarIcon, WavesIcon } from '@/components/icons'
 import { HousingListingPublic, fmtPrice, typeLabel, durationLabel } from '@/types/housing'
 import { WishlistButton } from './WishlistButton'
 import { clsx } from 'clsx'
+import { ButtonLink } from '@/components/ui/Button'
 
 interface Props {
   listing: HousingListingPublic
@@ -36,14 +37,14 @@ export function HousingCard({ listing, showVnd, imageSizes = DEFAULT_IMAGE_SIZES
           />
         ) : (
           <div className="w-full h-full flex items-center justify-center">
-            <ImageIcon size={28} className="text-gray-300" />
+            <PhotoIcon size={28} className="text-gray-300" />
           </div>
         )}
         {/* Badges */}
         <div className="absolute top-2.5 left-2.5 flex gap-1.5">
           {listing.featured && (
             <span className="flex items-center gap-1 text-[10px] font-semibold bg-[#1D9E75] text-white px-2 py-0.5 rounded-full">
-              <Star size={9} fill="white" /> Featured
+              <StarIcon size={9} fill="white" /> Featured
             </span>
           )}
           {isNew && !listing.featured && (
@@ -74,7 +75,7 @@ export function HousingCard({ listing, showVnd, imageSizes = DEFAULT_IMAGE_SIZES
             {typeLabel(listing.type)}
           </span>
           <p className="text-[11px] text-gray-400 flex items-center gap-0.5">
-            <MapPin size={10} /> {listing.district_label}
+            <PinIcon size={10} /> {listing.district_label}
           </p>
         </div>
 
@@ -86,22 +87,22 @@ export function HousingCard({ listing, showVnd, imageSizes = DEFAULT_IMAGE_SIZES
         <div className="flex items-center gap-3 text-xs text-gray-500 mb-3">
           {listing.bedrooms !== null && (
             <span className="flex items-center gap-1">
-              <Bed size={12} /> {listing.bedrooms === 0 ? 'Studio' : listing.bedrooms}
+              <BedIcon size={12} /> {listing.bedrooms === 0 ? 'Studio' : listing.bedrooms}
             </span>
           )}
           {listing.bathrooms !== null && (
             <span className="flex items-center gap-1">
-              <Bath size={12} /> {listing.bathrooms}
+              <BathIcon size={12} /> {listing.bathrooms}
             </span>
           )}
           {listing.area_sqm && (
             <span className="flex items-center gap-1">
-              <Ruler size={12} /> {listing.area_sqm}m²
+              <RulerIcon size={12} /> {listing.area_sqm}m²
             </span>
           )}
           {listing.distance_to_beach_m !== null && (
             <span className="flex items-center gap-1 ml-auto text-[#0F6E56]">
-              <Waves size={12} /> {listing.distance_to_beach_m < 1000
+              <WavesIcon size={12} /> {listing.distance_to_beach_m < 1000
                 ? `${listing.distance_to_beach_m}m`
                 : `${(listing.distance_to_beach_m / 1000).toFixed(1)}km`}
             </span>
@@ -140,12 +141,15 @@ export function HousingCard({ listing, showVnd, imageSizes = DEFAULT_IMAGE_SIZES
           {listing.english_contract && <Chip>English contract</Chip>}
         </div>
 
-        <Link
+        <ButtonLink
           href={`/rentals/${listing.id}#inquire`}
-          className="relative z-20 mt-4 block w-full rounded-full bg-[#1D9E75] px-4 py-2 text-center text-sm font-medium text-white transition-colors hover:bg-[#0F6E56]"
+          variant="secondary"
+          size="sm"
+          block
+          className="z-20 mt-4"
         >
           Inquire
-        </Link>
+        </ButtonLink>
       </div>
 
       {/* The card used to be one big <Link>. An Inquire button cannot live

@@ -2,7 +2,7 @@ import {
   Business, AMENITIES, amenityLabel, priceLevelLabel,
   englishLabel, PAYMENT_LABELS, PaymentMethod,
 } from '@/types/directory'
-import { Check, Clock, MapPin, Phone, Globe, Share2, Mail, MessageCircle } from 'lucide-react'
+import { ChatIcon, CheckIcon, ClockIcon, GlobeIcon, MailIcon, PhoneIcon, PinIcon, ShareIcon } from '@/components/icons'
 
 /**
  * The expat-facing attribute panel.
@@ -44,7 +44,7 @@ export function BusinessAttributes({ business }: { business: Business }) {
           <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2">
             {amenities.map((a) => (
               <li key={a.key} className="flex items-center gap-2 text-sm text-gray-700">
-                <Check size={14} className="text-[#1D9E75] flex-none" />
+                <CheckIcon size={14} className="text-[#1D9E75] flex-none" />
                 {amenityLabel(a.key)}
               </li>
             ))}
@@ -73,29 +73,29 @@ export function BusinessContact({ business }: { business: Business }) {
 
   if (business.address) {
     rows.push({
-      icon: <MapPin size={14} />,
+      icon: <PinIcon size={14} />,
       label: 'Address',
       text: business.address,
       href: business.maps_url ?? undefined,
     })
   }
   if (business.hours) {
-    rows.push({ icon: <Clock size={14} />, label: 'Hours', text: business.hours })
+    rows.push({ icon: <ClockIcon size={14} />, label: 'Hours', text: business.hours })
   }
   if (business.phone) {
     rows.push({
-      icon: <Phone size={14} />,
+      icon: <PhoneIcon size={14} />,
       label: 'Phone',
       text: business.phone,
       href: `tel:${business.phone.replace(/[^\d+]/g, '')}`,
     })
   }
   if (business.zalo) {
-    rows.push({ icon: <MessageCircle size={14} />, label: 'Zalo', text: business.zalo })
+    rows.push({ icon: <ChatIcon size={14} />, label: 'Zalo', text: business.zalo })
   }
   if (business.website) {
     rows.push({
-      icon: <Globe size={14} />,
+      icon: <GlobeIcon size={14} />,
       label: 'Website',
       text: business.website.replace(/^https?:\/\//, ''),
       href: business.website,
@@ -103,7 +103,7 @@ export function BusinessContact({ business }: { business: Business }) {
   }
   if (business.facebook) {
     rows.push({
-      icon: <Share2 size={14} />,
+      icon: <ShareIcon size={14} />,
       label: 'Facebook',
       text: 'Facebook page',
       href: business.facebook,
@@ -111,7 +111,7 @@ export function BusinessContact({ business }: { business: Business }) {
   }
   if (business.email) {
     rows.push({
-      icon: <Mail size={14} />,
+      icon: <MailIcon size={14} />,
       label: 'Email',
       text: business.email,
       href: `mailto:${business.email}`,

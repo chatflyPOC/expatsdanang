@@ -1,5 +1,5 @@
 import Image from 'next/image'
-import { Check, X, AlertTriangle, Info, Lightbulb } from 'lucide-react'
+import { AlertIcon, CheckIcon, CloseIcon, InfoIcon, LightbulbIcon } from '@/components/icons'
 
 /** A titled content section with a consistent heading. */
 export function Section({ title, id, children }: { title: string; id?: string; children: React.ReactNode }) {
@@ -23,7 +23,7 @@ export function KeyTakeaways({ title = 'TL;DR — the short version', items }: {
       <ul className="space-y-1.5">
         {items.map((item) => (
           <li key={item} className="flex items-start gap-2 text-sm text-[#085041]">
-            <Check size={14} className="mt-0.5 flex-shrink-0 text-[#1D9E75]" /> {item}
+            <CheckIcon size={14} className="mt-0.5 flex-shrink-0 text-[#1D9E75]" /> {item}
           </li>
         ))}
       </ul>
@@ -56,7 +56,7 @@ export function CheckList({ items }: { items: string[] }) {
     <ul className="space-y-3">
       {items.map((item) => (
         <li key={item} className="flex items-start gap-2 text-sm text-gray-600">
-          <Check size={14} className="text-[#1D9E75] mt-0.5 flex-shrink-0" /> {item}
+          <CheckIcon size={14} className="text-[#1D9E75] mt-0.5 flex-shrink-0" /> {item}
         </li>
       ))}
     </ul>
@@ -70,17 +70,17 @@ export function DoDont({ good, bad, goodTitle = 'What works', badTitle = 'Common
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
       <div className="border border-green-100 rounded-xl p-5">
-        <p className="text-sm font-semibold text-green-700 mb-3 flex items-center gap-2"><Check size={14} /> {goodTitle}</p>
+        <p className="text-sm font-semibold text-green-700 mb-3 flex items-center gap-2"><CheckIcon size={14} /> {goodTitle}</p>
         <ul className="space-y-2">
           {good.map((item) => (
             <li key={item} className="text-sm text-gray-600 flex items-start gap-2">
-              <span className="text-[#1D9E75] mt-0.5 flex-shrink-0">✓</span> {item}
+              <CheckIcon size={16} strokeWidth={2.25} className="text-[#0F6E56] mt-0.5 flex-shrink-0" /> {item}
             </li>
           ))}
         </ul>
       </div>
       <div className="border border-red-100 rounded-xl p-5">
-        <p className="text-sm font-semibold text-red-600 mb-3 flex items-center gap-2"><X size={14} /> {badTitle}</p>
+        <p className="text-sm font-semibold text-red-600 mb-3 flex items-center gap-2"><CloseIcon size={14} /> {badTitle}</p>
         <ul className="space-y-2">
           {bad.map((item) => (
             <li key={item} className="text-sm text-gray-600 flex items-start gap-2">
@@ -94,9 +94,9 @@ export function DoDont({ good, bad, goodTitle = 'What works', badTitle = 'Common
 }
 
 const CALLOUT_STYLES = {
-  tip: { wrap: 'border-[#5DCAA5] bg-[#E1F5EE]', icon: 'text-[#1D9E75]', title: 'text-[#085041]', body: 'text-[#0F6E56]', Icon: Lightbulb },
-  warning: { wrap: 'border-amber-200 bg-amber-50', icon: 'text-amber-500', title: 'text-amber-800', body: 'text-amber-700', Icon: AlertTriangle },
-  info: { wrap: 'border-blue-200 bg-blue-50', icon: 'text-blue-500', title: 'text-blue-800', body: 'text-blue-700', Icon: Info },
+  tip: { wrap: 'border-[#5DCAA5] bg-[#E1F5EE]', icon: 'text-[#1D9E75]', title: 'text-[#085041]', body: 'text-[#0F6E56]', Icon: LightbulbIcon },
+  warning: { wrap: 'border-amber-200 bg-amber-50', icon: 'text-amber-500', title: 'text-amber-800', body: 'text-amber-700', Icon: AlertIcon },
+  info: { wrap: 'border-blue-200 bg-blue-50', icon: 'text-blue-500', title: 'text-blue-800', body: 'text-blue-700', Icon: InfoIcon },
 } as const
 
 export function Callout({ variant = 'tip', title, children }: {

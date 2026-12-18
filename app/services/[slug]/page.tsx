@@ -4,7 +4,7 @@ import { ServiceHero } from '@/components/ServiceHero'
 import { ServiceContent } from '@/components/ServiceContent'
 import { ServiceListings } from '@/components/ServiceListings'
 import Link from 'next/link'
-import { ChevronRight } from 'lucide-react'
+import { ChevronRightIcon } from '@/components/icons'
 import type { Metadata } from 'next'
 import { JsonLd } from '@/components/JsonLd'
 import { pageMetadata, serviceLd, breadcrumbLd } from '@/lib/seo'
@@ -48,7 +48,7 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
 
       <nav className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 py-3 flex items-center gap-1.5 text-xs text-gray-400">
         <Link href="/" className="hover:text-gray-700">Home</Link>
-        <ChevronRight size={12} />
+        <ChevronRightIcon size={12} />
         <span className="text-gray-700">{service.title}</span>
       </nav>
 
