@@ -9,6 +9,7 @@ import { AuthorByline } from '@/components/AuthorByline'
 import { markLinksSponsored } from '@/lib/tiptap-render'
 import { GuideVideos } from '@/components/videos/GuideVideos'
 import { CheckIcon } from '@/components/icons'
+import { SITE } from '@/lib/seo'
 
 type FaqItem = { q: string; a: string }
 type Source  = { title: string; url: string }
@@ -120,9 +121,10 @@ export default async function DynamicGuidePage({ params }: Props) {
     publisher: {
       '@type': 'Organization',
       name: 'Expats Da Nang',
-      url: 'https://expatsdanang.com',
+      url: SITE.url,
     },
-    mainEntityOfPage: { '@type': 'WebPage', '@id': `https://expatsdanang.com/guides/${slug}` },
+    // The served origin (www), like the canonical: the apex only redirects.
+    mainEntityOfPage: { '@type': 'WebPage', '@id': `${SITE.url}/guides/${slug}` },
     image: guide.og_image_url || undefined,
   }
 

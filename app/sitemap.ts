@@ -1,7 +1,7 @@
 import { MetadataRoute } from 'next'
 import { SERVICES } from '@/lib/services'
-import { guideLastModified, liveGuides } from '@/lib/guides'
-import { getPublishedGuideRows } from '@/lib/guides-server'
+import { guideLastModified } from '@/lib/guides'
+import { getPublishedGuideRows, liveGuidesFromRows } from '@/lib/guides-server'
 import { SITE } from '@/lib/seo'
 import { createAdminClient } from '@/lib/supabase/server'
 import { getBusinessSitemapRows, getCategoryCounts } from '@/lib/directory'
@@ -176,10 +176,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   // Only guides that have a page: GUIDES also lists database-backed guides that
   // were never imported, and submitting those sent Google 19 URLs that 404.
-  // lastmod is when the guide last changed — the row's updated_at, or the static
-  // guide's review/update date — never `now`, which Google learns to ignore.
+  // Published rows GUIDES does not list (posted through /api/guides) are
+  // included. lastmod is when the guide last changed — the row's updated_at, or
+  // the static guide's review/update date — never `now`, which Google learns to
+  // ignore.
   const guideRowUpdated = new Map(publishedGuideRows.map((r) => [r.slug, r.updated_at]))
-  const guidePages: MetadataRoute.Sitemap = liveGuides(guideRowUpdated.keys()).map((g) => {
+  const guidePages: MetadataRoute.Sitemap = liveGuidesFromRows(publishedGuideRows).map((g) => {
     const rowUpdated = guideRowUpdated.get(g.slug)
     return {
       url: `${SITE.url}/guides/${g.slug}`,
