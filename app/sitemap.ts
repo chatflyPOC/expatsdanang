@@ -114,6 +114,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${SITE.url}/motorbike-rental`, lastModified: now, changeFrequency: 'daily', priority: 0.8 },
     { url: `${SITE.url}/directory`, lastModified: now, changeFrequency: 'daily', priority: 0.8 },
     { url: `${SITE.url}/advertise`, lastModified: now, changeFrequency: 'monthly', priority: 0.4 },
+    { url: `${SITE.url}/privacy`, lastModified: now, changeFrequency: 'yearly', priority: 0.2 },
+    { url: `${SITE.url}/terms`, lastModified: now, changeFrequency: 'yearly', priority: 0.2 },
   ]
 
   // /stories is noindex while it has no published videos (see app/stories/page.tsx),
