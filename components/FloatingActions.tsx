@@ -1,5 +1,6 @@
 'use client'
 import { useEffect, useState } from 'react'
+import { usePathname } from 'next/navigation'
 import { ArrowUpIcon, ChatIcon, CloseIcon } from '@/components/icons'
 import { Button, ButtonLink, IconButton } from '@/components/ui/Button'
 import { whatsappHref } from '@/lib/contact'
@@ -7,9 +8,18 @@ import { whatsappHref } from '@/lib/contact'
 const WA_HREF = whatsappHref('Hi! I found your site and need some help in Da Nang.')
 
 /**
- * Global floating actions (desktop):
+ * Detail pages pin their own price + enquiry bar to the bottom of the screen
+ * below 1024px, so the chat button moves up above it there.
+ */
+function hasOwnBottomBar(pathname: string) {
+  return /^\/rentals\/[^/]+/.test(pathname) || /^\/motorbike-rental\/[^/]+/.test(pathname)
+}
+
+/**
+ * Global floating actions:
  *  - WhatsApp quick-chat button with a small card that opens above it
- *  - Back-to-top button that appears after scrolling
+ *    (every screen size, bottom right)
+ *  - Back-to-top button that appears after scrolling (desktop only)
  *
  * No pulsing ring: the button sits in the same corner on every page, and a
  * ring that never stops moving reads as an ad, not as a person to message.
@@ -17,6 +27,8 @@ const WA_HREF = whatsappHref('Hi! I found your site and need some help in Da Nan
 export function FloatingActions() {
   const [showTop, setShowTop] = useState(false)
   const [open, setOpen] = useState(false)
+  const pathname = usePathname() ?? '/'
+  const lift = hasOwnBottomBar(pathname)
 
   useEffect(() => {
     const onScroll = () => setShowTop(window.scrollY > 600)
@@ -26,10 +38,14 @@ export function FloatingActions() {
   }, [])
 
   return (
-    // Desktop only: below 1024px the bottom tab bar (MobileTabBar) carries WhatsApp,
-    // and these buttons used to sit on top of the cards' own buttons.
-    <div className="hidden lg:flex fixed bottom-5 right-5 z-50 flex-col items-end gap-3 print:hidden">
+    <div
+      className={`fixed right-4 lg:right-5 z-50 flex flex-col items-end gap-3 print:hidden ${
+        lift ? 'bottom-[calc(96px+env(safe-area-inset-bottom))] lg:bottom-5' : 'bottom-[calc(16px+env(safe-area-inset-bottom))] lg:bottom-5'
+      }`}
+    >
       {showTop && (
+        // Desktop only: on phones the corner is kept for the chat button alone
+        <span className="hidden lg:block">
         <IconButton
           label="Back to top"
           variant="secondary"
@@ -38,12 +54,13 @@ export function FloatingActions() {
         >
           <ArrowUpIcon />
         </IconButton>
+        </span>
       )}
 
       {open && (
         <div
           id="chat-card"
-          className="animate-fade-up w-[300px] bg-white rounded-2xl shadow-[0_18px_44px_-16px_rgba(14,30,43,0.4)] border border-[#E7E4DC] overflow-hidden"
+          className="animate-fade-up w-[min(300px,calc(100vw-32px))] bg-white rounded-2xl shadow-[0_18px_44px_-16px_rgba(14,30,43,0.4)] border border-[#E7E4DC] overflow-hidden"
         >
           <div className="flex items-start justify-between gap-3 px-4 pt-4">
             <div>
