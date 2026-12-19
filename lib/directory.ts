@@ -80,6 +80,32 @@ export async function getListingSource(id: string): Promise<'editorial' | 'owner
 }
 
 /**
+ * A published listing that a business sent in and paid for, shown on
+ * /advertise as the example of what a buyer gets: `preferredSlug` if it is
+ * still live, else the newest owner listing. null hides the example, which is
+ * better than showing an editorial listing as if it were a paid one.
+ */
+export async function getSampleOwnerListing(preferredSlug: string): Promise<Business | null> {
+  try {
+    const supabase = createAdminClient()
+    const base = () =>
+      supabase
+        .from('businesses')
+        .select(PUBLIC_COLUMNS)
+        .eq('status', 'published')
+        .eq('listing_source', 'owner')
+
+    const { data: preferred } = await base().eq('slug', preferredSlug).maybeSingle()
+    if (preferred) return preferred as unknown as Business
+
+    const { data: newest } = await base().order('created_at', { ascending: false }).limit(1).maybeSingle()
+    return (newest as unknown as Business | null) ?? null
+  } catch {
+    return null
+  }
+}
+
+/**
  * Other published places in the same category, district first.
  *
  * Ordering happens in SQL rather than by scoring in JS (as the motorbike page

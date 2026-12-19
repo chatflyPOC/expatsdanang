@@ -96,6 +96,12 @@ export function vietQrImageUrl(amountVnd: number, content: string): string {
   return `https://img.vietqr.io/image/${bankBin}-${accountNo}-compact2.svg?${params}`
 }
 
+/**
+ * The paid listing /advertise shows as its example. If it is taken down, the
+ * page falls back to the newest owner listing, or hides the example.
+ */
+export const SAMPLE_LISTING_SLUG = 'zenith-spa-sauna-my-khe'
+
 /** How long review usually takes, as promised on the page and in emails. */
 export const REVIEW_TIME = '2 working days'
 

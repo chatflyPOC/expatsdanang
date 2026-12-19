@@ -29,7 +29,13 @@ const SERVICES_DROPDOWN = [
 const NAV_SECONDARY = [
   { label: 'FAQ', href: '/faq', match: '/faq' },
   { label: 'About', href: '/about', match: '/about' },
+  { label: 'For businesses', href: '/advertise', match: '/advertise' },
 ]
+
+// The way in for businesses. A plain text link, never a tab: the bar is for
+// expats. From 1280px it sits beside the buttons; between 1024 and 1279px the
+// bar has about 10px to spare, so it moves to the foot of the Services menu.
+const BUSINESS_LINK = { label: 'For businesses', href: '/advertise', match: '/advertise' }
 
 const WA_HREF = whatsappHref('Hi! I need some help in Da Nang.')
 
@@ -134,6 +140,19 @@ export function Navbar() {
                         {s.label}
                       </Link>
                     ))}
+                    <div className="xl:hidden">
+                      <div className="my-1.5 mx-3 border-t border-[#ECE9E1]" />
+                      <Link
+                        href={BUSINESS_LINK.href}
+                        className={`flex flex-col justify-center min-h-11 px-3 py-2 rounded-[10px] transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#0A3A5C] ${
+                          isActive(BUSINESS_LINK.match) ? 'bg-[#E1F5EE]' : 'hover:bg-[#F4F2EC]'
+                        }`}
+                        onClick={() => setServicesOpen(false)}
+                      >
+                        <span className="text-[15px] font-semibold text-[#0E1E2B]">{BUSINESS_LINK.label}</span>
+                        <span className="text-[13px] text-[#5B6B76]">List your place or publish a guide</span>
+                      </Link>
+                    </div>
                   </div>
                 </div>
               )}
@@ -142,6 +161,17 @@ export function Navbar() {
 
           {/* Right actions */}
           <div className="hidden lg:flex items-center gap-2 shrink-0">
+            <Link
+              href={BUSINESS_LINK.href}
+              aria-current={isActive(BUSINESS_LINK.match) ? 'page' : undefined}
+              className={`hidden xl:inline-flex items-center h-11 px-2.5 mr-1 text-sm rounded-lg transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#0A3A5C] ${
+                isActive(BUSINESS_LINK.match)
+                  ? 'text-[#0E1E2B] font-bold'
+                  : 'text-[#5B6B76] font-semibold hover:text-[#0E1E2B]'
+              }`}
+            >
+              {BUSINESS_LINK.label}
+            </Link>
             <ButtonLink href={WA_HREF} variant="secondary">
               <ChatIcon className="text-[#149447]" /> WhatsApp
             </ButtonLink>
