@@ -60,7 +60,7 @@ const STEPS = [
 const RULES = [
   {
     title: 'Your content, in English.',
-    text: 'You write the text and supply the photos. We fix formatting and obvious typos, but we do not rewrite. Photos must be your own or ones you have the right to use.',
+    text: 'You write the text and supply the photos — or we send you a draft listing to check and complete. Either way it is your listing: you confirm every detail before you send it. We fix formatting and obvious typos, but we do not rewrite what you send. Photos must be your own or ones you have the right to use.',
   },
   {
     title: 'Accurate and current.',

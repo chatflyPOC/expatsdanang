@@ -5,6 +5,7 @@ import {
   PACKAGES, submissionRequestSchema, usdToVnd,
 } from '@/lib/advertise'
 import { isSubmissionImage, newOrderCode, submissionImagePrefix } from '@/lib/advertise-server'
+import { linkDraftToSubmission } from '@/lib/listing-drafts-server'
 import { sendOrderAdminAlert, sendOrderReceived } from '@/lib/advertise-email'
 import { renderTiptapDoc } from '@/lib/tiptap-render'
 import { clientIp, rateLimit } from '@/lib/rate-limit'
@@ -129,6 +130,9 @@ export async function POST(req: NextRequest) {
     duration_months: pkg.durationMonths,
     ...contact,
   }
+  const draftToken = parsed.data.kind === 'listing' ? parsed.data.draft_token : undefined
+  if (draftToken) await linkDraftToSubmission(draftToken, inserted.id)
+
   after(async () => {
     await Promise.allSettled([sendOrderReceived(emailData), sendOrderAdminAlert(emailData)])
   })

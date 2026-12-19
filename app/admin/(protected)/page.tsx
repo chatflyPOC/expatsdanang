@@ -7,16 +7,17 @@ import { clsx } from 'clsx'
 import {
   LayoutDashboard, Inbox, Users, Star, SlidersHorizontal,
   Search, Menu, LogOut, Bell, BookOpen, Plus, X, Trash2,
-  Home, Bike, Plane, Landmark, FileText, Languages, ClipboardList, MapPinned, Receipt, Clapperboard, type LucideIcon,
+  Home, Bike, Plane, Landmark, FileText, Languages, ClipboardList, MapPinned, Receipt, Clapperboard, FilePen, type LucideIcon,
 } from 'lucide-react'
 import { GuidesTab } from './guides-tab'
 import { HousingTab } from './housing-tab'
 import { MotorbikeTab } from './motorbike-tab'
 import { DirectoryTab } from './directory-tab'
 import { SubmissionsTab } from './submissions-tab'
+import { ListingDraftsTab } from './listing-drafts-tab'
 import { VideosTab } from './videos-tab'
 
-type Tab = 'overview' | 'requests' | 'partners' | 'reviews' | 'stats' | 'guides' | 'videos' | 'submissions'
+type Tab = 'overview' | 'requests' | 'partners' | 'reviews' | 'stats' | 'guides' | 'videos' | 'submissions' | 'drafts'
   | 'housing' | 'motorbike' | 'directory'
   | 'listing-airport-transfer' | 'listing-bank-account' | 'listing-visa-documents' | 'listing-translation'
 
@@ -27,6 +28,7 @@ const NAV: { group: string; items: { id: Tab; label: string; icon: LucideIcon }[
     items: [
       { id: 'requests', label: 'Requests', icon: Inbox },
       { id: 'submissions', label: 'Paid submissions', icon: Receipt },
+      { id: 'drafts', label: 'Listing drafts', icon: FilePen },
       { id: 'partners', label: 'Partners', icon: Users },
       { id: 'reviews', label: 'Reviews', icon: Star },
     ],
@@ -57,6 +59,7 @@ const TITLES: Record<Tab, string> = {
   overview: 'Overview', requests: 'Service requests', partners: 'Partners',
   reviews: 'Reviews', stats: 'Site stats', guides: 'Guides', videos: 'Expat Stories (videos)',
   submissions: 'Paid submissions',
+  drafts: 'Listing drafts',
   housing: 'Housing Listings',
   motorbike: 'Motorbike Rental Listings',
   directory: 'Expat Directory',
@@ -165,6 +168,7 @@ export default function AdminPage() {
           {tab === 'guides' && <GuidesTab />}
           {tab === 'videos' && <VideosTab />}
           {tab === 'submissions' && <SubmissionsTab />}
+          {tab === 'drafts' && <ListingDraftsTab />}
           {tab === 'housing' && <HousingTab />}
           {tab === 'motorbike' && <MotorbikeTab />}
           {tab === 'directory' && <DirectoryTab />}

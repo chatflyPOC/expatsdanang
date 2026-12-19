@@ -1,10 +1,11 @@
 'use client'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { Controller, useForm } from 'react-hook-form'
+import { Controller, useForm, type Resolver } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
-import { Input, Textarea } from '@/components/ui/Input'
+import { ArrowRightIcon, CloseIcon, PenIcon } from '@/components/icons'
+import { Input, Textarea, fieldClass } from '@/components/ui/Input'
 import { Chip } from '@/components/ui/Chip'
 import { Button } from '@/components/ui/Button'
 import { AMENITIES, CATEGORIES, DISTRICTS, PAYMENT_LABELS, PaymentMethod } from '@/types/directory'
@@ -12,14 +13,32 @@ import {
   LISTING_MAX_IMAGES, PACKAGES, agreementSchema, contactSchema, listingSchema, formatUsd,
 } from '@/lib/advertise'
 import {
-  AgreementFields, Checkbox, ContactSection, FieldError, FieldLabel, FormSection, Select,
+  AgreementFields, CharCount, Checkbox, ContactSection, FieldError, FieldLabel, FormError, FormSection,
+  Select, SubmitPanel,
 } from './FormParts'
 import { ImageUploader } from './ImageUploader'
 import { SubmitError, applyServerIssues, submitOrder, useSessionDraft } from './submit'
+import type { ListingDraftData } from '@/lib/listing-drafts'
 
-const formSchema = z.object({ data: listingSchema, contact: contactSchema, agreement: agreementSchema })
+const formSchema = z.object({
+  data: listingSchema,
+  contact: contactSchema,
+  agreement: agreementSchema,
+  draft_checked: z.boolean().optional(),
+})
+// A form the team prepared asks the business to say it has checked our text:
+// it is their listing, and they answer for it.
+const draftFormSchema = formSchema.extend({
+  draft_checked: z.literal(true, 'Please confirm you have checked the details'),
+})
 type FormIn = z.input<typeof formSchema>
 type FormOut = z.output<typeof formSchema>
+
+export interface ListingFormDraft {
+  token: string
+  businessName: string
+  data: ListingDraftData
+}
 
 const ENGLISH_OPTIONS = [
   { value: 'fluent', label: 'Fluent — staff hold a conversation' },
@@ -40,26 +59,40 @@ function toggle<T>(list: T[] | undefined, item: T): T[] {
   return cur.includes(item) ? cur.filter((x) => x !== item) : [...cur, item]
 }
 
-export function ListingForm() {
+export function ListingForm({ draft }: { draft?: ListingFormDraft }) {
   const router = useRouter()
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [tagDraft, setTagDraft] = useState('')
 
+  // A draft gets its own saved-progress slot, so one business's half-finished
+  // edits never appear in another business's link.
+  const draftKey = draft ? `${DRAFT_KEY}-${draft.token}` : DRAFT_KEY
+
   const form = useForm<FormIn, unknown, FormOut>({
-    resolver: zodResolver(formSchema),
+    resolver: zodResolver(draft ? draftFormSchema : formSchema) as Resolver<FormIn, unknown, FormOut>,
     defaultValues: {
       data: {
         name: '', short_description: '', description: '', address: '', maps_url: '', hours: '',
         phone: '', zalo: '', website: '', facebook: '', email: '',
         english_level: '', payment_methods: [], amenities: [], good_for: [], images: [],
+        ...draft?.data,
       },
       contact: { contact_name: '', contact_email: '', contact_phone: '' },
       agreement: { hp: '' },
     },
   })
   const { register, control, handleSubmit, formState: { errors }, watch } = form
-  useSessionDraft(DRAFT_KEY, form)
+  useSessionDraft(draftKey, form)
+
+  // Tells the admin the link was opened. From the script, not the server
+  // render, so link previews in chat apps do not count.
+  const reportedOpen = useRef(false)
+  useEffect(() => {
+    if (!draft || reportedOpen.current) return
+    reportedOpen.current = true
+    fetch(`/api/advertise/drafts/${draft.token}/opened`, { method: 'POST', keepalive: true }).catch(() => {})
+  }, [draft])
 
   const shortLen = watch('data.short_description')?.length ?? 0
   const e = errors.data ?? {}
@@ -68,8 +101,9 @@ export function ListingForm() {
     setSubmitting(true)
     setError(null)
     try {
-      const id = await submitOrder('listing', values)
-      sessionStorage.removeItem(DRAFT_KEY)
+      const { data, contact, agreement } = values
+      const id = await submitOrder('listing', { data, contact, agreement, draft_token: draft?.token })
+      sessionStorage.removeItem(draftKey)
       router.push(`/advertise/order/${id}`)
     } catch (err) {
       if (err instanceof SubmitError) applyServerIssues(form, err.issues)
@@ -84,6 +118,22 @@ export function ListingForm() {
       className="space-y-6 relative"
       noValidate
     >
+      {draft && (
+        <div className="flex items-start gap-3.5 rounded-[22px] border border-[#B6E5D4] bg-[#F2FAF6] p-5 sm:p-6">
+          <span className="size-10 shrink-0 rounded-xl bg-white border border-[#B6E5D4] text-[#0F6E56] flex items-center justify-center">
+            <PenIcon size={20} />
+          </span>
+          <div className="text-[15px] leading-relaxed text-[#3E4E59]">
+            <p className="font-bold text-[#0E1E2B] mb-1">We started this listing for {draft.businessName}</p>
+            <p>
+              We filled in what we found from public information. Please check every detail and change
+              anything that is wrong, then add your photos, address and contact details. Nothing goes live
+              until you send it and we have reviewed it.
+            </p>
+          </div>
+        </div>
+      )}
+
       <FormSection step={1} title="Your business" hint="Write in English — the readers are foreigners.">
         <Input label="Business name" required placeholder="e.g. Sunrise Dental Clinic" error={e.name?.message} {...register('data.name')} />
         <div className="grid sm:grid-cols-2 gap-4">
@@ -113,7 +163,7 @@ export function ListingForm() {
             error={e.short_description?.message}
             {...register('data.short_description')}
           />
-          <p className="text-xs text-gray-400 mt-1 text-right">{shortLen}/160</p>
+          <CharCount value={shortLen} max={160} />
         </div>
         <Textarea
           label="About the business (optional)"
@@ -202,7 +252,7 @@ export function ListingForm() {
             render={({ field }) => (
               <div className="flex flex-wrap gap-2">
                 {AMENITIES.map((a) => (
-                  <Chip key={a.key} label={a.label} selected={field.value?.includes(a.key)} className="!text-xs !px-3 !py-1.5"
+                  <Chip key={a.key} label={a.label} selected={field.value?.includes(a.key)} size="sm"
                     onClick={() => field.onChange(toggle(field.value, a.key))} />
                 ))}
               </div>
@@ -223,15 +273,23 @@ export function ListingForm() {
               }
               return (
                 <div>
-                  <div className="flex flex-wrap gap-2 mb-2">
-                    {tags.map((t) => (
-                      <span key={t} className="text-xs bg-[#E1F5EE] text-[#085041] border border-[#5DCAA5] rounded-full pl-3 pr-1 py-1 flex items-center gap-1">
-                        {t}
-                        <button type="button" onClick={() => field.onChange(tags.filter((x) => x !== t))}
-                          className="w-4 h-4 rounded-full hover:bg-white/70 text-[#085041]" aria-label={`Remove ${t}`}>×</button>
-                      </span>
-                    ))}
-                  </div>
+                  {tags.length > 0 && (
+                    <div className="flex flex-wrap gap-2 mb-3">
+                      {tags.map((t) => (
+                        <span key={t} className="inline-flex items-center gap-1 h-9 pl-3.5 pr-1 rounded-full bg-[#E1F5EE] border border-[#0F6E56] text-[13px] font-bold text-[#0B4D3C]">
+                          {t}
+                          <button
+                            type="button"
+                            onClick={() => field.onChange(tags.filter((x) => x !== t))}
+                            className="size-7 rounded-full flex items-center justify-center hover:bg-white/80 focus-visible:outline-2 focus-visible:outline-[#0A3A5C]"
+                            aria-label={`Remove ${t}`}
+                          >
+                            <CloseIcon size={14} />
+                          </button>
+                        </span>
+                      ))}
+                    </div>
+                  )}
                   {tags.length < 5 && (
                     <div className="flex gap-2">
                       <input
@@ -240,9 +298,10 @@ export function ListingForm() {
                         onKeyDown={(ev) => { if (ev.key === 'Enter') { ev.preventDefault(); add() } }}
                         maxLength={30}
                         placeholder="Add a tag"
-                        className="border border-[#E5E7EB] rounded-lg px-3 py-2 text-sm outline-none focus:border-[#1D9E75] flex-1"
+                        aria-label="New tag"
+                        className={fieldClass(false, 'h-11 flex-1')}
                       />
-                      <Button type="button" variant="secondary" size="sm" onClick={add}>Add</Button>
+                      <Button type="button" variant="secondary" onClick={add}>Add</Button>
                     </div>
                   )}
                   <FieldError message={e.good_for?.message} />
@@ -271,13 +330,21 @@ export function ListingForm() {
 
       <ContactSection step={5} register={register} errors={errors} />
 
-      <div className="space-y-4">
+      <SubmitPanel>
+        {draft && (
+          <Checkbox
+            label="I have checked every detail above, corrected anything that was wrong, and the listing is accurate."
+            error={errors.draft_checked?.message}
+            {...register('draft_checked')}
+          />
+        )}
         <AgreementFields register={register} errors={errors} />
-        {error && <p className="text-sm text-red-500 bg-red-50 p-3 rounded-lg">{error}</p>}
-        <Button type="submit" size="lg" disabled={submitting} className="w-full sm:w-auto">
-          {submitting ? 'Sending…' : `Continue to payment — ${formatUsd(PACKAGES.listing.priceUsd)}`}
+        <FormError message={error} />
+        <Button type="submit" size="lg" loading={submitting} className="w-full sm:w-auto">
+          Continue to payment — {formatUsd(PACKAGES.listing.priceUsd)}
+          <ArrowRightIcon className="transition-transform group-hover/btn:translate-x-0.5" />
         </Button>
-      </div>
+      </SubmitPanel>
     </form>
   )
 }

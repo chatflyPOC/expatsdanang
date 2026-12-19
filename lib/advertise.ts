@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { AMENITIES, CATEGORIES, DISTRICTS } from '@/types/directory'
+import { DRAFT_TOKEN_RE } from '@/lib/listing-drafts'
 
 /**
  * Paid submissions: a business lists itself in the directory or publishes a
@@ -235,7 +236,14 @@ export const agreementSchema = z.object({
 })
 
 export const submissionRequestSchema = z.discriminatedUnion('kind', [
-  z.object({ kind: z.literal('listing'), data: listingSchema, contact: contactSchema, agreement: agreementSchema }),
+  z.object({
+    kind: z.literal('listing'),
+    data: listingSchema,
+    contact: contactSchema,
+    agreement: agreementSchema,
+    /** Set when the business finished a draft the team sent them. */
+    draft_token: z.string().regex(DRAFT_TOKEN_RE).optional(),
+  }),
   z.object({ kind: z.literal('guide'), data: guideSchema, contact: contactSchema, agreement: agreementSchema }),
 ])
 

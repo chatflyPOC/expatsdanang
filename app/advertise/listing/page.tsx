@@ -1,10 +1,12 @@
 import Link from 'next/link'
 import type { Metadata } from 'next'
-import { ChevronRightIcon } from '@/components/icons'
+import { InfoIcon } from '@/components/icons'
 import { pageMetadata } from '@/lib/seo'
 import { PACKAGES } from '@/lib/advertise'
+import { getListingDraft } from '@/lib/listing-drafts-server'
 import { ListingForm } from '@/components/advertise/ListingForm'
 import { OrderSummary } from '@/components/advertise/FormParts'
+import { FormPageShell } from '@/components/advertise/FormPageShell'
 
 export const metadata: Metadata = {
   ...pageMetadata({
@@ -16,25 +18,66 @@ export const metadata: Metadata = {
   robots: { index: false, follow: true },
 }
 
-export default function ListingFormPage() {
+export default async function ListingFormPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>
+}) {
+  // ?draft=<token>: a listing the team started, for the business to finish.
+  const { draft: rawToken } = await searchParams
+  const token = typeof rawToken === 'string' ? rawToken : undefined
+  const draft = await getListingDraft(token)
+  const deadLink = !!token && !draft
+
+  if (draft?.submittedAt) {
+    return (
+      <FormPageShell
+        crumb="Directory listing"
+        title={`${draft.businessName} is already sent`}
+        intro={
+          <p>
+            This listing was sent to us on{' '}
+            {new Date(draft.submittedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}.
+            The confirmation email has a link to your order and its payment code. To change something,
+            reply to that email.
+          </p>
+        }
+        aside={<OrderSummary pkg={PACKAGES.listing} />}
+      >
+        <Link
+          href="/advertise/listing"
+          className="inline-flex font-semibold text-[#0F6E56] underline decoration-[#B6E5D4] decoration-2 underline-offset-[6px] hover:decoration-[#0F6E56]"
+        >
+          List a different business
+        </Link>
+      </FormPageShell>
+    )
+  }
+
   return (
-    <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 py-10">
-      <nav className="flex items-center gap-1.5 text-xs text-gray-400 mb-5">
-        <Link href="/advertise" className="hover:text-gray-700">For businesses</Link>
-        <ChevronRightIcon size={12} />
-        <span className="text-gray-700">Directory listing</span>
-      </nav>
-      <h1 className="text-3xl font-semibold text-gray-900 mb-2">List your business</h1>
-      <p className="text-gray-600 mb-8 max-w-2xl">
-        Fill this in once. After you submit you will get a QR code to pay, and we publish the listing
-        once the payment arrives.
-      </p>
-      <div className="grid grid-cols-1 lg:grid-cols-[1fr_300px] gap-10">
-        <ListingForm />
-        <aside className="lg:sticky lg:top-24 self-start">
-          <OrderSummary pkg={PACKAGES.listing} />
-        </aside>
-      </div>
-    </div>
+    <FormPageShell
+      crumb="Directory listing"
+      title={draft ? `Finish your listing for ${draft.businessName}` : 'List your business'}
+      intro={
+        <>
+          <p>
+            {draft
+              ? 'Most of it is filled in. Check it, add what is missing, and you will get a QR code to pay. We publish the listing once the payment arrives.'
+              : 'Fill this in once. After you submit you will get a QR code to pay, and we publish the listing once the payment arrives.'}
+          </p>
+          {deadLink && (
+            <p className="mt-4 flex items-start gap-2.5 rounded-xl border border-[#E7E4DC] bg-white px-4 py-3 text-[15px] text-[#3E4E59]">
+              <InfoIcon size={18} className="shrink-0 mt-0.5 text-[#5B6B76]" />
+              This draft link is no longer active. You can still fill in the form below, or message us for a new link.
+            </p>
+          )}
+        </>
+      }
+      aside={<OrderSummary pkg={PACKAGES.listing} />}
+    >
+      <ListingForm
+        draft={draft ? { token: draft.token, businessName: draft.businessName, data: draft.data } : undefined}
+      />
+    </FormPageShell>
   )
 }
