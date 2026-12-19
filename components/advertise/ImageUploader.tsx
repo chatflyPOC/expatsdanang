@@ -51,34 +51,36 @@ export function ImageUploader({ value, onChange, max, showCover, error }: Props)
 
   return (
     <div>
-      <div className="grid grid-cols-3 sm:grid-cols-4 gap-3">
+      <div className="grid grid-cols-2 min-[420px]:grid-cols-3 sm:grid-cols-4 gap-3">
         {value.map((url, i) => (
-          <div key={url} className="relative aspect-[4/3] rounded-lg overflow-hidden border border-[#E5E7EB] bg-gray-50 group">
+          <div key={url} className="relative aspect-[4/3] rounded-xl overflow-hidden border border-[#E7E4DC] bg-[#F4F2EC]">
             {/* eslint-disable-next-line @next/next/no-img-element -- just-uploaded preview, not a page image */}
             <img src={url} alt="" className="w-full h-full object-cover" />
             {showCover && i === 0 && (
-              <span className="absolute bottom-1 left-1 text-[10px] font-semibold bg-[#1D9E75] text-white px-1.5 py-0.5 rounded">
+              <span className="absolute bottom-1.5 left-1.5 text-[11px] font-bold bg-[#0F6E56] text-white px-1.5 py-0.5 rounded-md">
                 Cover
               </span>
             )}
-            <div className="absolute top-1 right-1 flex gap-1">
+            <div className="absolute top-1.5 right-1.5 flex gap-1">
               {showCover && i > 0 && (
                 <button
                   type="button"
                   onClick={() => makeCover(i)}
                   title="Use as cover"
-                  className="w-6 h-6 rounded-full bg-white/90 text-gray-600 flex items-center justify-center hover:text-[#1D9E75]"
+                  aria-label={`Use photo ${i + 1} as cover`}
+                  className="size-8 rounded-lg bg-white/95 text-[#3E4E59] shadow-sm flex items-center justify-center transition-colors hover:text-[#0F6E56] focus-visible:outline-2 focus-visible:outline-[#0A3A5C]"
                 >
-                  <StarIcon size={12} />
+                  <StarIcon size={15} />
                 </button>
               )}
               <button
                 type="button"
                 onClick={() => remove(i)}
                 title="Remove"
-                className="w-6 h-6 rounded-full bg-white/90 text-gray-600 flex items-center justify-center hover:text-red-500"
+                aria-label={`Remove photo ${i + 1}`}
+                className="size-8 rounded-lg bg-white/95 text-[#3E4E59] shadow-sm flex items-center justify-center transition-colors hover:text-[#B42318] focus-visible:outline-2 focus-visible:outline-[#0A3A5C]"
               >
-                <CloseIcon size={13} />
+                <CloseIcon size={15} />
               </button>
             </div>
           </div>
@@ -88,9 +90,11 @@ export function ImageUploader({ value, onChange, max, showCover, error }: Props)
             type="button"
             onClick={() => inputRef.current?.click()}
             disabled={uploading}
-            className="aspect-[4/3] rounded-lg border-2 border-dashed border-[#D1D5DB] text-gray-400 flex flex-col items-center justify-center gap-1 text-xs hover:border-[#1D9E75] hover:text-[#1D9E75] transition-colors disabled:opacity-60"
+            className={`aspect-[4/3] rounded-xl border-2 border-dashed bg-[#FBFAF6] flex flex-col items-center justify-center gap-1.5 text-[13px] font-semibold transition-colors hover:border-[#0F6E56] hover:text-[#0F6E56] hover:bg-[#F2FAF6] disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A3A5C] ${
+              error ? 'border-[#D14343] text-[#B42318]' : 'border-[#D8D3C7] text-[#5B6B76]'
+            }`}
           >
-            {uploading ? <SpinnerIcon size={18} className="animate-spin" /> : <PhotoAddIcon size={18} />}
+            {uploading ? <SpinnerIcon size={20} className="animate-spin" /> : <PhotoAddIcon size={20} />}
             {uploading ? 'Uploading…' : 'Add photo'}
           </button>
         )}
@@ -103,10 +107,10 @@ export function ImageUploader({ value, onChange, max, showCover, error }: Props)
         className="hidden"
         onChange={(e) => handleFiles(e.target.files)}
       />
-      <p className="text-xs text-gray-400 mt-2">
+      <p className="text-[13px] text-[#5B6B76] mt-2.5">
         JPG, PNG or WebP, up to 5 MB each. {max > 1 ? `Up to ${max} photos.` : ''}
       </p>
-      {(uploadError || error) && <p className="text-xs text-red-500 mt-1">{uploadError || error}</p>}
+      {(uploadError || error) && <p role="alert" className="text-[13px] text-[#B42318] mt-1">{uploadError || error}</p>}
     </div>
   )
 }

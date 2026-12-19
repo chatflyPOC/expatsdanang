@@ -37,8 +37,8 @@ function TB({ onClick, active, disabled, title, children }: {
       title={title}
       aria-label={title}
       className={clsx(
-        'h-8 w-8 flex items-center justify-center rounded transition-colors',
-        active ? 'bg-[#1D9E75] text-white' : 'text-gray-600 hover:bg-gray-100',
+        'size-9 flex items-center justify-center rounded-lg transition-colors focus-visible:outline-2 focus-visible:outline-[#0A3A5C]',
+        active ? 'bg-[#0F6E56] text-white' : 'text-[#3E4E59] hover:bg-[#EFECE4] hover:text-[#0E1E2B]',
         disabled && 'opacity-30 cursor-not-allowed'
       )}
     >
@@ -76,7 +76,7 @@ export function GuideEditor({ initialContent, onChange, error }: Props) {
     content: initialContent ?? '',
     editorProps: {
       attributes: {
-        class: 'ProseMirror min-h-[420px] px-4 py-3 outline-none text-[15px] leading-relaxed',
+        class: 'ProseMirror min-h-[420px] px-4 py-3.5 outline-none text-[16px] leading-relaxed text-[#0E1E2B]',
       },
     },
     onUpdate: ({ editor }) => {
@@ -124,24 +124,24 @@ export function GuideEditor({ initialContent, onChange, error }: Props) {
   return (
     <div>
       {/* No overflow-hidden here: it would make this box the sticky toolbar's scroll container. */}
-      <div className={clsx('border rounded-xl', error ? 'border-red-400' : 'border-[#E5E7EB]')}>
-        <div className="flex flex-wrap items-center gap-0.5 px-2 py-1.5 border-b border-[#E5E7EB] bg-gray-50 rounded-t-xl sticky top-16 z-10">
+      <div className={clsx('border rounded-xl bg-white transition-[border-color,box-shadow] focus-within:ring-[3px]', error ? 'border-[#D14343] focus-within:ring-[#D14343]/15' : 'border-[#D8D3C7] focus-within:border-[#0F6E56] focus-within:ring-[#0F6E56]/15')}>
+        <div className="flex flex-wrap items-center gap-0.5 px-2 py-1.5 border-b border-[#E7E4DC] bg-[#FBFAF6] rounded-t-xl sticky top-16 lg:top-[72px] z-10">
           <TB title="Heading" active={editor?.isActive('heading', { level: 2 })} onClick={() => editor?.chain().focus().toggleHeading({ level: 2 }).run()}><Heading2 size={16} /></TB>
           <TB title="Subheading" active={editor?.isActive('heading', { level: 3 })} onClick={() => editor?.chain().focus().toggleHeading({ level: 3 }).run()}><Heading3 size={16} /></TB>
-          <span className="w-px h-5 bg-gray-200 mx-1" />
+          <span className="w-px h-5 bg-[#E2DED4] mx-1" />
           <TB title="Bold" active={editor?.isActive('bold')} onClick={() => editor?.chain().focus().toggleBold().run()}><Bold size={15} /></TB>
           <TB title="Italic" active={editor?.isActive('italic')} onClick={() => editor?.chain().focus().toggleItalic().run()}><Italic size={15} /></TB>
           <TB title="Underline" active={editor?.isActive('underline')} onClick={() => editor?.chain().focus().toggleUnderline().run()}><UnderlineIcon size={15} /></TB>
-          <span className="w-px h-5 bg-gray-200 mx-1" />
+          <span className="w-px h-5 bg-[#E2DED4] mx-1" />
           <TB title="Bullet list" active={editor?.isActive('bulletList')} onClick={() => editor?.chain().focus().toggleBulletList().run()}><List size={16} /></TB>
           <TB title="Numbered list" active={editor?.isActive('orderedList')} onClick={() => editor?.chain().focus().toggleOrderedList().run()}><ListOrdered size={16} /></TB>
           <TB title="Quote" active={editor?.isActive('blockquote')} onClick={() => editor?.chain().focus().toggleBlockquote().run()}><Quote size={15} /></TB>
-          <span className="w-px h-5 bg-gray-200 mx-1" />
+          <span className="w-px h-5 bg-[#E2DED4] mx-1" />
           <TB title="Link" active={editor?.isActive('link')} onClick={setLink}><LinkIcon size={15} /></TB>
           <label
             title="Insert image"
             className={clsx(
-              'h-8 w-8 flex items-center justify-center rounded text-gray-600 hover:bg-gray-100 cursor-pointer',
+              'size-9 flex items-center justify-center rounded-lg text-[#3E4E59] hover:bg-[#EFECE4] hover:text-[#0E1E2B] cursor-pointer',
               (uploading || stats.images >= GUIDE_MAX_IMAGES) && 'opacity-30 pointer-events-none'
             )}
           >
@@ -149,20 +149,20 @@ export function GuideEditor({ initialContent, onChange, error }: Props) {
             <input type="file" accept="image/jpeg,image/png,image/webp" className="hidden"
               onChange={(e) => { addImage(e.target.files?.[0]); e.target.value = '' }} />
           </label>
-          <span className="w-px h-5 bg-gray-200 mx-1" />
+          <span className="w-px h-5 bg-[#E2DED4] mx-1" />
           <TB title="Undo" disabled={!editor?.can().undo()} onClick={() => editor?.chain().focus().undo().run()}><Undo size={15} /></TB>
           <TB title="Redo" disabled={!editor?.can().redo()} onClick={() => editor?.chain().focus().redo().run()}><Redo size={15} /></TB>
         </div>
         <EditorContent editor={editor} />
       </div>
-      <div className="flex flex-wrap gap-x-4 gap-y-1 mt-2 text-xs">
-        <span className={wordsOk ? 'text-[#0F6E56]' : 'text-gray-500'}>
+      <div className="flex flex-wrap gap-x-4 gap-y-1 mt-2.5 text-[13px] tabular-nums">
+        <span className={wordsOk ? 'font-semibold text-[#0F6E56]' : 'text-[#5B6B76]'}>
           {stats.words.toLocaleString('en-US')} words (need {GUIDE_MIN_WORDS}–{GUIDE_MAX_WORDS.toLocaleString('en-US')})
         </span>
-        <span className={linksOk ? 'text-gray-500' : 'text-red-500'}>{stats.links}/{GUIDE_MAX_LINKS} links</span>
-        <span className={imagesOk ? 'text-gray-500' : 'text-red-500'}>{stats.images}/{GUIDE_MAX_IMAGES} images</span>
+        <span className={linksOk ? 'text-[#5B6B76]' : 'font-semibold text-[#B42318]'}>{stats.links}/{GUIDE_MAX_LINKS} links</span>
+        <span className={imagesOk ? 'text-[#5B6B76]' : 'font-semibold text-[#B42318]'}>{stats.images}/{GUIDE_MAX_IMAGES} images</span>
       </div>
-      {(uploadError || error) && <p className="text-xs text-red-500 mt-1">{uploadError || error}</p>}
+      {(uploadError || error) && <p role="alert" className="text-[13px] text-[#B42318] mt-1">{uploadError || error}</p>}
     </div>
   )
 }

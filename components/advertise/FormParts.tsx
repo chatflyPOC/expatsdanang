@@ -1,11 +1,13 @@
 'use client'
 import Link from 'next/link'
 import { clsx } from 'clsx'
-import { forwardRef, SelectHTMLAttributes } from 'react'
+import { forwardRef, SelectHTMLAttributes, useId } from 'react'
 import type { FieldErrors, UseFormRegister } from 'react-hook-form'
-import { Input } from '@/components/ui/Input'
+import { AlertIcon, CheckIcon, ChevronDownIcon } from '@/components/icons'
+import { Input, errorClass, fieldClass, labelClass } from '@/components/ui/Input'
 import { AdvertisePackage, formatUsd, formatVnd, usdToVnd, REVIEW_TIME } from '@/lib/advertise'
 
+/** One numbered card of the form. */
 export function FormSection({
   step, title, hint, children,
 }: {
@@ -14,15 +16,16 @@ export function FormSection({
   hint?: string
   children: React.ReactNode
 }) {
+  const headingId = useId()
   return (
-    <section className="border border-[#E5E7EB] rounded-2xl p-5 sm:p-6">
-      <div className="flex items-start gap-3 mb-5">
-        <span className="w-7 h-7 rounded-full bg-[#1D9E75] text-white text-sm font-semibold flex items-center justify-center flex-none">
+    <section aria-labelledby={headingId} className="rounded-[22px] border border-[#E7E4DC] bg-white p-5 sm:p-7">
+      <div className="flex items-start gap-3.5 mb-6">
+        <span className="size-8 shrink-0 rounded-[10px] bg-[#0F6E56] text-white text-sm font-bold tabular-nums flex items-center justify-center">
           {step}
         </span>
-        <div>
-          <h2 className="font-semibold text-gray-900">{title}</h2>
-          {hint && <p className="text-sm text-gray-500 mt-0.5">{hint}</p>}
+        <div className="pt-0.5">
+          <h2 id={headingId} className="text-[19px] font-bold leading-tight text-[#0E1E2B]">{title}</h2>
+          {hint && <p className="text-[15px] leading-snug text-[#5B6B76] mt-1">{hint}</p>}
         </div>
       </div>
       <div className="space-y-5">{children}</div>
@@ -30,20 +33,30 @@ export function FormSection({
   )
 }
 
+/** Label for a group of controls (chips, an uploader) rather than one input. */
 export function FieldLabel({ children, required, hint }: { children: React.ReactNode; required?: boolean; hint?: string }) {
   return (
-    <div className="mb-2">
-      <p className="text-sm font-medium text-gray-700">
+    <div className="mb-2.5">
+      <p className={labelClass}>
         {children}
-        {required && <span className="text-red-400"> *</span>}
+        {required && <span className="text-[#B42318]" aria-hidden="true"> *</span>}
       </p>
-      {hint && <p className="text-xs text-gray-400 mt-0.5">{hint}</p>}
+      {hint && <p className="text-[13px] text-[#5B6B76] mt-0.5">{hint}</p>}
     </div>
   )
 }
 
 export function FieldError({ message }: { message?: string }) {
-  return message ? <p className="text-xs text-red-500 mt-1">{message}</p> : null
+  return message ? <p className={clsx(errorClass, 'mt-1.5')}>{message}</p> : null
+}
+
+/** "12/160" under a field with a length limit. */
+export function CharCount({ value, max }: { value: number; max: number }) {
+  return (
+    <p className={clsx('text-[13px] mt-1.5 text-right tabular-nums', value >= max ? 'text-[#B42318]' : 'text-[#9AA5AD]')}>
+      {value}/{max}
+    </p>
+  )
 }
 
 interface SelectProps extends SelectHTMLAttributes<HTMLSelectElement> {
@@ -55,32 +68,42 @@ interface SelectProps extends SelectHTMLAttributes<HTMLSelectElement> {
 }
 
 export const Select = forwardRef<HTMLSelectElement, SelectProps>(
-  ({ label, required, error, options, placeholder, className, ...props }, ref) => (
-    <div className="flex flex-col gap-1">
-      <label className="text-sm font-medium text-gray-700">
-        {label}
-        {required && <span className="text-red-400"> *</span>}
-      </label>
-      <select
-        ref={ref}
-        className={clsx(
-          'border border-[#E5E7EB] rounded-lg px-3 py-2.5 text-sm outline-none bg-white transition-colors',
-          'focus:border-[#1D9E75] focus:ring-1 focus:ring-[#1D9E75]',
-          error && 'border-red-400',
-          className
-        )}
-        {...props}
-      >
-        {placeholder && <option value="">{placeholder}</option>}
-        {options.map((o) => (
-          <option key={o.value} value={o.value}>
-            {o.label}
-          </option>
-        ))}
-      </select>
-      {error && <p className="text-xs text-red-500">{error}</p>}
-    </div>
-  )
+  ({ label, required, error, options, placeholder, className, id, ...props }, ref) => {
+    const autoId = useId()
+    const fieldId = id ?? autoId
+    const errorId = `${fieldId}-error`
+    return (
+      <div className="flex flex-col gap-1.5">
+        <label htmlFor={fieldId} className={labelClass}>
+          {label}
+          {required && <span className="text-[#B42318]" aria-hidden="true"> *</span>}
+        </label>
+        <div className="relative">
+          <select
+            ref={ref}
+            id={fieldId}
+            aria-invalid={error ? true : undefined}
+            aria-describedby={error ? errorId : undefined}
+            aria-required={required || undefined}
+            className={fieldClass(!!error, clsx('h-11 appearance-none pr-10 cursor-pointer', className))}
+            {...props}
+          >
+            {placeholder && <option value="">{placeholder}</option>}
+            {options.map((o) => (
+              <option key={o.value} value={o.value}>
+                {o.label}
+              </option>
+            ))}
+          </select>
+          <ChevronDownIcon
+            size={18}
+            className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-[#5B6B76]"
+          />
+        </div>
+        {error && <p id={errorId} className={errorClass}>{error}</p>}
+      </div>
+    )
+  }
 )
 Select.displayName = 'Select'
 
@@ -89,8 +112,13 @@ export function Checkbox({
 }: { label: React.ReactNode; error?: string } & React.InputHTMLAttributes<HTMLInputElement>) {
   return (
     <div>
-      <label className="flex items-start gap-2.5 text-sm text-gray-600 cursor-pointer">
-        <input type="checkbox" className="mt-0.5 w-4 h-4 accent-[#1D9E75] flex-none" {...props} />
+      <label className="flex items-start gap-3 py-1 text-[15px] leading-snug text-[#3E4E59] cursor-pointer">
+        <input
+          type="checkbox"
+          aria-invalid={error ? true : undefined}
+          className="mt-0.5 size-5 shrink-0 rounded accent-[#0F6E56] cursor-pointer"
+          {...props}
+        />
         <span>{label}</span>
       </label>
       <FieldError message={error} />
@@ -106,12 +134,14 @@ export function ContactSection({ step, register, errors }: { step: number; regis
   return (
     <FormSection step={step} title="Your contact details" hint="Private — used for the receipt and questions about this order, never shown on the site.">
       <div className="grid sm:grid-cols-2 gap-4">
-        <Input label="Your name" required error={e.contact_name?.message} {...register('contact.contact_name')} />
-        <Input label="Email" type="email" required placeholder="you@business.com" error={e.contact_email?.message} {...register('contact.contact_email')} />
+        <Input label="Your name" required autoComplete="name" error={e.contact_name?.message} {...register('contact.contact_name')} />
+        <Input label="Email" type="email" required autoComplete="email" placeholder="you@business.com" error={e.contact_email?.message} {...register('contact.contact_email')} />
       </div>
       <Input
         label="Phone / WhatsApp / Zalo"
         required
+        type="tel"
+        autoComplete="tel"
         placeholder="+84 …"
         error={e.contact_phone?.message}
         {...register('contact.contact_phone')}
@@ -130,7 +160,11 @@ export function AgreementFields({ register, errors }: { register: UseFormRegiste
         label={
           <>
             I accept the{' '}
-            <Link href="/advertise#rules" target="_blank" className="text-[#1AA5D8] hover:underline">
+            <Link
+              href="/advertise#rules"
+              target="_blank"
+              className="font-semibold text-[#0F6E56] underline decoration-[#B6E5D4] decoration-2 underline-offset-4 hover:decoration-[#0F6E56]"
+            >
               rules for paid content
             </Link>
             , and understand the price includes no VAT and no VAT invoice is issued.
@@ -152,24 +186,56 @@ export function AgreementFields({ register, errors }: { register: UseFormRegiste
   )
 }
 
+/** The form-wide message above the submit button. */
+export function FormError({ message }: { message: string | null }) {
+  if (!message) return null
+  return (
+    <p role="alert" className="flex items-start gap-2.5 rounded-xl border border-[#F3C4C4] bg-[#FDF3F3] px-4 py-3 text-[15px] text-[#B42318]">
+      <AlertIcon size={18} className="shrink-0 mt-px" />
+      {message}
+    </p>
+  )
+}
+
+/** The closing card: agreements, the form-wide error and the submit button. */
+export function SubmitPanel({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="rounded-[22px] border border-[#E7E4DC] bg-white p-5 sm:p-7 space-y-4">
+      {children}
+      <p className="text-[13px] text-[#5B6B76]">
+        Next you get a VietQR code for the bank transfer. Nothing is paid until you make it.
+      </p>
+    </div>
+  )
+}
+
 export function OrderSummary({ pkg, children }: { pkg: AdvertisePackage; children?: React.ReactNode }) {
   return (
-    <div className="border border-[#E5E7EB] rounded-2xl p-6 bg-white">
-      <p className="text-xs font-semibold uppercase tracking-widest text-gray-400 mb-3">Your order</p>
-      <p className="font-semibold text-gray-900">{pkg.name}</p>
-      <p className="text-sm text-gray-500">{pkg.durationMonths} months</p>
-      <div className="mt-4 pt-4 border-t border-[#F3F4F6] flex items-baseline justify-between">
-        <span className="text-sm text-gray-600">Total</span>
+    <div className="rounded-[22px] border border-[#E7E4DC] bg-white p-6">
+      <p className="text-xs font-bold uppercase tracking-wider text-[#5B6B76] mb-3">Your order</p>
+      <p className="text-[17px] font-bold text-[#0E1E2B]">{pkg.name}</p>
+      <p className="text-sm text-[#5B6B76]">Live for {pkg.durationMonths} months</p>
+      <div className="mt-5 pt-5 border-t border-[#EFECE4] flex items-end justify-between gap-4">
+        <span className="text-[15px] text-[#3E4E59]">Total</span>
         <span className="text-right">
-          <span className="block text-2xl font-bold text-[#0A3A5C]">{formatUsd(pkg.priceUsd)}</span>
-          <span className="block text-xs text-gray-400">{formatVnd(usdToVnd(pkg.priceUsd))}</span>
+          <span className="block font-display text-[32px] font-extrabold leading-none tracking-[-0.02em] tabular-nums text-[#0E1E2B]">
+            {formatUsd(pkg.priceUsd)}
+          </span>
+          <span className="block text-[13px] text-[#5B6B76] mt-1">{formatVnd(usdToVnd(pkg.priceUsd))}</span>
         </span>
       </div>
-      <ul className="mt-4 space-y-1.5 text-xs text-gray-500">
-        <li>• Pay by bank transfer (VietQR) after you submit</li>
-        <li>• Reviewed and published within {REVIEW_TIME} of payment</li>
-        <li>• No VAT added · no VAT invoice issued</li>
-        <li>• Full refund if we cannot publish it</li>
+      <ul className="mt-5 space-y-2.5">
+        {[
+          'Pay by bank transfer (VietQR) after you submit',
+          `Reviewed and published within ${REVIEW_TIME} of payment`,
+          'No VAT added · no VAT invoice issued',
+          'Full refund if we cannot publish it',
+        ].map((line) => (
+          <li key={line} className="flex items-start gap-2 text-sm leading-snug text-[#3E4E59]">
+            <CheckIcon size={16} className="shrink-0 mt-px text-[#0F6E56]" />
+            {line}
+          </li>
+        ))}
       </ul>
       {children}
     </div>
