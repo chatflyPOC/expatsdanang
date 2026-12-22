@@ -53,7 +53,7 @@ export async function GuideLayout({ meta, checklist, sidebarExtra, children }: G
 
   return (
     <>
-      <JsonLd data={[articleLd(meta, rating)]} />
+      <JsonLd data={[articleLd(meta)]} />
       <ReadingProgress />
       <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <Breadcrumbs

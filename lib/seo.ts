@@ -173,12 +173,12 @@ export function breadcrumbLd(items: { name: string; path: string }[]) {
   }
 }
 
-export interface AggregateRating {
-  ratingValue: number
-  reviewCount: number
-}
-
-export function articleLd(meta: GuideMeta, aggregateRating?: AggregateRating | null) {
+/**
+ * Reader ratings are left out on purpose: Google does not accept a rating on an
+ * article and reports it as an error ("Invalid object type"). They stay visible
+ * on the page through GuideRating.
+ */
+export function articleLd(meta: GuideMeta) {
   const url = absoluteUrl(`/guides/${meta.slug}`)
   return {
     '@type': 'BlogPosting',
@@ -210,17 +210,6 @@ export function articleLd(meta: GuideMeta, aggregateRating?: AggregateRating | n
     mainEntityOfPage: { '@type': 'WebPage', '@id': url },
     articleSection: meta.category,
     isAccessibleForFree: true,
-    ...(aggregateRating && aggregateRating.reviewCount > 0
-      ? {
-          aggregateRating: {
-            '@type': 'AggregateRating',
-            ratingValue: aggregateRating.ratingValue.toFixed(1),
-            reviewCount: aggregateRating.reviewCount,
-            bestRating: '5',
-            worstRating: '1',
-          },
-        }
-      : {}),
   }
 }
 
