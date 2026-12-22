@@ -68,7 +68,7 @@ function extractToc(html: string): { id: string; label: string }[] {
 // Inject id attributes into H2 tags for anchor links
 function injectHeadingIds(html: string): string {
   let i = 0
-  return html.replace(/<h2([^>]*)>/gi, () => `<h2 id="section-${++i}"$1>`)
+  return html.replace(/<h2([^>]*)>/gi, (_, attrs) => `<h2 id="section-${++i}"${attrs}>`)
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
