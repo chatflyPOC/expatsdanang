@@ -20,7 +20,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const service = getService(slug)
   if (!service) return {}
   return pageMetadata({
-    title: service.title,
+    title: service.metaTitle ?? service.title,
     description: service.metaDescription,
     path: `/services/${slug}`,
     keywords: [`${service.title} Da Nang`, 'Da Nang expat services', 'expat Da Nang', service.title.toLowerCase()],

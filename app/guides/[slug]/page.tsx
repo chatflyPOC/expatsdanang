@@ -8,6 +8,7 @@ import { AuthorByline } from '@/components/AuthorByline'
 import { markLinksSponsored } from '@/lib/tiptap-render'
 import { GuideVideos } from '@/components/videos/GuideVideos'
 import { CheckIcon } from '@/components/icons'
+import { whatsappHrefAbout } from '@/lib/contact'
 import { absoluteUrl, OG_IMAGE, orgRef, personRef, SITE } from '@/lib/seo'
 import { findAuthorByName, RESPONSIBLE_EDITOR } from '@/lib/authors'
 import { getLiveGuides, getPublishedGuideRows } from '@/lib/guides-server'
@@ -335,6 +336,14 @@ export default async function DynamicGuidePage({ params }: Props) {
                   className="block text-center bg-[#1D9E75] text-white font-medium px-4 py-2.5 rounded-full hover:bg-[#0F6E56] transition-colors text-sm">
                   Get help →
                 </Link>
+                <a
+                  href={whatsappHrefAbout(guide.title)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-3 block text-center border border-white/40 text-white font-medium px-4 py-2.5 rounded-full hover:bg-white/10 transition-colors text-sm"
+                >
+                  Ask on WhatsApp
+                </a>
               </div>
 
               <Link href="/guides" className="flex items-center gap-2 text-sm text-gray-400 hover:text-[#1D9E75] transition-colors">

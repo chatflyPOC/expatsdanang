@@ -113,28 +113,27 @@ export const SERVICE_CONTENT = {
     ],
   },
 
+  // Facts below match /guides/opening-bank-account-da-nang, which lists the sources.
   'bank-account': {
     sections: [
       {
         type: 'intro',
-        content: `Opening a Vietnamese bank account as an expat is confusing. Forms are in Vietnamese, requirements change monthly, and most banks turn away foreigners. We handle the research, translation, and appointment so you get a working account in 5–7 business days.`,
+        content: `Whether a bank in Da Nang will open an account for you depends mostly on how long your visa or residence card has left. We check that first, tell you which bank is worth the trip, prepare the papers and go to the branch with you.`,
       },
       {
         type: 'heading',
         level: 2,
-        content: `Why You Need a Vietnamese Bank Account`,
+        content: `When a Vietnamese Account Is Worth Having`,
       },
       {
         type: 'list',
         items: [
-          'Receiving salary or freelance payments',
-          'Paying rent (landlords expect bank transfers)',
-          'Paying utilities (electricity, water require direct debit)',
-          'Getting a local SIM card (requires bank verification)',
-          'Renting an apartment (many require proof of funds)',
-          'Renting a moto insurance policy',
-          'Tax filing (if self-employed or contractor)',
+          'You are paid by a company in Vietnam',
+          'Your landlord wants rent by bank transfer',
+          'You want to pay by local bank QR code in shops and markets',
+          'You are staying long enough that cash and foreign card fees add up',
         ],
+        note: 'Here for a few months only? A foreign card, cash and Wise usually cover it, and we will tell you so.',
       },
       {
         type: 'heading',
@@ -145,34 +144,34 @@ export const SERVICE_CONTENT = {
         type: 'bank-comparison',
         banks: [
           {
-            name: 'BIDV (Bank for Investment and Development)',
+            name: 'Timo by BVBank',
             details: [
-              'Largest bank in Vietnam',
-              'Most expat-friendly',
-              'Branches: An Thuong, My Khe, Han River',
-              'Processing time: 3–5 business days',
-              'Monthly fee: $0 (if $100+ balance)',
-              '⭐ Recommended for most expats',
-            ],
-          },
-          {
-            name: 'Vietcombank (Vietnam Commercial Bank)',
-            details: [
-              'Government-owned, very stable',
-              'More conservative on foreigner accounts',
-              'Better exchange rates on USD transfers',
-              'Processing time: 5–7 business days',
-              'Monthly fee: $0 (if $100+ balance)',
+              'Its own FAQ accepts a 3-month tourist visa that is still valid on the day you register',
+              'You register in person, not in the app',
+              'With a short visa you get a spending account but no card',
             ],
           },
           {
             name: 'Techcombank',
             details: [
-              'Expat-friendly, English support',
-              'Higher monthly fees ($2–5)',
-              'Good for international transfers',
-              'Processing time: 2–3 business days',
-              'Best digital banking app',
+              'Good English app',
+              'Asks for a residence card or visa issued for at least 6 months, with at least 6 months left',
+              'That rules out a 90-day e-visa',
+            ],
+          },
+          {
+            name: 'Vietcombank',
+            details: [
+              'State-owned, with a very large ATM network',
+              'Accounts in VND or foreign currency for foreigners with a valid visa and the required documents',
+              'Branches read the rule differently, so we phone before you go',
+            ],
+          },
+          {
+            name: 'BIDV',
+            details: [
+              'State-owned, and open to foreign individuals',
+              'Reports on short visas conflict, so we confirm the document list with the branch',
             ],
           },
         ],
@@ -180,54 +179,38 @@ export const SERVICE_CONTENT = {
       {
         type: 'heading',
         level: 2,
-        content: `Documents You'll Need`,
+        content: `Documents to Bring`,
       },
       {
         type: 'requirements',
         sections: [
           {
-            title: 'Personal ID',
-            items: ['Passport (copy + original to verify)', 'Temporary Residence Card (TRC) or entry stamp'],
+            title: 'Always',
+            items: ['Original passport', 'Visa or residence card, with months left on it', 'Vietnamese SIM registered in your own name'],
           },
           {
-            title: 'Proof of Address',
-            items: ['Rental contract (notarized)', 'OR proof of hotel booking (3+ nights)', 'OR letter from landlord'],
+            title: 'Proof of address',
+            items: ['Your lease', 'Proof that your host has registered your stay with the ward police'],
           },
           {
-            title: 'Proof of Income (optional, but helpful)',
-            items: ['Employment letter from your company', 'Freelance client invoice', 'Bank statement from home country'],
+            title: 'If you have them',
+            items: ['Work permit or employment contract', 'A clear reason for the account: salary, rent or bills'],
           },
         ],
       },
       {
         type: 'heading',
         level: 2,
-        content: `Step-by-Step Process`,
+        content: `How It Works`,
       },
       {
         type: 'steps',
         items: [
-          { num: 1, title: 'Consultation (15 min)', desc: 'We learn your situation, advise the best visa path, explain costs & timeline.' },
-          { num: 2, title: 'Document Collection (1–2 days)', desc: 'We list all documents you need. You gather originals + photocopies.' },
-          { num: 3, title: 'Application & Translation (2–3 days)', desc: 'We translate all forms to Vietnamese, fill out applications correctly.' },
-          { num: 4, title: 'Submission (1 day)', desc: 'We submit to immigration office, get receipt + tracking number.' },
-          { num: 5, title: 'Processing (3–5 business days)', desc: 'Bank verifies your background, checks with immigration, sets up online banking.' },
-          { num: 6, title: 'Activation (1 day)', desc: 'Bank sends card via post (5–10 days). Temporary debit card at branch (instant).' },
-        ],
-      },
-      {
-        type: 'heading',
-        level: 2,
-        content: `Cost Breakdown`,
-      },
-      {
-        type: 'costs',
-        items: [
-          { label: 'Our service fee', cost: '$50', desc: 'Includes: Translation, appointment scheduling, in-person support' },
-          { label: 'Bank account opening', cost: 'Free', desc: '(No fee for first account)' },
-          { label: 'Debit card', cost: 'Free', desc: '(Standard issue)' },
-          { label: 'Wire transfer in', cost: '~$15', desc: '(USD bank fee; other currencies ~$25)' },
-          { label: 'Monthly maintenance', cost: 'Free', desc: '(If $100+ balance)' },
+          { num: 1, title: 'Tell us your visa type and expiry date', desc: 'We tell you honestly whether an account is realistic, and whether you would get a card with it.' },
+          { num: 2, title: 'We phone the branch', desc: 'Branches of the same bank give different answers, so we confirm the document list for your nationality and visa.' },
+          { num: 3, title: 'We prepare the papers', desc: 'We translate the forms and check that your name matches your passport exactly.' },
+          { num: 4, title: 'We go to the branch together', desc: 'You have to be there in person: the bank checks your passport and biometrics.' },
+          { num: 5, title: 'We test the app before leaving', desc: 'A login and a small transfer, while someone at the counter can still help.' },
         ],
       },
       {
@@ -238,55 +221,85 @@ export const SERVICE_CONTENT = {
       {
         type: 'faq',
         items: [
-          { q: "Can I open a bank account on a tourist visa?", a: "Not officially. Banks want either a TRC (Temporary Residence Card, $25, 1–3 months to get) or work permit. Tourist visas are risky; we recommend getting a 1-month TRC first." },
-          { q: "I don't have a rental contract yet — what do I do?", a: "Bring your hotel booking + ask the hotel for a letter stating your stay. Banks accept this temporarily." },
-          { q: "I want to transfer money to a friend in Vietnam — how?", a: "Once your account is open, you can transfer to any Vietnamese account instantly (0 fee). International transfers cost ~$15 and take 3–5 days." },
-          { q: "What if my account gets locked or has issues?", a: "We provide post-opening support. We'll help troubleshoot with the bank if needed." },
+          { q: "Can I open a bank account on a tourist visa or e-visa?", a: "At most banks, expect a no. Timo by BVBank is the clear exception: its FAQ accepts a 3-month tourist visa that is still valid on the day you register. You get an account, but no card until your visa or residence card has at least a year left." },
+          { q: "Should I get a residence card first, just for the bank?", a: "You cannot get one just for that. A Temporary Residence Card needs a sponsor and a reason that qualifies, such as a work permit, a Vietnamese spouse or an investment. Be careful with anyone who sells one as a formality." },
+          { q: "What happens to the account when my visa expires?", a: "Cards and transfers can stop working. Take the new visa or residence card to the branch as soon as you have it." },
+          { q: "What if my account gets locked or has issues?", a: "Message us. We can help you explain the problem to the bank." },
         ],
       },
     ],
   },
 
+  // Facts below match /guides/visa-options-da-nang, which lists the sources. Fees
+  // are government fees under Circular 28/2026; overstay fines are Decree 282/2025.
+  // When either changes, change both places.
   'visa-documents': {
     sections: [
       {
         type: 'intro',
-        content: `Vietnamese visa rules change frequently, and one mistake (wrong form, unsigned declaration, missing stamp) can cost weeks and hundreds of dollars. Our service handles extensions, temporary residence registration (TRC), and legal document needs so you stay compliant and stress-free.`,
+        content: `Most visa trouble in Da Nang starts with someone promising an extension that immigration does not give. We tell you which options your situation really allows, prepare the papers for them, and handle the translation and notarization that go with them.`,
       },
       {
         type: 'heading',
         level: 2,
-        content: `Common Visa Scenarios & Timelines`,
+        content: `Which Situation Are You In?`,
       },
       {
         type: 'scenarios',
-        items: [
+        scenarios: [
           {
-            title: 'Tourist Visa Extension (Most Common)',
-            details: ['Current: 90-day tourist visa from home country', 'Need: Extend to stay 6+ months', 'Process: Apply for 1-month business visa or TRC', 'Timeline: 3–5 working days', 'Cost: $60–80 (visa) + $25 (service fee)'],
+            title: 'You are on an e-visa or visa-free stay and want more time',
+            details: [
+              'Da Nang immigration does not extend these for individual travellers',
+              'You can apply for the next e-visa while still in Vietnam, but you have to exit and re-enter for it to start',
+              'We help with the application and check your entry and exit points',
+            ],
           },
           {
-            title: 'Digital Nomad / Long-Term Stay',
-            details: ['Current: 90-day tourist visa', 'Need: Stay 1–2 years legally', 'Process: Get 3-month business visa, renew quarterly', 'Timeline: 10–15 days (first visa), then 2–3 days (renewals)', 'Cost: $80–120/renewal + $30 (service fee)'],
+            title: 'You have a job offer from a company in Vietnam',
+            details: [
+              'Your employer sponsors the work permit and the matching visa',
+              'With both in place you can apply for a residence card of up to 2 years',
+              'We help with the translated and notarized documents',
+            ],
           },
           {
-            title: 'Business / Work Visa',
-            details: ['Current: Tourist visa, hired by Vietnamese company', 'Need: Work permit + residence visa', 'Process: Company applies for work permit, then residence visa', 'Timeline: 4–6 weeks (first time), 2–3 days (renewals)', 'Cost: $150–300 + $50 (service fee)'],
+            title: 'You are married to a Vietnamese citizen, or you invest here',
+            details: [
+              'Family residence cards run up to 3 years; investor cards depend on the amount invested',
+              'You need the right visa type first, and changing type inside Vietnam is restricted',
+              'We go through your papers before you book any flights',
+            ],
+          },
+          {
+            title: 'You work online and want to live here long term',
+            details: [
+              'Vietnam has no digital nomad visa, and an e-visa does not give the right to work in Vietnam',
+              'A business visa needs an organisation you genuinely do business with',
+              'We will not sell you a sponsor you have no link to: a false purpose of stay is fined 20 to 25 million VND',
+            ],
           },
         ],
       },
       {
         type: 'heading',
         level: 2,
-        content: `Visa Types We Handle`,
+        content: `Visa Types and Government Fees`,
       },
       {
         type: 'visa-table',
         visas: [
-          { type: 'Tourist', validity: '90 days', renewal: "Can't renew in-country", cost: '$25–40', best: 'Short trips' },
-          { type: 'Business', validity: '3 months', renewal: 'Every 3 months', cost: '$80–120', best: 'Freelancers, expats' },
-          { type: 'Work Permit', validity: '12 months', renewal: 'Annual renewal', cost: 'Employer pays', best: 'Employed expats' },
-          { type: 'Temporary Residence Card (TRC)', validity: '1–12 months', renewal: 'Renewable', cost: '$25–50', best: 'All expats (legal residency)' },
+          { type: 'E-visa', validity: 'Up to 90 days', renewal: 'Not extended in-country', cost: 'US$25 single, US$50 multiple entry', best: 'Visits and trying out Da Nang' },
+          { type: 'Business visa (DN)', validity: 'Up to 1 year', renewal: 'Through your sponsor', cost: 'US$95 (91–180 days), US$135 (181 days – 1 year), multiple entry', best: 'Real business with a Vietnamese organisation' },
+          { type: 'Residence card, up to 2 years', validity: 'Up to 2 years', renewal: 'Through your sponsor', cost: 'US$145', best: 'Work permit holders' },
+          { type: 'Residence card, over 2 years', validity: 'Over 2 and up to 5 years', renewal: 'Through your sponsor', cost: 'US$155', best: 'Family and investors' },
+        ],
+      },
+      {
+        type: 'list',
+        items: [
+          'These are the government fees in force since 1 April 2026. Our service fee is separate, and we quote it in writing before we start.',
+          'You can apply for an e-visa yourself on the government site, evisa.gov.vn.',
         ],
       },
       {
@@ -299,15 +312,11 @@ export const SERVICE_CONTENT = {
         categories: [
           {
             name: 'Immigration',
-            items: ['Visa extensions (tourist → business → residence)', 'Temporary Residence Card (TRC) application', 'Work permit applications', 'Re-entry permits (for short trips out of Vietnam)'],
+            items: ['E-visa applications', 'Papers for a sponsored visa or its extension', 'Papers for a Temporary Residence Card', 'Residence registration with the ward police, together with your landlord'],
           },
           {
-            name: 'Legal Documents',
-            items: ['Rental contracts (notarization + Vietnamese translation)', 'Employment contracts (translation + legal review)', 'Power of attorney (Vietnamese format)', 'Marriage certificates (translated + apostilled)'],
-          },
-          {
-            name: 'Finance & Banking',
-            items: ['Bank account opening (as an expat)', 'Loan applications (Vietnamese-language docs)', 'Tax residence certificate'],
+            name: 'Legal documents',
+            items: ['Rental contracts (translation and notarization)', 'Employment contracts (translation)', 'Power of attorney', 'Marriage and birth certificates (translation and legalization)'],
           },
         ],
       },
@@ -319,11 +328,11 @@ export const SERVICE_CONTENT = {
       {
         type: 'faq',
         items: [
-          { q: "I overstayed my tourist visa without knowing — what now?", a: "You'll pay an overstay fine ($10/day, max $300). We help pay it + get a new visa after. It's fixable." },
-          { q: "My visa says 'Work: No' — can I freelance?", a: "Technically no. Get a business visa or work permit ($80–150). We can arrange it in 5 days." },
-          { q: "I lost my passport — what about my visa?", a: "Contact your embassy (they issue new passport with new visa number). We help get a re-entry permit so you can leave Vietnam and return with the same visa validity." },
-          { q: "I need to leave Vietnam urgently but my visa expires in 2 days", a: "We can arrange a quick re-entry permit (48 hours). Costs $40 + $20 expedite fee." },
-          { q: "Do I need a visa to go to Thailand and come back?", a: "Yes, if your Vietnam visa expires while you're away. Get a re-entry permit before leaving ($20, instant). Costs $40 at the airport without it." },
+          { q: "Can you extend my e-visa or tourist stay?", a: "Not inside Vietnam. E-visas and visa-free stays are not extended for individual travellers, and we do not take money for something immigration will refuse. We can help you apply for the next e-visa and plan the exit and re-entry." },
+          { q: "I overstayed my visa. What now?", a: "Contact us or immigration as soon as you notice. Since 15 December 2025 the fine is 500,000 to 2 million VND for an overstay under 16 days, 5 to 10 million for 16 to 29 days, and up to 40 million for a year or more. Deportation can be added, and an overstay can count against later applications." },
+          { q: "What is the difference between a residence card and residence registration?", a: "The Temporary Residence Card (thẻ tạm trú) is issued by immigration and replaces a visa. Residence registration (khai báo tạm trú) is the declaration your landlord or hotel files with the police for every foreign guest. Everyone needs the second one; only some people qualify for the first." },
+          { q: "I lost my passport. What about my visa?", a: "Report the loss to the police and contact your embassy for a new passport or travel document. Then ask immigration what you need to leave or stay, because your visa was tied to the lost passport. We can translate and go with you." },
+          { q: "Can I leave Vietnam and come back on the same visa?", a: "Only if it is a multiple-entry visa that is still valid. With a single-entry e-visa, leaving Vietnam ends it and you need a new one." },
         ],
       },
     ],

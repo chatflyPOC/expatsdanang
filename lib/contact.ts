@@ -33,3 +33,11 @@ export function whatsappHref(text?: string): string {
   const base = `https://wa.me/${WHATSAPP_NUMBER}`
   return text ? `${base}?text=${encodeURIComponent(text)}` : base
 }
+
+/**
+ * WhatsApp link for a page's own call to action. Naming the page in the message
+ * shows the team which guide or service a conversation came from.
+ */
+export function whatsappHrefAbout(pageTitle: string): string {
+  return whatsappHref(`Hi! I was reading "${pageTitle}" and have a question.`)
+}

@@ -14,7 +14,7 @@ import { GuideRating } from '@/components/guide/GuideRating'
 import { GuideVideos } from '@/components/videos/GuideVideos'
 import { createPublicClient } from '@/lib/supabase/server'
 import { getLiveGuides } from '@/lib/guides-server'
-import { WHATSAPP_NUMBER } from '@/lib/contact'
+import { whatsappHrefAbout } from '@/lib/contact'
 
 interface GuideLayoutProps {
   meta: GuideMeta
@@ -43,7 +43,6 @@ async function fetchRating(slug: string) {
 }
 
 export async function GuideLayout({ meta, checklist, sidebarExtra, children }: GuideLayoutProps) {
-  const wa = WHATSAPP_NUMBER
   const service = meta.service ? getService(meta.service) : undefined
   const HeroArt = GUIDE_HERO_MAP[meta.slug]
   const [rating, live] = await Promise.all([fetchRating(meta.slug), getLiveGuides()])
@@ -156,7 +155,7 @@ export async function GuideLayout({ meta, checklist, sidebarExtra, children }: G
                 </Link>
               )}
               <a
-                href={`https://wa.me/${wa}?text=Hi!+I+have+a+question+after+reading+your+guide.`}
+                href={whatsappHrefAbout(meta.title)}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="block text-center text-sm font-medium border border-[#5DCAA5] text-[#085041] px-4 py-2.5 rounded-full hover:bg-[#d1efe3] transition-colors"

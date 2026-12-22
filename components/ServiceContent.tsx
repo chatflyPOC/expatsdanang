@@ -1,6 +1,8 @@
 'use client'
 import React from 'react'
 import { SERVICE_CONTENT } from '@/lib/service-content'
+import { getService } from '@/lib/services'
+import { whatsappHrefAbout } from '@/lib/contact'
 import { ArrowRightIcon, CheckIcon, CloseIcon, StarIcon, VerifiedIcon } from '@/components/icons'
 import { ButtonLink } from '@/components/ui/Button'
 
@@ -307,6 +309,8 @@ export function ServiceContent({ serviceSlug }: ServiceContentProps) {
                         <li key={j}>• {detail}</li>
                       ))}
                     </ul>
+                    {scenario.problem && <p className="text-sm text-gray-700">{scenario.problem}</p>}
+                    {scenario.solution && <p className="mt-1 text-sm text-gray-700">{scenario.solution}</p>}
                   </div>
                 ))}
               </div>
@@ -340,9 +344,14 @@ export function ServiceContent({ serviceSlug }: ServiceContentProps) {
             <h3 className="text-xl font-extrabold tracking-tight">Want us to handle it?</h3>
             <p className="mt-1 text-[15px] text-white/75">Tell us what you need. A real person replies within 2 hours.</p>
           </div>
-          <ButtonLink href="/get-help" variant="inverse" size="lg" className="flex-none">
-            Send us a message <ArrowRightIcon />
-          </ButtonLink>
+          <div className="flex flex-none flex-col gap-3">
+            <ButtonLink href={whatsappHrefAbout(getService(serviceSlug)?.title ?? 'your services')} variant="whatsapp" size="lg">
+              Ask on WhatsApp
+            </ButtonLink>
+            <ButtonLink href="/get-help" variant="inverse" size="lg">
+              Send us a message <ArrowRightIcon />
+            </ButtonLink>
+          </div>
         </div>
       </div>
     </article>

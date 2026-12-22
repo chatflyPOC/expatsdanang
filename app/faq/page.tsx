@@ -97,11 +97,11 @@ const FAQS: { category: string; slug: string; items: { q: string; a: string }[] 
     items: [
       {
         q: 'Can foreigners open a bank account in Vietnam?',
-        a: 'Yes. Foreigners with a valid passport and a visa of at least 1 month remaining can open a personal account at most major Vietnamese banks. Having a temporary residence card (TRC) or work permit makes the process smoother, but is not always required.',
+        a: 'Yes, but it depends on how long your visa or residence card has left. With a year or more, most banks will open an account. Techcombank asks for a visa or residence card issued for at least 6 months, with 6 months left. On a 90-day e-visa most banks say no; Timo by BVBank is the exception, without a card.',
       },
       {
         q: 'Which bank do you recommend for expats?',
-        a: 'Vietcombank and Techcombank are the most foreigner-friendly: English-speaking staff, good mobile apps, and wide ATM networks. We help you choose the right bank based on your specific needs (receiving foreign transfers, accessing abroad, etc.).',
+        a: 'It depends on your visa. For shorter stays we start with Timo by BVBank. With a residence card or long visa, Techcombank has a good English app and Vietcombank a very large ATM network. Tell us your visa type and expiry date and we will check with the branch first.',
       },
       {
         q: 'How long does it take to open an account?',
@@ -123,7 +123,7 @@ const FAQS: { category: string; slug: string; items: { q: string; a: string }[] 
     items: [
       {
         q: 'Can you extend my tourist visa inside Vietnam?',
-        a: 'Yes. We handle visa extensions for tourists, business visitors, and long-stay residents. We also assist with e-visa applications and renewals for eligible nationalities. Contact us at least 2 weeks before your current visa expires.',
+        a: 'Not an e-visa or a visa-free stay: Da Nang immigration does not extend those for individual travellers. You can apply for your next e-visa while still in Vietnam, but you have to exit and re-enter for it to start. Sponsored visas, such as business, work or family, can be extended through the sponsor, and we help with the papers.',
       },
       {
         q: 'What is a Temporary Residence Card (TRC)?',
@@ -135,11 +135,11 @@ const FAQS: { category: string; slug: string; items: { q: string; a: string }[] 
       },
       {
         q: 'How far in advance should I contact you for a visa extension?',
-        a: 'At least 2 weeks before your current visa expires. Processing times vary and some extensions require waiting in a queue. Last-minute requests are sometimes possible but we cannot guarantee them.',
+        a: 'At least 2 weeks before your current visa expires, whether you need papers for a sponsored extension or a new e-visa. Processing times vary, and public holidays such as Tet stop the clock.',
       },
       {
         q: 'What nationalities can get a Vietnam e-visa?',
-        a: 'Vietnam e-visa is available to citizens of over 80 countries for a maximum stay of 90 days (single or multiple entry). We can confirm your eligibility and handle the application for you.',
+        a: 'All of them. The e-visa is open to every nationality for up to 90 days: US$25 for single entry or US$50 for multiple entry. You can apply yourself on evisa.gov.vn, or we can handle the application for you.',
       },
     ],
   },
@@ -171,7 +171,7 @@ const FAQS: { category: string; slug: string; items: { q: string; a: string }[] 
     items: [
       {
         q: 'Do I need a Vietnamese driving licence to rent a motorbike?',
-        a: 'You do not need a Vietnamese licence to rent. However, to ride legally on Vietnamese roads you need either a valid Vietnamese driving licence or an International Driving Permit (IDP) from your home country. Riding without a valid licence puts you at risk of fines and invalidates travel insurance. We strongly recommend checking your IDP eligibility before renting.',
+        a: 'Not necessarily a Vietnamese one, but you do need a licence that is valid here. That means either a Vietnamese driving licence or an International Driving Permit (IDP) issued under the 1968 convention, carried with your home motorcycle licence. The 1949 permit issued in the US, Canada, Australia and Japan is not recognised. Riding without a valid licence is fined, and can void your travel insurance.',
       },
       {
         q: 'What types of bikes are available?',

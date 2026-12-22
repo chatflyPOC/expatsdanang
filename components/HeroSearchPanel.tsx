@@ -47,7 +47,7 @@ const TABS = [
     label: 'Visa & papers',
     icon: PassportIcon,
     fields: [
-      { label: 'We handle', value: 'Extensions, TRC, e-visa' },
+      { label: 'We handle', value: 'E-visa, residence card' },
       { label: 'Also', value: 'Notarization & translation' },
       { label: 'Price', value: 'From $25' },
     ],

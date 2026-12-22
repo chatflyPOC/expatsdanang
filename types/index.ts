@@ -113,5 +113,7 @@ export interface ServiceConfig {
   price: string
   icon: string
   bullets: string[]
+  /** <title> for search; falls back to `title`. */
+  metaTitle?: string
   metaDescription: string
 }

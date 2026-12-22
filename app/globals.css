@@ -235,6 +235,10 @@ body {
   color: #e2e8f0;
 }
 .ProseMirror a { color: #1AA5D8; text-decoration: underline; }
+/* Tables arrive in guides posted through /api/guides; the box scrolls on phones. */
+.ProseMirror table { display: block; overflow-x: auto; max-width: 100%; margin: 0 0 1.5rem; border-collapse: collapse; font-size: 0.9375rem; line-height: 1.5; }
+.ProseMirror th, .ProseMirror td { min-width: 6.25rem; padding: 0.625rem; border: 1px solid #E5E7EB; text-align: left; vertical-align: top; }
+.ProseMirror th { background: #F4F2EC; font-weight: 600; color: #0A3A5C; }
 .ProseMirror hr { border: none; border-top: 1px solid #E5E7EB; margin: 2rem 0; }
 .ProseMirror strong { font-weight: 600; }
 .ProseMirror em { font-style: italic; }

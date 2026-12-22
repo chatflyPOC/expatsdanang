@@ -4,6 +4,7 @@ export const SERVICES: ServiceConfig[] = [
   {
     slug: 'airport-transfer',
     title: 'Airport Transfer',
+    metaTitle: 'Da Nang Airport Transfer at a Fixed Price',
     description: 'Reliable, English-speaking drivers waiting for you at Da Nang International Airport. Fixed prices, no haggling, no surprises.',
     price: 'from $12',
     icon: 'plane',
@@ -31,6 +32,7 @@ export const SERVICES: ServiceConfig[] = [
   {
     slug: 'bank-account',
     title: 'Bank Account Setup',
+    metaTitle: 'Open a Bank Account in Da Nang',
     description: 'Opening a Vietnamese bank account as a foreigner is confusing. We handle the paperwork, translation, and appointments for you.',
     price: 'from $30',
     icon: 'credit-card',
@@ -44,19 +46,21 @@ export const SERVICES: ServiceConfig[] = [
   {
     slug: 'visa-documents',
     title: 'Visa & Documents',
-    description: 'Visa extensions, e-visas, temporary residence registration — we know Vietnamese bureaucracy so you don\'t have to.',
+    metaTitle: 'Da Nang Visa Help for Expats',
+    description: 'E-visas, sponsored visas, residence cards and registration. We tell you what your situation allows, then handle the papers.',
     price: 'from $25',
     icon: 'file-text',
     bullets: [
-      'Visa extensions and renewals',
-      'Temporary residence registration (TRC)',
+      'E-visa and sponsored visa papers',
+      'Residence cards and residence registration',
       'Document notarization & apostille',
     ],
-    metaDescription: 'Visa and document services for expats in Da Nang, Vietnam. Extensions, TRC registration, notarization — handled by locals who know the system.',
+    metaDescription: 'Visa and document help for expats in Da Nang: e-visas, sponsored visas, residence cards, registration and notarization, with the official fees up front.',
   },
   {
     slug: 'translation',
     title: 'Translation Services',
+    metaTitle: 'Certified Translation in Da Nang',
     description: 'Professional Vietnamese↔English translation for contracts, official documents, and everyday needs.',
     price: 'from $15',
     icon: 'languages',

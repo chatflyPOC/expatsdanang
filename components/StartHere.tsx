@@ -12,7 +12,7 @@ const HUBS = [
   },
   {
     title: 'Visa & papers',
-    text: 'Extensions, TRC, residence registration',
+    text: 'E-visa, residence card, registration',
     href: '/services/visa-documents',
     icon: PassportIcon,
     mark: 'bg-[#E3F1F8] text-[#0A3A5C]',
