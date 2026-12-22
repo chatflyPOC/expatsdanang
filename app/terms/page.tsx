@@ -75,13 +75,13 @@ const sections: LegalSection[] = [
   },
   {
     id: 'paid-listings',
-    heading: 'Paid listings and sponsored guides',
+    heading: 'Paid listings, events and sponsored guides',
     body: (
       <>
-        <p>Businesses can pay to appear in the directory or to publish a sponsored guide. The price and duration are shown on the <Link href="/advertise">Advertise</Link> page when you order. Each package runs for 12 months, except sponsored guides ordered on or before {PROMO_LAST_DAY}: those have no end date and stay online for as long as the site runs, unless they are removed for breaking these terms.</p>
+        <p>Businesses can pay to appear in the directory, to post an event or to publish a sponsored guide. The price and duration are shown on the <Link href="/advertise">Advertise</Link> page when you order. A directory listing runs for 12 months. Events are paid for per date, or with a year pass whose unused dates expire after 12 months, and leave the calendar after their last date. Sponsored guides run for 12 months too, except those ordered on or before {PROMO_LAST_DAY}, which have no end date and stay online for as long as the site runs, unless they are removed for breaking these terms.</p>
         <ul>
           <li>Payment is by bank transfer. The price shown is the full amount: no VAT is added, and we do not issue VAT invoices (không xuất hoá đơn VAT).</li>
-          <li>We review every submission before publishing. If we don&apos;t publish it, we tell you why. If you have already paid, we refund the full amount to the account it came from. Or, you can fix the issue and we publish it without another payment.</li>
+          <li>We review every submission before publishing. If we don&apos;t publish it, we tell you why. If you have already paid, we refund the full amount to the account it came from; an event posted from a year pass gets its dates back on the pass instead. Or, you can fix the issue and we publish it without another payment.</li>
           <li>Paying does not buy our verified badge. Sponsored guides are labelled as sponsored.</li>
           <li>You are responsible for keeping your listing accurate. We can remove content that turns out to be false or that breaks these terms.</li>
         </ul>

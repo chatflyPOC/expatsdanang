@@ -3,7 +3,8 @@ import { ChevronRightIcon, StorefrontIcon } from '@/components/icons'
 
 /**
  * Page frame shared by the two order forms: breadcrumb, heading, then the form
- * beside a sticky order summary (below it on small screens).
+ * beside a sticky order summary (below it on small screens). A form that lays
+ * out its own summary, because it changes as you type, leaves `aside` out.
  */
 export function FormPageShell({
   crumb, title, intro, aside, children,
@@ -11,7 +12,7 @@ export function FormPageShell({
   crumb: string
   title: string
   intro: React.ReactNode
-  aside: React.ReactNode
+  aside?: React.ReactNode
   children: React.ReactNode
 }) {
   return (
@@ -33,10 +34,12 @@ export function FormPageShell({
         </h1>
         <div className="text-[17px] leading-relaxed text-[#3E4E59] max-w-[40rem] mb-10">{intro}</div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_320px] gap-8 lg:gap-12">
-          <div className="min-w-0">{children}</div>
-          <aside className="lg:sticky lg:top-24 self-start">{aside}</aside>
-        </div>
+        {aside ? (
+          <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_320px] gap-8 lg:gap-12">
+            <div className="min-w-0">{children}</div>
+            <aside className="lg:sticky lg:top-24 self-start">{aside}</aside>
+          </div>
+        ) : children}
       </div>
     </div>
   )

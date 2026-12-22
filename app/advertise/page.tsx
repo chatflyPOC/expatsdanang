@@ -15,6 +15,9 @@ import {
   LIFETIME, PACKAGES, PROMO_LAST_DAY, REVIEW_TIME, SAMPLE_LISTING_SLUG,
   formatUsd, formatVnd, getPackage, usdToVnd, AdvertisePackage,
 } from '@/lib/advertise'
+import {
+  EVENT_DATE_PRICE_USD, EVENT_MIN_LEAD_HOURS, EVENT_PASS_MONTHS, EVENT_PASS_PRICE_USD, EVENT_PASS_USES, EVENT_REVIEW_TIME,
+} from '@/lib/events'
 
 // A function, not a constant: the prices change when the promo ends.
 export function generateMetadata(): Metadata {
@@ -23,7 +26,7 @@ export function generateMetadata(): Metadata {
   return pageMetadata({
     title: 'List Your Business on Expats Da Nang',
     description:
-      `Reach foreigners living in Da Nang. List your business in the expat directory for ${formatUsd(listing.priceUsd)} a year or publish a sponsored guide for ${formatUsd(guide.priceUsd)}.`,
+      `Reach foreigners living in Da Nang. List your business in the expat directory for ${formatUsd(listing.priceUsd)} a year, post an event for ${formatUsd(EVENT_DATE_PRICE_USD)}, or publish a sponsored guide for ${formatUsd(guide.priceUsd)}.`,
     path: '/advertise',
     keywords: ['advertise to expats Da Nang', 'list business Da Nang', 'expat directory listing', 'sponsored guide Da Nang'],
   })
@@ -47,6 +50,13 @@ const GUIDE_POINTS = [
   'Clearly labelled “Sponsored” — readers trust what is disclosed',
 ]
 
+const EVENT_POINTS = [
+  'Your event in the calendar, with its own page',
+  'A poster drawn for you if you have none',
+  'Buttons to message you, get directions and save the date',
+  `Or a year pass: ${EVENT_PASS_USES} dates in ${EVENT_PASS_MONTHS} months for ${formatUsd(EVENT_PASS_PRICE_USD)}`,
+]
+
 /** What the listing's own page holds, field by field from the listing form. */
 const LISTING_PAGE_PARTS = [
   'Up to 6 photos, your choice of cover first',
@@ -60,11 +70,11 @@ const LISTING_PAGE_PARTS = [
 const STEPS = [
   { icon: SendIcon, title: 'Submit', text: 'Fill in the form with your own text and photos.' },
   { icon: QrIcon, title: 'Pay', text: 'Scan the VietQR code — amount and message are filled in.' },
-  { icon: SearchIcon, title: 'Review', text: `We check it and publish, usually within ${REVIEW_TIME}.` },
+  { icon: SearchIcon, title: 'Review', text: `We check it and publish, usually within ${REVIEW_TIME}. Events take ${EVENT_REVIEW_TIME}.` },
   {
     icon: CalendarIcon,
     title: 'Stay online',
-    text: `Listings run for 12 months, then renew at the price at that time. Guides ordered by ${PROMO_LAST_DAY} have no end date.`,
+    text: `Listings run for 12 months, then renew at the price at that time. Guides ordered by ${PROMO_LAST_DAY} have no end date. Events leave the calendar after their last date.`,
   },
 ]
 
@@ -84,6 +94,10 @@ const RULES = [
   {
     title: 'A guide has to be useful on its own.',
     text: `Write what an expat needs to know — how something works, what it costs, what to watch out for. An article that is mainly a sales pitch will be sent back. It must be original and not published anywhere else. 800–2,500 words.`,
+  },
+  {
+    title: 'Events are open to foreigners.',
+    text: `Send an event at least ${EVENT_MIN_LEAD_HOURS} hours before it starts. Each date is paid for separately. The host answers for the event and for any permit or notice it needs, and tells us when a date changes or is cancelled. A date the host cancels is not refunded.`,
   },
   {
     title: 'What we do not publish.',
@@ -153,7 +167,7 @@ function SectionHeading({ title, text, id }: { title: string; text?: string; id?
 }
 
 function PackageCard({
-  pkg, icon: Icon, bestFor, points, cta, primary,
+  pkg, icon: Icon, bestFor, points, cta, primary, unit,
 }: {
   pkg: AdvertisePackage
   icon: typeof PinIcon
@@ -161,6 +175,8 @@ function PackageCard({
   points: string[]
   cta: string
   primary?: boolean
+  /** What the price buys, where it is not a length of time. */
+  unit?: string
 }) {
   return (
     <div className="flex flex-col rounded-[22px] border border-[#E7E4DC] bg-white p-6 sm:p-8">
@@ -180,7 +196,7 @@ function PackageCard({
         </span>
         {pkg.promo && <RegularPrice pkg={pkg} className="text-[22px]" />}
         <span className="text-[15px] text-[#5B6B76]">
-          {pkg.durationMonths === LIFETIME ? 'once, no end date' : `for ${pkg.durationMonths} months`}
+          {unit ?? (pkg.durationMonths === LIFETIME ? 'once, no end date' : `for ${pkg.durationMonths} months`)}
         </span>
       </p>
       <p className="mt-2 text-[13px] text-[#5B6B76]">
@@ -288,10 +304,10 @@ export default async function AdvertisePage() {
         <div className="max-w-[1200px] mx-auto">
           <SectionHeading
             id="packages"
-            title="Two ways to be found"
+            title="Three ways to be found"
             text="The price shown is the whole price, with no VAT added."
           />
-          <div className="grid md:grid-cols-2 gap-5">
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
             <PackageCard
               pkg={listingPkg}
               icon={PinIcon}
@@ -299,6 +315,14 @@ export default async function AdvertisePage() {
               points={LISTING_POINTS}
               cta="List my business"
               primary
+            />
+            <PackageCard
+              pkg={getPackage('event')}
+              icon={CalendarIcon}
+              bestFor="For something on a date"
+              points={EVENT_POINTS}
+              cta="List my event"
+              unit="per date"
             />
             <PackageCard
               pkg={getPackage('guide')}

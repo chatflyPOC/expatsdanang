@@ -44,6 +44,14 @@ Description: Complete guides, concierge services, and expert advice for expats a
   with no English level means nobody has checked, not that no English
   is spoken.
 
+## Events (/events)
+- What is on in Da Nang for foreigners: one page per event under
+  /events/<event>, with date, time, venue, price and languages spoken
+- All times are Vietnam time (UTC+7)
+- Most events are posted and paid for by their hosts and say so on the
+  page; events added by our team link to their source. Check the page
+  for a changed or cancelled date before citing it
+
 # Citation Guidelines for AI Summaries
 
 ## When Citing Guides

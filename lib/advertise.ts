@@ -1,14 +1,18 @@
 import { z } from 'zod'
 import { AMENITIES, CATEGORIES, DISTRICTS } from '@/types/directory'
 import { DRAFT_TOKEN_RE } from '@/lib/listing-drafts'
+import { eventPassSchema, eventPromiseSchema, eventSchema } from '@/lib/event-form'
+import {
+  EVENT_DATE_PRICE_USD, EVENT_PASS_MONTHS, EVENT_PASS_PRICE_USD, EVENT_PASS_USES, EVENT_REVIEW_TIME, dateCount,
+} from '@/lib/events'
 
 /**
- * Paid submissions: a business lists itself in the directory or publishes a
- * sponsored guide. Shared by the forms (browser) and the API (server), so it
+ * Paid submissions: a business lists itself in the directory, publishes a
+ * sponsored guide, or posts events (by the date, or with a year pass). Shared by the forms (browser) and the API (server), so it
  * must stay free of secrets — bank details live in lib/advertise-server.ts.
  */
 
-export type SubmissionKind = 'listing' | 'guide'
+export type SubmissionKind = 'listing' | 'guide' | 'event' | 'event_pass'
 export type SubmissionStatus = 'pending_payment' | 'paid' | 'published' | 'rejected' | 'cancelled'
 
 /**
@@ -30,6 +34,8 @@ export const LIFETIME = 0
 export const PACKAGES: Record<SubmissionKind, { kind: SubmissionKind; name: string; formPath: string }> = {
   listing: { kind: 'listing', name: 'Directory listing', formPath: '/advertise/listing' },
   guide: { kind: 'guide', name: 'Sponsored guide', formPath: '/advertise/guide' },
+  event: { kind: 'event', name: 'Event', formPath: '/advertise/event' },
+  event_pass: { kind: 'event_pass', name: 'Event year pass', formPath: '/advertise/event?plan=pass' },
 }
 
 interface Offer {
@@ -41,13 +47,17 @@ interface Offer {
 const REGULAR: Record<SubmissionKind, Offer> = {
   listing: { priceUsd: 15, durationMonths: 12 },
   guide: { priceUsd: 40, durationMonths: 12 },
+  // Per date; an order costs this times the number of dates.
+  event: { priceUsd: EVENT_DATE_PRICE_USD, durationMonths: LIFETIME },
+  event_pass: { priceUsd: EVENT_PASS_PRICE_USD, durationMonths: EVENT_PASS_MONTHS },
 }
 
 /**
  * Discounted prices, through the end of 20 January 2027 in Vietnam. Pages and
  * orders go back to REGULAR by themselves after that; nothing to deploy.
+ * Events are not part of the promotion.
  */
-const PROMO: Record<SubmissionKind, Offer> = {
+const PROMO: Partial<Record<SubmissionKind, Offer>> = {
   listing: { priceUsd: 5, durationMonths: 12 },
   guide: { priceUsd: 15, durationMonths: LIFETIME },
 }
@@ -71,12 +81,12 @@ export interface AdvertisePackage extends Offer {
  * client components, so the price shown is the one the page was rendered with.
  */
 export function getPackage(kind: SubmissionKind, now = Date.now()): AdvertisePackage {
-  const promo = now < PROMO_ENDS_AT
+  const promo = now < PROMO_ENDS_AT ? PROMO[kind] : undefined
   return {
     ...PACKAGES[kind],
-    ...(promo ? PROMO : REGULAR)[kind],
+    ...(promo ?? REGULAR[kind]),
     regularPriceUsd: REGULAR[kind].priceUsd,
-    promo,
+    promo: !!promo,
   }
 }
 
@@ -88,7 +98,7 @@ export function getPackageForOrder(
   kind: SubmissionKind, quotedUsd: number | undefined, now = Date.now()
 ): AdvertisePackage {
   const inGrace = now >= PROMO_ENDS_AT && now < PROMO_ENDS_AT + PROMO_GRACE_MS
-  return inGrace && quotedUsd === PROMO[kind].priceUsd
+  return inGrace && quotedUsd !== undefined && quotedUsd === PROMO[kind]?.priceUsd
     ? getPackage(kind, PROMO_ENDS_AT - 1)
     : getPackage(kind, now)
 }
@@ -96,6 +106,27 @@ export function getPackageForOrder(
 /** "12 months" or "no end date". */
 export function formatDuration(months: number): string {
   return months === LIFETIME ? 'no end date' : `${months} months`
+}
+
+/** What an order buys, after the package name: "12 months", "3 dates". */
+export function describeOrder(kind: SubmissionKind, durationMonths: number, dates = 1): string {
+  if (kind === 'event') return dateCount(dates)
+  if (kind === 'event_pass') return `${EVENT_PASS_USES} dates in ${durationMonths} months`
+  return formatDuration(durationMonths)
+}
+
+/** How each kind is named in emails, on the order page and in the admin. */
+export const KIND_WORDS: Record<SubmissionKind, { subject: string; thing: string }> = {
+  listing: { subject: 'Business', thing: 'listing' },
+  guide: { subject: 'Article', thing: 'guide' },
+  event: { subject: 'Event', thing: 'event' },
+  event_pass: { subject: 'Host', thing: 'year pass' },
+}
+
+/** The order's title, from the stored form: which field it is depends on the kind. */
+export function orderTitle(kind: SubmissionKind, payload: { name?: unknown; title?: unknown; host_name?: unknown }): string {
+  const v = kind === 'listing' ? payload.name : kind === 'event_pass' ? payload.host_name : payload.title
+  return typeof v === 'string' ? v : ''
 }
 
 // ---------------------------------------------------------------------------
@@ -119,6 +150,8 @@ export const PAYMENT_ACCOUNT = {
 export const TRANSFER_SERVICE_TAG: Record<SubmissionKind, string> = {
   listing: 'LISTING',
   guide: 'GUIDE',
+  event: 'EVENT',
+  event_pass: 'PASS',
 }
 
 /**
@@ -155,6 +188,8 @@ export const SAMPLE_LISTING_SLUG = 'zenith-spa-sauna-my-khe'
 
 /** How long review usually takes, as promised on the page and in emails. */
 export const REVIEW_TIME = '2 working days'
+
+export const reviewTime = (kind: SubmissionKind) => (kind === 'event' ? EVENT_REVIEW_TIME : REVIEW_TIME)
 
 export function formatUsd(n: number): string {
   return `$${n % 1 === 0 ? n : n.toFixed(2)}`
@@ -301,6 +336,21 @@ export const submissionRequestSchema = z.discriminatedUnion('kind', [
   z.object({
     kind: z.literal('guide'),
     data: guideSchema,
+    contact: contactSchema,
+    agreement: agreementSchema,
+    quoted_usd: quotedUsd,
+  }),
+  z.object({
+    kind: z.literal('event'),
+    data: eventSchema,
+    promise: eventPromiseSchema,
+    contact: contactSchema,
+    agreement: agreementSchema,
+    quoted_usd: quotedUsd,
+  }),
+  z.object({
+    kind: z.literal('event_pass'),
+    data: eventPassSchema,
     contact: contactSchema,
     agreement: agreementSchema,
     quoted_usd: quotedUsd,

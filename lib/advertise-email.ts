@@ -1,8 +1,9 @@
 import { Resend } from 'resend'
 import {
-  PACKAGES, PAYMENT_ACCOUNT, REVIEW_TIME, SubmissionKind,
-  formatDuration, formatUsd, formatVnd, transferContent,
+  KIND_WORDS, PACKAGES, PAYMENT_ACCOUNT, SubmissionKind,
+  describeOrder, formatUsd, formatVnd, reviewTime, transferContent,
 } from '@/lib/advertise'
+import { EVENT_REVIEW_TIME, dateCount } from '@/lib/events'
 import { escapeHtml } from '@/lib/tiptap-render'
 import { orderUrl, siteUrl } from '@/lib/advertise-server'
 
@@ -23,11 +24,13 @@ export interface OrderEmailData {
   id: string
   code: string
   kind: SubmissionKind
-  /** Business name for listings, article title for guides. */
+  /** Business, article, event or host name, by kind. */
   title: string
   price_usd: number
   amount_vnd: number
   duration_months: number
+  /** Number of dates in an event order. */
+  dates?: number
   contact_name: string
   contact_email: string
   contact_phone?: string | null
@@ -104,8 +107,8 @@ export async function sendOrderReceived(d: OrderEmailData) {
   const body = `
     ${rows([
       ['Order', escapeHtml(d.code)],
-      ['Package', `${escapeHtml(pkg.name)} · ${formatDuration(d.duration_months)}`],
-      [d.kind === 'listing' ? 'Business' : 'Article', escapeHtml(d.title)],
+      ['Package', `${escapeHtml(pkg.name)} · ${describeOrder(d.kind, d.duration_months, d.dates)}`],
+      [KIND_WORDS[d.kind].subject, escapeHtml(d.title)],
       ['Amount', priceLine(d)],
     ])}
     <p style="margin:20px 0 8px;font-weight:600;color:#111827;">Pay by bank transfer</p>
@@ -117,7 +120,7 @@ export async function sendOrderReceived(d: OrderEmailData) {
       ['Amount', formatVnd(d.amount_vnd)],
       ['Message', `<span style="font-family:monospace;">${escapeHtml(content)}</span>`],
     ])}
-    <p style="margin:16px 0 0;">Please keep the message exactly as shown, so we can match your payment. Once it arrives we review your submission, usually within ${REVIEW_TIME}.</p>`
+    <p style="margin:16px 0 0;">Please keep the message exactly as shown, so we can match your payment. ${d.kind === 'event_pass' ? 'Once it arrives we email you a private link where you post your events.' : `Once it arrives we review your submission, usually within ${reviewTime(d.kind)}.`}</p>`
   await send(
     d.contact_email,
     `Your order ${d.code} — ${pkg.name}`,
@@ -136,7 +139,7 @@ export async function sendOrderAdminAlert(d: OrderEmailData) {
   const body = rows([
     ['Order', escapeHtml(d.code)],
     ['Package', escapeHtml(pkg.name)],
-    [d.kind === 'listing' ? 'Business' : 'Article', escapeHtml(d.title)],
+    [KIND_WORDS[d.kind].subject, escapeHtml(d.title)],
     ['Amount', priceLine(d)],
     ['Transfer message', `<span style="font-family:monospace;">${escapeHtml(transferContent(d.code, d.kind))}</span>`],
     ['Contact', `${escapeHtml(d.contact_name)} · ${escapeHtml(d.contact_email)} · ${escapeHtml(d.contact_phone ?? '')}`],
@@ -145,7 +148,7 @@ export async function sendOrderAdminAlert(d: OrderEmailData) {
   if (!to) return
   await send(
     to,
-    `[Expats Da Nang] New ${d.kind} order ${d.code} — ${d.title}`,
+    `[Expats Da Nang] New ${KIND_WORDS[d.kind].thing} order ${d.code} — ${d.title}`,
     layout({
       heading: 'New paid submission (awaiting payment)',
       intro: 'When the transfer reaches the account, mark it paid in the admin Submissions tab.',
@@ -164,7 +167,7 @@ export async function sendOrderPaid(d: OrderEmailData) {
     layout({
       heading: 'Payment received',
       intro: `Hi ${escapeHtml(d.contact_name)}, we received ${formatVnd(d.amount_vnd)} for order ${escapeHtml(d.code)}.`,
-      body: `<p style="margin:0;">Your ${d.kind === 'listing' ? 'listing' : 'guide'} “${escapeHtml(d.title)}” is now in review. We usually publish within ${REVIEW_TIME} and will email you the link.</p>`,
+      body: `<p style="margin:0;">Your ${KIND_WORDS[d.kind].thing} “${escapeHtml(d.title)}” is now in review. We usually publish within ${reviewTime(d.kind)} and will email you the link.</p>`,
       cta: { label: 'View your order', href: orderUrl(d.id) },
     })
   )
@@ -174,13 +177,14 @@ export type PublishedEmailData = OrderEmailData & { public_path: string; expires
 
 /** Subject and HTML of the approval email, separate from sending so it can be previewed. */
 export function orderPublishedEmail(d: PublishedEmailData) {
+  if (d.kind === 'event') return eventPublishedEmail({ ...d, order: d.code })
   const until = d.expires_at
     ? new Date(d.expires_at).toLocaleDateString('en-GB', {
         day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Ho_Chi_Minh',
       })
     : 'No end date'
   const url = `${siteUrl()}${d.public_path}`
-  const thing = d.kind === 'listing' ? 'listing' : 'guide'
+  const { subject, thing } = KIND_WORDS[d.kind]
   const title = escapeHtml(d.title)
   const where = d.kind === 'listing'
     ? 'in the Expats Da Nang directory'
@@ -191,7 +195,7 @@ export function orderPublishedEmail(d: PublishedEmailData) {
 
   const body = `
     ${rows([
-      [d.kind === 'listing' ? 'Business' : 'Article', title],
+      [subject, title],
       ['Link', `<a href="${escapeHtml(url)}" style="color:#1AA5D8;word-break:break-all;">${escapeHtml(url)}</a>`],
       ['Online until', escapeHtml(until)],
       ['Order', escapeHtml(d.code)],
@@ -231,5 +235,100 @@ export async function sendOrderRejected(d: OrderEmailData & { note: string; wasP
       body: `<p style="margin:0;white-space:pre-line;"><strong>Reason:</strong> ${escapeHtml(d.note)}</p>${refund}`,
       cta: { label: 'View your order', href: orderUrl(d.id) },
     })
+  )
+}
+
+// ---------------------------------------------------------------------------
+// Events
+// ---------------------------------------------------------------------------
+
+interface EventEmailData {
+  title: string
+  contact_name: string
+  contact_email: string
+}
+
+/** For a single paid event (with its order code) and for one posted from a year pass. */
+function eventPublishedEmail(d: EventEmailData & { public_path: string; order?: string }) {
+  const url = `${siteUrl()}${d.public_path}`
+  const title = escapeHtml(d.title)
+  return {
+    subject: `Approved: “${d.title}” is now on Expats Da Nang`,
+    html: layout({
+      heading: 'Your event is approved',
+      intro: `Hi ${escapeHtml(d.contact_name)}, “${title}” is now in the Expats Da Nang events calendar.`,
+      body: `
+        ${rows([
+          ['Event', title],
+          ['Link', `<a href="${escapeHtml(url)}" style="color:#1AA5D8;word-break:break-all;">${escapeHtml(url)}</a>`],
+          ...(d.order ? [['Order', escapeHtml(d.order)] as [string, string]] : []),
+        ])}
+        ${button('View your event', url)}
+        <p style="margin:24px 0 0;">It leaves the calendar by itself after the last date. If the time or place changes, or it fills up or is cancelled, ${d.order ? 'reply to this email and we will update it.' : 'change it from your year pass page.'}</p>
+        <p style="margin:20px 0 0;">Thank you,<br>The Expats Da Nang team</p>`,
+    }),
+  }
+}
+
+export async function sendPassEventPublished(d: EventEmailData & { public_path: string; edit?: boolean }) {
+  const mail = eventPublishedEmail(d)
+  return send(d.contact_email, d.edit ? `Your changes to “${d.title}” are live` : mail.subject, mail.html)
+}
+
+/** The pass is active. The link in this email is the only key to it. */
+export async function sendPassActivated(d: OrderEmailData & { public_path: string; expires_at: string; uses: number }) {
+  const until = new Date(d.expires_at).toLocaleDateString('en-GB', {
+    day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Ho_Chi_Minh',
+  })
+  return send(
+    d.contact_email,
+    'Your event year pass is active',
+    layout({
+      heading: 'Your year pass is active',
+      intro: `Hi ${escapeHtml(d.contact_name)}, we received ${formatVnd(d.amount_vnd)} for order ${escapeHtml(d.code)}.`,
+      body: `
+        ${rows([
+          ['Host', escapeHtml(d.title)],
+          ['Dates', `${d.uses}, one for each date of an event`],
+          ['Valid until', escapeHtml(until)],
+        ])}
+        <p style="margin:20px 0 0;">Post, edit and cancel events from the page below. There is no password: anyone with this link can use your dates, so keep this email.</p>`,
+      cta: { label: 'Open your year pass', href: `${siteUrl()}${d.public_path}` },
+    })
+  )
+}
+
+export async function sendPassEventRejected(d: EventEmailData & { note: string; dates: number; pass_path: string }) {
+  return send(
+    d.contact_email,
+    `About your event “${d.title}”`,
+    layout({
+      heading: 'Event not approved',
+      intro: `Hi ${escapeHtml(d.contact_name)}, we could not publish “${escapeHtml(d.title)}”.`,
+      body: `<p style="margin:0;white-space:pre-line;"><strong>Reason:</strong> ${escapeHtml(d.note)}</p>
+        <p style="margin:16px 0 0;">Your year pass has its ${dateCount(d.dates)} back. To try again, open your pass and choose “Copy as new”.</p>`,
+      cta: { label: 'Open your year pass', href: `${siteUrl()}${d.pass_path}` },
+    })
+  )
+}
+
+/** To the admin: a pass holder posted or changed an event. */
+export async function sendEventReviewAlert(d: { title: string; host: string; first: string; edit: boolean }) {
+  const to = process.env.ADMIN_EMAIL
+  if (!to) return
+  await send(
+    to,
+    `[Expats Da Nang] ${d.edit ? 'Changed event' : 'New event'} to review — ${d.title}`,
+    layout({
+      heading: d.edit ? 'A host changed an event' : 'A new event is waiting',
+      intro: `Hosts are promised an answer within ${EVENT_REVIEW_TIME}.`,
+      body: rows([
+        ['Event', escapeHtml(d.title)],
+        ['Host', escapeHtml(d.host)],
+        ['First date', escapeHtml(d.first)],
+      ]),
+      cta: { label: 'Open admin', href: `${siteUrl()}/admin` },
+    }),
+    FROM_NOREPLY
   )
 }

@@ -12,6 +12,7 @@ import { whatsappHref } from '@/lib/contact'
 const NAV_PRIMARY = [
   { label: 'Housing', href: '/housing', match: '/housing' },
   { label: 'Motorbikes', href: '/motorbike-rental', match: '/motorbike-rental' },
+  { label: 'Events', href: '/events', match: '/events' },
   { label: 'Directory', href: '/directory', match: '/directory' },
   { label: 'Stories', href: '/stories', match: '/stories' },
   { label: 'Guides', href: '/guides', match: '/guides' },
@@ -34,7 +35,8 @@ const NAV_SECONDARY = [
 
 // The way in for businesses. A plain text link, never a tab: the bar is for
 // expats. From 1280px it sits beside the buttons; between 1024 and 1279px the
-// bar has about 10px to spare, so it moves to the foot of the Services menu.
+// bar has no room for it, so it moves to the foot of the Services menu. The
+// WhatsApp button shrinks to its icon there for the same reason.
 const BUSINESS_LINK = { label: 'For businesses', href: '/advertise', match: '/advertise' }
 
 const WA_HREF = whatsappHref('Hi! I need some help in Da Nang.')
@@ -150,7 +152,7 @@ export function Navbar() {
                         onClick={() => setServicesOpen(false)}
                       >
                         <span className="text-[15px] font-semibold text-[#0E1E2B]">{BUSINESS_LINK.label}</span>
-                        <span className="text-[13px] text-[#5B6B76]">List your place or publish a guide</span>
+                        <span className="text-[13px] text-[#5B6B76]">List your place, event or guide</span>
                       </Link>
                     </div>
                   </div>
@@ -172,8 +174,8 @@ export function Navbar() {
             >
               {BUSINESS_LINK.label}
             </Link>
-            <ButtonLink href={WA_HREF} variant="secondary">
-              <ChatIcon className="text-[#149447]" /> WhatsApp
+            <ButtonLink href={WA_HREF} variant="secondary" aria-label="WhatsApp" className="max-xl:w-11 max-xl:px-0">
+              <ChatIcon className="text-[#149447]" /> <span className="max-xl:hidden">WhatsApp</span>
             </ButtonLink>
             <ButtonLink href="/get-help">
               Get help <ArrowRightIcon className="transition-transform group-hover/btn:translate-x-0.5" />

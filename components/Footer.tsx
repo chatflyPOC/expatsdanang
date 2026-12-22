@@ -14,6 +14,7 @@ const SERVICES = [
 
 const RESOURCES = [
   { label: 'Guides', href: '/guides' },
+  { label: 'Events', href: '/events' },
   { label: 'Expat Directory', href: '/directory' },
   { label: 'Expat Stories', href: '/stories' },
   { label: 'FAQ', href: '/faq' },

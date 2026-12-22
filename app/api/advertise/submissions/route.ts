@@ -4,6 +4,7 @@ import {
   GUIDE_MAX_IMAGES, GUIDE_MAX_LINKS, GUIDE_MAX_WORDS, GUIDE_MIN_WORDS,
   getPackageForOrder, submissionRequestSchema, usdToVnd,
 } from '@/lib/advertise'
+import { checkEventDates } from '@/lib/event-form'
 import { isSubmissionImage, newOrderCode, submissionImagePrefix } from '@/lib/advertise-server'
 import { linkDraftToSubmission } from '@/lib/listing-drafts-server'
 import { sendOrderAdminAlert, sendOrderReceived } from '@/lib/advertise-email'
@@ -43,6 +44,8 @@ export async function POST(req: NextRequest) {
 
   let payload: Record<string, unknown>
   let title: string
+  /** Events are priced per date; everything else is one of itself. */
+  let units = 1
 
   if (parsed.data.kind === 'listing') {
     const data = parsed.data.data
@@ -55,6 +58,19 @@ export async function POST(req: NextRequest) {
     payload = { ...data }
     delete payload.images_rights
     title = data.name
+  } else if (parsed.data.kind === 'event') {
+    const data = parsed.data.data
+    if (data.poster_url && !isSubmissionImage(data.poster_url)) {
+      return bad([{ path: 'data.poster_url', message: 'Please upload the poster with the form' }])
+    }
+    const problem = checkEventDates(data, Date.now(), { isNew: true })
+    if (problem) return bad([{ path: 'data.dates', message: problem }])
+    payload = { ...data, dates: [...data.dates].sort() }
+    title = data.title
+    units = data.dates.length
+  } else if (parsed.data.kind === 'event_pass') {
+    payload = { ...parsed.data.data }
+    title = parsed.data.data.host_name
   } else {
     const data = parsed.data.data
     if (!isSubmissionImage(data.cover_image)) {
@@ -87,6 +103,7 @@ export async function POST(req: NextRequest) {
   }
 
   const pkg = getPackageForOrder(kind, parsed.data.quoted_usd)
+  const priceUsd = pkg.priceUsd * units
   const supabase = createAdminClient()
 
   // The code is short enough that a collision is possible, if rare; retry on
@@ -98,8 +115,8 @@ export async function POST(req: NextRequest) {
       .insert({
         code: newOrderCode(),
         kind,
-        price_usd: pkg.priceUsd,
-        amount_vnd: usdToVnd(pkg.priceUsd),
+        price_usd: priceUsd,
+        amount_vnd: usdToVnd(priceUsd),
         duration_months: pkg.durationMonths,
         payment_method: 'bank-transfer',
         contact_name: contact.contact_name,
@@ -125,9 +142,10 @@ export async function POST(req: NextRequest) {
     code: inserted.code,
     kind,
     title,
-    price_usd: pkg.priceUsd,
-    amount_vnd: usdToVnd(pkg.priceUsd),
+    price_usd: priceUsd,
+    amount_vnd: usdToVnd(priceUsd),
     duration_months: pkg.durationMonths,
+    dates: units,
     ...contact,
   }
   const draftToken = parsed.data.kind === 'listing' ? parsed.data.draft_token : undefined

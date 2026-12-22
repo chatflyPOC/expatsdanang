@@ -8,6 +8,8 @@ import { isBusinessIndexable, isCategoryIndexable, isMotorbikeIndexable, type Mo
 import { createAdminClient } from '@/lib/supabase/server'
 import { getBusinessSitemapRows, getCategoryCounts } from '@/lib/directory'
 import { getVideoSitemapRows } from '@/lib/videos-server'
+import { getUpcomingOccurrences } from '@/lib/events-server'
+import { eventPath, nextPerEvent } from '@/lib/events'
 import { storyPath, storyThumbnailPath, tiktokEmbedUrl } from '@/lib/videos'
 import { CATEGORIES } from '@/types/directory'
 
@@ -97,6 +99,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     sponsoredGuides,
     videoRows,
     publishedGuideRows,
+    eventOccurrences,
   ] = await Promise.all([
     getListingRows(),
     getBusinessSitemapRows(),
@@ -104,6 +107,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     getSponsoredGuideRows(),
     getVideoSitemapRows(),
     getPublishedGuideRows(),
+    getUpcomingOccurrences(),
   ])
 
   // No lastmod here: we do not track when these change, and the `now` they used to
@@ -149,6 +153,20 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
                 publication_date: v.posted_at ? `${v.posted_at}T00:00:00+07:00` : v.created_at,
               },
             ],
+          })),
+        ]
+      : []
+
+  // Only events still to come: a past event's page is noindex, and so is
+  // /events while the calendar is empty.
+  const eventPages: MetadataRoute.Sitemap =
+    eventOccurrences.length > 0
+      ? [
+          { url: `${SITE.url}/events`, changeFrequency: 'daily', priority: 0.8 },
+          ...nextPerEvent(eventOccurrences).map((e) => ({
+            url: `${SITE.url}${eventPath(e.slug)}`,
+            changeFrequency: 'weekly' as const,
+            priority: 0.6,
           })),
         ]
       : []
@@ -220,6 +238,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   return [
     ...staticPages,
     ...videoPages,
+    ...eventPages,
     ...servicePages,
     ...guidePages,
     ...sponsoredGuidePages,

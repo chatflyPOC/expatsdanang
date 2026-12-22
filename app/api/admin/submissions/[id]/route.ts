@@ -3,11 +3,14 @@ import { revalidatePath } from 'next/cache'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { createAdminClient } from '@/lib/supabase/server'
 import { DISTRICTS } from '@/types/directory'
-import { LIFETIME } from '@/lib/advertise'
+import { LIFETIME, orderTitle } from '@/lib/advertise'
 import type { ListingInput, GuideInput, SubmissionKind, SubmissionStatus } from '@/lib/advertise'
+import { toDateRows, toEventRow, type EventInput } from '@/lib/event-form'
+import { EVENT_PASS_USES, eventPath } from '@/lib/events'
+import { newPassToken, passPath, revalidateEvents, uniqueEventSlug } from '@/lib/events-server'
 import { addMonths, requireAdmin, slugify, submissionImagePrefix } from '@/lib/advertise-server'
 import {
-  OrderEmailData, sendOrderPaid, sendOrderPublished, sendOrderRejected,
+  OrderEmailData, sendOrderPaid, sendOrderPublished, sendOrderRejected, sendPassActivated,
 } from '@/lib/advertise-email'
 import { renderTiptapDoc } from '@/lib/tiptap-render'
 
@@ -43,9 +46,9 @@ type Action =
   | { action: 'notes'; admin_notes: string }
 
 function emailData(s: Submission): OrderEmailData {
-  const title = s.kind === 'listing' ? String(s.payload.name ?? '') : String(s.payload.title ?? '')
   return {
-    id: s.id, code: s.code, kind: s.kind, title,
+    id: s.id, code: s.code, kind: s.kind, title: orderTitle(s.kind, s.payload),
+    dates: Array.isArray(s.payload.dates) ? s.payload.dates.length : undefined,
     price_usd: Number(s.price_usd), amount_vnd: s.amount_vnd, duration_months: s.duration_months,
     contact_name: s.contact_name, contact_email: s.contact_email, contact_phone: s.contact_phone,
   }
@@ -157,6 +160,42 @@ async function createGuide(supabase: SupabaseClient, s: Submission, expires: Dat
   }
 }
 
+async function createEvent(supabase: SupabaseClient, s: Submission) {
+  const p = s.payload as unknown as EventInput
+  const slug = await uniqueEventSlug(supabase, slugify(p.title))
+  const { data, error } = await supabase.rpc('insert_event', {
+    p_event: { ...toEventRow(p), slug, source: 'host', status: 'published', submission_id: s.id },
+    p_dates: toDateRows(p),
+  })
+  if (error) throw error
+  return { id: data as string, path: eventPath(slug) }
+}
+
+/**
+ * Money for a year pass has arrived: create it and email its private link.
+ * There is nothing to review, so the order goes straight to 'published'.
+ */
+async function activatePass(supabase: SupabaseClient, s: Submission) {
+  const token = newPassToken()
+  const expires = addMonths(new Date(), s.duration_months)
+  const { data, error } = await supabase
+    .from('event_passes')
+    .insert({
+      token,
+      submission_id: s.id,
+      host_name: orderTitle(s.kind, s.payload),
+      contact_name: s.contact_name,
+      contact_email: s.contact_email,
+      contact_phone: s.contact_phone,
+      total_uses: EVENT_PASS_USES,
+      expires_at: expires.toISOString(),
+    })
+    .select('id')
+    .single()
+  if (error) throw error
+  return { id: data.id as string, path: passPath(token), expires_at: expires.toISOString() }
+}
+
 export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const auth = await requireAdmin()
   if (!auth.ok) return NextResponse.json({ error: auth.error }, { status: auth.status })
@@ -192,6 +231,27 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
   try {
     switch (body.action) {
       case 'mark_paid': {
+        if (s.kind === 'event_pass') {
+          if (s.status !== 'pending_payment' && s.status !== 'cancelled') return conflict()
+          const pass = await activatePass(supabase, s)
+          const now = new Date().toISOString()
+          const row = await transition(['pending_payment', 'cancelled'], {
+            status: 'published',
+            paid_at: now,
+            payment_ref: body.payment_ref?.trim() || null,
+            published_at: now,
+            public_path: pass.path,
+            expires_at: pass.expires_at,
+          })
+          if (!row) {
+            await supabase.from('event_passes').delete().eq('id', pass.id)
+            return conflict()
+          }
+          const emailed = await sendPassActivated({
+            ...emailData(s), public_path: pass.path, expires_at: pass.expires_at, uses: EVENT_PASS_USES,
+          })
+          return NextResponse.json({ submission: row, emailed })
+        }
         const row = await transition(['pending_payment', 'cancelled'], {
           status: 'paid',
           paid_at: new Date().toISOString(),
@@ -203,7 +263,20 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
       }
 
       case 'publish': {
-        if (s.status !== 'paid') return conflict()
+        if (s.status !== 'paid' || s.kind === 'event_pass') return conflict()
+        if (s.kind === 'event') {
+          const event = await createEvent(supabase, s)
+          const row = await transition(['paid'], {
+            status: 'published', public_path: event.path, published_at: new Date().toISOString(),
+          })
+          if (!row) {
+            await supabase.from('events').delete().eq('id', event.id)
+            return conflict()
+          }
+          revalidateEvents()
+          const emailed = await sendOrderPublished({ ...emailData(s), public_path: event.path, expires_at: null })
+          return NextResponse.json({ submission: row, emailed })
+        }
         const expires = s.duration_months === LIFETIME ? null : addMonths(new Date(), s.duration_months)
         const created = s.kind === 'listing'
           ? await createBusiness(supabase, s, expires)
@@ -226,7 +299,11 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
 
       case 'resend_published_email': {
         if (s.status !== 'published' || !s.public_path) return conflict()
-        const emailed = await sendOrderPublished({ ...emailData(s), public_path: s.public_path, expires_at: s.expires_at })
+        const emailed = s.kind === 'event_pass'
+          ? await sendPassActivated({
+              ...emailData(s), public_path: s.public_path, expires_at: s.expires_at!, uses: EVENT_PASS_USES,
+            })
+          : await sendOrderPublished({ ...emailData(s), public_path: s.public_path, expires_at: s.expires_at })
         if (!emailed) return NextResponse.json({ error: 'The email could not be sent — check the Resend logs.' }, { status: 502 })
         return NextResponse.json({ submission: s, emailed })
       }
@@ -262,6 +339,8 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
         return NextResponse.json({ error: 'Unknown action' }, { status: 400 })
     }
   } catch (e) {
+    // Two publishes at once: the unique keys let one through.
+    if (e && typeof e === 'object' && 'code' in e && e.code === '23505') return conflict()
     console.error('[admin/submissions]', e)
     const message = e && typeof e === 'object' && 'message' in e ? String(e.message) : 'Action failed'
     return NextResponse.json({ error: message }, { status: 500 })

@@ -2,14 +2,15 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { clsx } from 'clsx'
 import {
-  ChevronDown, ExternalLink, Loader2, MapPinned, BookOpen, RefreshCw,
+  CalendarDays, ChevronDown, ExternalLink, Loader2, MapPinned, BookOpen, RefreshCw, Ticket,
 } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import {
-  PACKAGES, STATUS_LABELS, formatDuration, SubmissionKind, SubmissionStatus,
+  PACKAGES, STATUS_LABELS, describeOrder, orderTitle, SubmissionKind, SubmissionStatus,
   formatUsd, formatVnd, transferContent,
 } from '@/lib/advertise'
 import { AMENITIES, CATEGORIES, DISTRICTS } from '@/types/directory'
+import { EVENT_CATEGORY, formatDayShort, formatEventPrice, isEventCategory } from '@/lib/events'
 
 type Submission = {
   id: string
@@ -46,7 +47,8 @@ const STATUS_STYLES: Record<SubmissionStatus, string> = {
 const fmt = (iso: string | null) =>
   iso ? new Date(iso).toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '—'
 
-const titleOf = (s: Submission) => String((s.kind === 'listing' ? s.payload.name : s.payload.title) ?? '(untitled)')
+const titleOf = (s: Submission) => orderTitle(s.kind, s.payload) || '(untitled)'
+const datesOf = (s: Submission) => (Array.isArray(s.payload.dates) ? (s.payload.dates as string[]) : [])
 
 /** `emailed` is set by actions that email the business: whether Resend accepted it. */
 async function act(id: string, body: Record<string, unknown>): Promise<{ submission: Submission; emailed?: boolean }> {
@@ -106,8 +108,8 @@ export function SubmissionsTab() {
 
   const replace = (s: Submission, emailed?: boolean) => {
     setRows((prev) => prev.map((r) => (r.id === s.id ? s : r)))
-    if (emailed === true) setBanner({ ok: true, text: `Approval email with the link sent to ${s.contact_email} for “${titleOf(s)}”.` })
-    if (emailed === false) setBanner({ ok: false, text: `“${titleOf(s)}” is published, but the approval email to ${s.contact_email} could not be sent. Open it under Published and use “Send approval email again”, or send them the link yourself.` })
+    if (emailed === true) setBanner({ ok: true, text: `${s.kind === 'event_pass' ? 'Year pass' : 'Approval'} email with the link sent to ${s.contact_email} for “${titleOf(s)}”.` })
+    if (emailed === false) setBanner({ ok: false, text: `“${titleOf(s)}” is ${s.kind === 'event_pass' ? 'active' : 'published'}, but the email with the link to ${s.contact_email} could not be sent. Open it under Published and use “Send approval email again”, or send them the link yourself.` })
   }
 
   const FILTERS: { id: Filter; label: string }[] = [
@@ -142,7 +144,8 @@ export function SubmissionsTab() {
 
       <p className="text-xs text-gray-500">
         Check the Techcombank account for transfers whose message carries the order code, then mark the
-        order paid. Publishing creates the directory listing or guide and emails the business its approval, the link and a thank-you.
+        order paid. Publishing creates the listing, guide or event and emails the business its approval, the link and a thank-you.
+        A year pass needs no review: marking it paid creates it and emails the host its private link.
       </p>
 
       {banner && (
@@ -170,11 +173,16 @@ export function SubmissionsTab() {
               >
                 {s.kind === 'listing'
                   ? <MapPinned size={16} className="text-[#1D9E75] flex-none" />
+                  : s.kind === 'event' ? <CalendarDays size={16} className="text-[#C9432C] flex-none" />
+                  : s.kind === 'event_pass' ? <Ticket size={16} className="text-[#C9432C] flex-none" />
                   : <BookOpen size={16} className="text-[#8b5cf6] flex-none" />}
                 <span className="font-mono text-xs text-gray-500 w-24 flex-none">{s.code}</span>
                 <span className="flex-1 min-w-0">
                   <span className="block text-sm font-medium text-gray-900 truncate">{titleOf(s)}</span>
-                  <span className="block text-xs text-gray-400 truncate">{s.contact_name} · {s.contact_email}</span>
+                  <span className="block text-xs text-gray-400 truncate">
+                    {s.kind === 'event' && datesOf(s)[0] && <strong className="font-semibold text-[#C9432C]">{formatDayShort(datesOf(s)[0])} · </strong>}
+                    {s.contact_name} · {s.contact_email}
+                  </span>
                 </span>
                 <span className="text-xs text-gray-500 hidden sm:block w-28 text-right">{formatVnd(s.amount_vnd)}</span>
                 <span className={clsx('text-[11px] font-semibold px-2 py-0.5 rounded-full flex-none', STATUS_STYLES[s.status])}>
@@ -220,7 +228,7 @@ function Detail({ s, onChange }: { s: Submission; onChange: (s: Submission, emai
     <div className="px-4 pb-5 pt-1 bg-[#fafbfc] space-y-4">
       <div className="grid md:grid-cols-2 gap-4 text-sm">
         <dl className="bg-white border border-[#edf0f5] rounded-lg p-3 space-y-1.5">
-          <Item k="Package" v={`${PACKAGES[s.kind].name} · ${formatDuration(s.duration_months)}`} />
+          <Item k="Package" v={`${PACKAGES[s.kind].name} · ${describeOrder(s.kind, s.duration_months, datesOf(s).length)}`} />
           <Item k="Amount" v={`${formatVnd(s.amount_vnd)} (${formatUsd(Number(s.price_usd))})`} />
           <Item k="Transfer message" v={<span className="font-mono">{transferContent(s.code, s.kind)}</span>} />
           <Item k="Ordered" v={fmt(s.created_at)} />
@@ -236,7 +244,10 @@ function Detail({ s, onChange }: { s: Submission; onChange: (s: Submission, emai
         </dl>
       </div>
 
-      {s.kind === 'listing' ? <ListingPreview p={s.payload} /> : <GuidePreview p={s.payload} />}
+      {s.kind === 'listing' ? <ListingPreview p={s.payload} />
+        : s.kind === 'event' ? <EventPreview p={s.payload} />
+        : s.kind === 'guide' ? <GuidePreview p={s.payload} />
+        : null}
 
       <div className="bg-white border border-[#edf0f5] rounded-lg p-3 space-y-3">
         {s.status === 'published' && s.public_path && (
@@ -245,13 +256,13 @@ function Detail({ s, onChange }: { s: Submission; onChange: (s: Submission, emai
             <a href={s.public_path} target="_blank" rel="noreferrer" className="text-[#1AA5D8] hover:underline inline-flex items-center gap-1">
               {s.public_path} <ExternalLink size={12} />
             </a>
-            . Edit it in the {s.kind === 'listing' ? 'Directory' : 'Guides'} tab.
+            . {s.kind === 'event_pass' ? 'This is the host’s private page: do not share it.' : `Edit it in the ${s.kind === 'listing' ? 'Directory' : s.kind === 'event' ? 'Events' : 'Guides'} tab.`}
           </p>
         )}
         {s.status === 'published' && s.public_path && (
           <button
             disabled={!!busy}
-            onClick={() => run('resend', { action: 'resend_published_email' }, `Email the approval and link to ${s.contact_email} again?`)}
+            onClick={() => run('resend', { action: 'resend_published_email' }, `Email the link to ${s.contact_email} again?`)}
             className={clsx(btn, 'border border-[#D1D5DB] text-gray-600 hover:bg-gray-50')}
           >
             {busy === 'resend' && <Loader2 size={12} className="animate-spin" />} Send approval email again
@@ -268,7 +279,7 @@ function Detail({ s, onChange }: { s: Submission; onChange: (s: Submission, emai
             />
             <button
               disabled={!!busy}
-              onClick={() => run('paid', { action: 'mark_paid', payment_ref: paymentRef }, `Confirm you received ${formatVnd(s.amount_vnd)} with message ${transferContent(s.code, s.kind)}? The business gets an email.`)}
+              onClick={() => run('paid', { action: 'mark_paid', payment_ref: paymentRef }, `Confirm you received ${formatVnd(s.amount_vnd)} with message ${transferContent(s.code, s.kind)}? ${s.kind === 'event_pass' ? 'This starts the year pass and emails its link.' : 'The business gets an email.'}`)}
               className={clsx(btn, 'bg-blue-600 text-white hover:bg-blue-700')}
             >
               {busy === 'paid' && <Loader2 size={12} className="animate-spin" />} Mark paid
@@ -388,6 +399,33 @@ function ListingPreview({ p }: { p: Record<string, unknown> }) {
       </dl>
       <Item k="Features" v={amenities.length ? amenities.join(', ') : '—'} />
       <Item k="One-liner" v={str(p.short_description)} />
+      <Item k="About" v={<span className="whitespace-pre-line">{str(p.description)}</span>} />
+    </div>
+  )
+}
+
+function EventPreview({ p }: { p: Record<string, unknown> }) {
+  const dates = Array.isArray(p.dates) ? (p.dates as string[]) : []
+  const link = (v: unknown) => typeof v === 'string' && v
+    ? <a className="text-[#1AA5D8] hover:underline break-all" href={v} target="_blank" rel="noreferrer">{v}</a> : '—'
+  return (
+    <div className="bg-white border border-[#edf0f5] rounded-lg p-3 text-sm space-y-3">
+      {typeof p.poster_url === 'string' && p.poster_url && (
+        // eslint-disable-next-line @next/next/no-img-element -- admin preview of an uploaded poster
+        <a href={p.poster_url} target="_blank" rel="noreferrer"><img src={p.poster_url} alt="Poster" className="h-40 rounded-md border border-[#edf0f5]" /></a>
+      )}
+      <dl className="grid md:grid-cols-2 gap-x-6 gap-y-1.5">
+        <Item k="Event" v={str(p.title)} />
+        <Item k="Type" v={isEventCategory(p.category) ? EVENT_CATEGORY[p.category].label : str(p.category)} />
+        <Item k="Dates" v={dates.map(formatDayShort).join(', ') || '—'} />
+        <Item k="Time" v={`${str(p.start_time)} – ${str(p.end_time)}`} />
+        <Item k="Venue" v={`${str(p.venue)}, ${DISTRICTS.find((d) => d.value === p.district)?.label ?? str(p.district)}`} />
+        <Item k="Maps" v={link(p.maps_url)} />
+        <Item k="Price" v={`${formatEventPrice(Number(p.price_vnd ?? 0))}${p.price_note ? ` (${p.price_note})` : ''}`} />
+        <Item k="Languages" v={list(p.languages)} />
+        <Item k="Host" v={str(p.host_name)} />
+        <Item k="Contact link" v={link(p.contact)} />
+      </dl>
       <Item k="About" v={<span className="whitespace-pre-line">{str(p.description)}</span>} />
     </div>
   )

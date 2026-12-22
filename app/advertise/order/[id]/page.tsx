@@ -5,8 +5,8 @@ import { ChatIcon, CircleXIcon, ClockIcon, ExternalIcon, VerifiedIcon } from '@/
 import { clsx } from 'clsx'
 import { createAdminClient } from '@/lib/supabase/server'
 import {
-  PACKAGES, formatDuration, PAYMENT_ACCOUNT, REVIEW_TIME, STATUS_LABELS, SubmissionKind, SubmissionStatus,
-  formatUsd, formatVnd, transferContent, vietQrImageUrl,
+  KIND_WORDS, PACKAGES, describeOrder, orderTitle, PAYMENT_ACCOUNT, STATUS_LABELS, SubmissionKind, SubmissionStatus,
+  formatUsd, formatVnd, reviewTime, transferContent, vietQrImageUrl,
 } from '@/lib/advertise'
 import { WHATSAPP_NUMBER } from '@/lib/contact'
 import { AutoRefresh, CopyButton } from '@/components/advertise/OrderClientBits'
@@ -33,7 +33,7 @@ type Order = {
   expires_at: string | null
   public_path: string | null
   decision_note: string | null
-  payload: { name?: string; title?: string }
+  payload: { name?: string; title?: string; host_name?: string; dates?: string[] }
 }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
@@ -45,12 +45,12 @@ async function getOrder(id: string): Promise<Order | null> {
       .from('submissions')
       // Only what this page shows. The contact details stay out of it: anyone
       // holding the link can open this page.
-      .select('id, code, kind, status, price_usd, amount_vnd, duration_months, created_at, paid_at, published_at, expires_at, public_path, decision_note, payload->name, payload->title')
+      .select('id, code, kind, status, price_usd, amount_vnd, duration_months, created_at, paid_at, published_at, expires_at, public_path, decision_note, payload->name, payload->title, payload->host_name, payload->dates')
       .eq('id', id)
       .single()
     if (!data) return null
-    const row = data as unknown as Omit<Order, 'payload'> & { name?: string; title?: string }
-    return { ...row, payload: { name: row.name, title: row.title } }
+    const row = data as unknown as Omit<Order, 'payload'> & Order['payload']
+    return { ...row, payload: { name: row.name, title: row.title, host_name: row.host_name, dates: row.dates } }
   } catch {
     return null
   }
@@ -60,7 +60,7 @@ function fmtDate(iso: string | null) {
   return iso ? new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) : ''
 }
 
-function Steps({ status }: { status: SubmissionStatus }) {
+function Steps({ status, isPass }: { status: SubmissionStatus; isPass: boolean }) {
   const reached = {
     submitted: true,
     paid: status === 'paid' || status === 'published',
@@ -69,7 +69,7 @@ function Steps({ status }: { status: SubmissionStatus }) {
   const items = [
     { key: 'submitted', label: 'Submitted' },
     { key: 'paid', label: 'Paid' },
-    { key: 'published', label: 'Published' },
+    { key: 'published', label: isPass ? 'Active' : 'Published' },
   ] as const
   return (
     <ol className="flex items-center gap-2 text-xs">
@@ -107,7 +107,9 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
   if (!order) notFound()
 
   const pkg = PACKAGES[order.kind]
-  const subject = order.kind === 'listing' ? order.payload.name : order.payload.title
+  const isPass = order.kind === 'event_pass'
+  const subject = orderTitle(order.kind, order.payload)
+  const { thing } = KIND_WORDS[order.kind]
   const content = transferContent(order.code, order.kind)
 
   return (
@@ -115,11 +117,11 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
       {(order.status === 'pending_payment' || order.status === 'paid') && <AutoRefresh />}
 
       <p className="text-xs font-semibold uppercase tracking-widest text-[#1D9E75] mb-2">Order {order.code}</p>
-      <h1 className="text-2xl sm:text-3xl font-semibold text-gray-900 mb-1">{STATUS_LABELS[order.status]}</h1>
+      <h1 className="text-2xl sm:text-3xl font-semibold text-gray-900 mb-1">{isPass && order.status === 'published' ? 'Your pass is active' : STATUS_LABELS[order.status]}</h1>
       <p className="text-gray-500 mb-5">
         {pkg.name}{subject ? ` · ${subject}` : ''}
       </p>
-      <Steps status={order.status} />
+      <Steps status={order.status} isPass={isPass} />
 
       {order.status === 'pending_payment' && (
         <section className="mt-8 border border-[#E5E7EB] rounded-2xl p-5 sm:p-6">
@@ -156,24 +158,29 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
         <section className="mt-8 bg-[#f0fdf9] border border-[#B6E5D4] rounded-2xl p-5 sm:p-6">
           <p className="font-semibold text-[#0F6E56] mb-1">Payment received{order.paid_at ? ` on ${fmtDate(order.paid_at)}` : ''}</p>
           <p className="text-sm text-gray-600">
-            We are reviewing your {order.kind === 'listing' ? 'listing' : 'guide'} and usually publish within{' '}
-            {REVIEW_TIME}. You will get an email with the link.
+            We are reviewing your {thing} and usually publish within{' '}
+            {reviewTime(order.kind)}. You will get an email with the link.
           </p>
         </section>
       )}
 
       {order.status === 'published' && (
         <section className="mt-8 bg-[#f0fdf9] border border-[#B6E5D4] rounded-2xl p-5 sm:p-6">
-          <p className="font-semibold text-[#0F6E56] mb-1">Live on Expats Da Nang</p>
+          <p className="font-semibold text-[#0F6E56] mb-1">{isPass ? 'Ready to use' : 'Live on Expats Da Nang'}</p>
           <p className="text-sm text-gray-600 mb-4">
-            Published {fmtDate(order.published_at)} · {order.expires_at ? `stays up until ${fmtDate(order.expires_at)}` : 'no end date'}.
+            {isPass
+              ? `Post and change events from your private page until ${fmtDate(order.expires_at)}. The link is in your email too. Keep it to yourself: anyone who has it can use your dates.`
+              : `Published ${fmtDate(order.published_at)} · ${
+                  order.kind === 'event' ? 'leaves the calendar after its last date'
+                  : order.expires_at ? `stays up until ${fmtDate(order.expires_at)}` : 'no end date'
+                }.`}
           </p>
           {order.public_path && (
             <Link
               href={order.public_path}
               className="inline-flex items-center gap-1.5 bg-[#1D9E75] text-white text-sm font-medium px-5 py-2.5 rounded-full hover:bg-[#0F6E56] transition-colors"
             >
-              View it on the site <ExternalIcon size={14} />
+              {isPass ? 'Open your year pass' : <>View it on the site <ExternalIcon size={14} /></>}
             </Link>
           )}
         </section>
@@ -201,7 +208,7 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
 
       <section className="mt-8 border border-[#E5E7EB] rounded-2xl p-5 sm:p-6">
         <h2 className="text-xs font-semibold uppercase tracking-widest text-gray-400 mb-2">Order summary</h2>
-        <Row label="Package" value={`${pkg.name} · ${formatDuration(order.duration_months)}`} />
+        <Row label="Package" value={`${pkg.name} · ${describeOrder(order.kind, order.duration_months, order.payload.dates?.length)}`} />
         <Row label="Price" value={`${formatUsd(Number(order.price_usd))} · ${formatVnd(order.amount_vnd)}`} />
         <Row label="Ordered" value={fmtDate(order.created_at)} />
         <p className="text-xs text-gray-400 mt-3">
