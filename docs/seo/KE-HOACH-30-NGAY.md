@@ -27,7 +27,7 @@ Nút WhatsApp trong guide và trang dịch vụ điền sẵn tên trang khách 
 
 **Site thật (www.expatsdanang.com):** 141 URL trong sitemap đều trả 200, có một H1, canonical đúng, không noindex, không trùng title. Không thấy link nội bộ hỏng. Có 24 guide đang hiển thị (12 tĩnh, 12 từ cơ sở dữ liệu).
 
-**Cần sửa gấp:** 6 guide đang hiển thị có thông tin sai về e-visa và IDP. Bản sửa từng câu: `content/drafts/SUA-6-GUIDE-DANG-HIEN-THI.md`.
+**Đã sửa ngày 22/12:** 6 guide đang hiển thị từng có thông tin sai về e-visa và IDP. Bản sửa từng câu: `content/drafts/SUA-6-GUIDE-DANG-HIEN-THI.md`.
 
 **Số liệu GSC duy nhất hiện có** lấy từ commit bc4771e, 24/11–19/12/2026: trang Yamaha XMAX 300 có 209 impression, vị trí trung bình 5,9. Bốn trang Kawasaki Z300, Yamaha MT-03, Honda CB150X và KTM Duke 390 đã có click. Người dùng tìm theo tên mẫu xe, nên các trang này được ưu tiên.
 
@@ -61,8 +61,8 @@ Chưa có số lượng tìm kiếm. Thứ tự dưới đây dựa trên kết 
 
 | Ưu tiên | Chủ đề | Từ khóa chính | Phục vụ | Trạng thái |
 |---|---|---|---|---|
-| 1 | Thuê nhà, thuê xe dịp Tết 2027 | tet 2027 da nang rent | Căn hộ, xe | Đã viết |
-| 1 | Đặt cọc xe và hộ chiếu | motorbike rental deposit da nang passport | Xe | Đã viết |
+| 1 | Thuê nhà, thuê xe dịp Tết 2027 | tet 2027 da nang rent | Căn hộ, xe | Đã đăng 22/12 |
+| 1 | Đặt cọc xe và hộ chiếu | motorbike rental deposit da nang passport | Xe | Đã đăng 22/12 |
 | 2 | Tiền cọc và số tháng trả trước khi thuê nhà | da nang apartment deposit | Căn hộ | Tuần 1 |
 | 2 | Bằng nước nào được lái xe máy | can i ride a motorbike in da nang | Xe | Tuần 2, viết lại bài IDP |
 | 2 | Hết hạn e-visa: ra và vào lại | vietnam visa run da nang | Visa | Tuần 2 |
@@ -75,8 +75,8 @@ Chưa có số lượng tìm kiếm. Thứ tự dưới đây dựa trên kết 
 ## Lịch
 
 **Tuần 1 (23–29/12): nền và bài gấp**
-- [ ] Nam duyệt bản sửa 6 guide đang hiển thị
-- [ ] Nam duyệt và xuất bản 2 bài đã viết. Bài Tết cần lên trước: nghỉ Tết từ 4 đến 10/2/2027
+- [x] Sửa 6 guide đang hiển thị (đăng 22/12)
+- [x] Xuất bản 2 bài: cọc xe máy, Tết 2027 (đăng 22/12)
 - [ ] Nam kết nối GSC; job lấy số nền 90 ngày
 - [x] Kiểm tra site thật: sitemap, robots, bài đang hiển thị, link hỏng
 - [ ] Rút title và meta description các guide trong bảng audit

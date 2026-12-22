@@ -1,6 +1,6 @@
-# Bản sửa cho 6 guide đang hiển thị (chờ Nam duyệt)
+# Bản sửa cho 6 guide đang hiển thị (đã đăng 22/12/2026)
 
-Đọc từ site thật ngày 22/12/2026. Các bài này nằm trong cơ sở dữ liệu, nên phải sửa trong `/admin` hoặc qua Guides API.
+Đọc từ site thật ngày 22/12/2026. Đã đăng qua Guides API.
 
 **Vì sao cần sửa:** các bài nói trái với hai guide đã kiểm chứng của site, `visa-options-da-nang` và `getting-around-da-nang`:
 

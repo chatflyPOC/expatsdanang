@@ -8,5 +8,6 @@ Mới nhất ở trên. Mỗi lần chạy ghi: đã làm gì, kiểm tra gì, �
 - **Đã kiểm tra:** 2 bài qua dry-run của Guides API và `scripts/check-guides-api.mjs` trên bản local.
 - **Site thật:** 141 URL đều trả 200, không trùng title, không thấy link nội bộ hỏng. 6 guide đang hiển thị sai về e-visa và IDP; đã soạn bản sửa.
 - **Đang vướng:** GSC chưa kết nối trong Supermetrics, chưa có số liệu tìm kiếm.
-- **Chờ Nam duyệt:** bản sửa 6 guide; xuất bản 2 bài; đưa nhánh lên `main`; các mục "Cần Nam xác nhận" trong kế hoạch.
+- **Đã đăng (Nam duyệt):** nhánh lên `main`; bản sửa 6 guide; 2 bài mới. Bản đã đăng nằm ở `content/updates/` và `content/drafts/`.
+- **Chờ Nam:** các mục "Cần Nam xác nhận" trong kế hoạch.
 - **Kế tiếp:** rút title và meta description các guide quá dài.
