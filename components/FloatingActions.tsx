@@ -15,10 +15,21 @@ function hasOwnBottomBar(pathname: string) {
   return /^\/rentals\/[^/]+/.test(pathname) || /^\/motorbike-rental\/[^/]+/.test(pathname)
 }
 
+const AUTO_OPEN_MS = 2000
+
+/**
+ * Whether the card has had its one showing this visit. A session cookie, not
+ * sessionStorage: storage is per tab, so every guide opened in a new tab would
+ * greet the reader again.
+ */
+const wasShown = () => document.cookie.split('; ').includes('chat_shown=1')
+const markShown = () => { document.cookie = 'chat_shown=1; path=/; samesite=lax' }
+
 /**
  * Global floating actions:
  *  - WhatsApp quick-chat button with a small card that opens above it
- *    (every screen size, bottom right)
+ *    (every screen size, bottom right). It opens by itself once per visit,
+ *    two seconds after the first page loads.
  *  - Back-to-top button that appears after scrolling (desktop only)
  *
  * No pulsing ring: the button sits in the same corner on every page, and a
@@ -35,6 +46,17 @@ export function FloatingActions() {
     onScroll()
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => window.removeEventListener('scroll', onScroll)
+  }, [])
+
+  useEffect(() => {
+    if (wasShown()) return
+    const timer = setTimeout(() => {
+      // Checked again: the visitor may have used the button in the meantime.
+      if (wasShown()) return
+      markShown()
+      setOpen(true)
+    }, AUTO_OPEN_MS)
+    return () => clearTimeout(timer)
   }, [])
 
   return (
@@ -94,7 +116,10 @@ export function FloatingActions() {
           aria-label={open ? 'Close chat' : 'Chat on WhatsApp'}
           aria-expanded={open}
           aria-controls="chat-card"
-          onClick={() => setOpen((o) => !o)}
+          onClick={() => {
+            markShown()
+            setOpen((o) => !o)
+          }}
         >
           {open ? <CloseIcon /> : <ChatIcon />}
         </Button>

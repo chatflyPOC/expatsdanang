@@ -26,7 +26,7 @@ const sections: LegalSection[] = [
         </ul>
         <p>Please don&apos;t send us passport numbers, bank details or other sensitive information through the forms. If a service needs documents (for example a visa), we&apos;ll tell you how to share them safely.</p>
         <p><strong>What is collected automatically.</strong> Like most websites, our servers record technical data such as your IP address, browser type and the pages you request. We use your IP address to block spam and abuse of our forms. We also use Google Tag Manager, which can load Google Analytics, and Microsoft Clarity, which records how visitors scroll and click so we can see where the site is confusing. These tools set cookies and collect data about your device and how you use the site.</p>
-        <p><strong>What stays in your browser.</strong> Your currency and language choice, the listings you save and the guides you have rated are kept in your browser&apos;s local storage. They are not sent to us. Partner and admin accounts use a sign-in cookie.</p>
+        <p><strong>What stays in your browser.</strong> Your currency and language choice, the listings you save and the guides you have rated are kept in your browser&apos;s local storage. They are not sent to us. A cookie remembers that the chat box has opened once, until you close your browser. Partner and admin accounts use a sign-in cookie.</p>
       </>
     ),
   },
