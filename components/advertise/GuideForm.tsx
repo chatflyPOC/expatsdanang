@@ -10,11 +10,11 @@ import { Input, Textarea, fieldClass } from '@/components/ui/Input'
 import { Button, IconButton } from '@/components/ui/Button'
 import {
   GUIDE_CATEGORIES, GUIDE_MAX_IMAGES, GUIDE_MAX_LINKS, GUIDE_MAX_WORDS, GUIDE_MIN_WORDS,
-  PACKAGES, agreementSchema, contactSchema, guideSchema, formatUsd,
+  agreementSchema, contactSchema, guideSchema, formatUsd, type AdvertisePackage,
 } from '@/lib/advertise'
 import {
   AgreementFields, CharCount, Checkbox, ContactSection, FieldError, FieldLabel, FormError, FormSection,
-  Select, SubmitPanel,
+  PromoNote, Select, SubmitPanel,
 } from './FormParts'
 import { ImageUploader } from './ImageUploader'
 import { GuideEditor, docStats } from './GuideEditor'
@@ -31,7 +31,7 @@ function SinglePhoto({ value, onChange, error }: { value?: string; onChange: (v:
   return <ImageUploader value={value ? [value] : []} onChange={(urls) => onChange(urls[0] ?? '')} max={1} error={error} />
 }
 
-export function GuideForm() {
+export function GuideForm({ pkg }: { pkg: AdvertisePackage }) {
   const router = useRouter()
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -79,7 +79,7 @@ export function GuideForm() {
     setSubmitting(true)
     setError(null)
     try {
-      const id = await submitOrder('guide', values)
+      const id = await submitOrder('guide', { ...values, quoted_usd: pkg.priceUsd })
       sessionStorage.removeItem(DRAFT_KEY)
       router.push(`/advertise/order/${id}`)
     } catch (err) {
@@ -248,9 +248,10 @@ export function GuideForm() {
           {...register('data.sponsored_label')}
         />
         <AgreementFields register={register} errors={errors} />
+        <PromoNote pkg={pkg} />
         <FormError message={error} />
         <Button type="submit" size="lg" loading={submitting} className="w-full sm:w-auto">
-          Continue to payment — {formatUsd(PACKAGES.guide.priceUsd)}
+          Continue to payment — {formatUsd(pkg.priceUsd)}
           <ArrowRightIcon className="transition-transform group-hover/btn:translate-x-0.5" />
         </Button>
       </SubmitPanel>

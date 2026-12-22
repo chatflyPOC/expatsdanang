@@ -7,7 +7,7 @@ import { CATEGORIES, VERIFICATION_VALID_MONTHS } from '@/types/directory'
 import { JsonLd } from '@/components/JsonLd'
 import { absoluteUrl, breadcrumbLd, pageMetadata } from '@/lib/seo'
 import { AdvertiseCta } from '@/components/advertise/AdvertiseCta'
-import { PACKAGES, formatUsd } from '@/lib/advertise'
+import { PROMO_LAST_DAY, formatUsd, getPackage } from '@/lib/advertise'
 
 export const metadata: Metadata = pageMetadata({
   title: 'Expat Directory — Businesses & Services in Da Nang',
@@ -27,6 +27,7 @@ export const revalidate = 3600
 
 export default async function DirectoryPage() {
   const [businesses, counts] = await Promise.all([getBusinesses(), getCategoryCounts()])
+  const listingPkg = getPackage('listing')
 
   return (
     <div className="min-h-screen bg-white">
@@ -156,7 +157,8 @@ export default async function DirectoryPage() {
           </p>
           <p className="text-gray-600 leading-relaxed">
             Most listings are added by our team at no cost to the business. Owners can also
-            list their own business for {formatUsd(PACKAGES.listing.priceUsd)} a year — that buys a
+            list their own business for {formatUsd(listingPkg.priceUsd)} a year
+            {listingPkg.promo && ` (${formatUsd(listingPkg.regularPriceUsd)} after ${PROMO_LAST_DAY})`} — that buys a
             place in the directory, never the badge, and those listings say they come from the
             owner. Nobody pays to be verified. If something has changed,{' '}
             <Link href="/get-help" className="text-[#1AA5D8] hover:underline">

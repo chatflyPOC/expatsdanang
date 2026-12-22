@@ -5,7 +5,7 @@ import { ChatIcon, CircleXIcon, ClockIcon, ExternalIcon, VerifiedIcon } from '@/
 import { clsx } from 'clsx'
 import { createAdminClient } from '@/lib/supabase/server'
 import {
-  PACKAGES, PAYMENT_ACCOUNT, REVIEW_TIME, STATUS_LABELS, SubmissionKind, SubmissionStatus,
+  PACKAGES, formatDuration, PAYMENT_ACCOUNT, REVIEW_TIME, STATUS_LABELS, SubmissionKind, SubmissionStatus,
   formatUsd, formatVnd, transferContent, vietQrImageUrl,
 } from '@/lib/advertise'
 import { WHATSAPP_NUMBER } from '@/lib/contact'
@@ -166,7 +166,7 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
         <section className="mt-8 bg-[#f0fdf9] border border-[#B6E5D4] rounded-2xl p-5 sm:p-6">
           <p className="font-semibold text-[#0F6E56] mb-1">Live on Expats Da Nang</p>
           <p className="text-sm text-gray-600 mb-4">
-            Published {fmtDate(order.published_at)} · stays up until {fmtDate(order.expires_at)}.
+            Published {fmtDate(order.published_at)} · {order.expires_at ? `stays up until ${fmtDate(order.expires_at)}` : 'no end date'}.
           </p>
           {order.public_path && (
             <Link
@@ -201,7 +201,7 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
 
       <section className="mt-8 border border-[#E5E7EB] rounded-2xl p-5 sm:p-6">
         <h2 className="text-xs font-semibold uppercase tracking-widest text-gray-400 mb-2">Order summary</h2>
-        <Row label="Package" value={`${pkg.name} · ${order.duration_months} months`} />
+        <Row label="Package" value={`${pkg.name} · ${formatDuration(order.duration_months)}`} />
         <Row label="Price" value={`${formatUsd(Number(order.price_usd))} · ${formatVnd(order.amount_vnd)}`} />
         <Row label="Ordered" value={fmtDate(order.created_at)} />
         <p className="text-xs text-gray-400 mt-3">

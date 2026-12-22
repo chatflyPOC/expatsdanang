@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { ArrowRightIcon } from '@/components/icons'
 import { ButtonLink } from '@/components/ui/Button'
-import { PACKAGES, formatUsd } from '@/lib/advertise'
+import { PROMO_LAST_DAY, formatUsd, getPackage } from '@/lib/advertise'
 import { whatsappHref } from '@/lib/contact'
 
 interface Props {
@@ -18,12 +18,14 @@ interface Props {
  * page, and a figure that is missing is left out rather than guessed.
  */
 export function ListBusinessBanner({ expatsHelped, listings, categories }: Props) {
-  const listing = PACKAGES.listing
+  const listing = getPackage('listing')
   const stats = [
     expatsHelped && { value: expatsHelped, label: 'expats helped by our team' },
     listings > 0 && { value: String(listings), label: 'places in the directory' },
     categories > 0 && { value: String(categories), label: 'categories, from cafés to clinics' },
-    { value: formatUsd(listing.priceUsd), label: `for ${listing.durationMonths} months, no hidden fees` },
+    { value: formatUsd(listing.priceUsd), label: listing.promo
+      ? `for ${listing.durationMonths} months, ${formatUsd(listing.regularPriceUsd)} after ${PROMO_LAST_DAY}`
+      : `for ${listing.durationMonths} months, no hidden fees` },
   ].filter((s): s is { value: string; label: string } => Boolean(s))
 
   return (

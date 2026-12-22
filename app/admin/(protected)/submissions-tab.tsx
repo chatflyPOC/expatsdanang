@@ -6,7 +6,7 @@ import {
 } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import {
-  PACKAGES, STATUS_LABELS, SubmissionKind, SubmissionStatus,
+  PACKAGES, STATUS_LABELS, formatDuration, SubmissionKind, SubmissionStatus,
   formatUsd, formatVnd, transferContent,
 } from '@/lib/advertise'
 import { AMENITIES, CATEGORIES, DISTRICTS } from '@/types/directory'
@@ -220,12 +220,12 @@ function Detail({ s, onChange }: { s: Submission; onChange: (s: Submission, emai
     <div className="px-4 pb-5 pt-1 bg-[#fafbfc] space-y-4">
       <div className="grid md:grid-cols-2 gap-4 text-sm">
         <dl className="bg-white border border-[#edf0f5] rounded-lg p-3 space-y-1.5">
-          <Item k="Package" v={`${PACKAGES[s.kind].name} · ${s.duration_months} months`} />
+          <Item k="Package" v={`${PACKAGES[s.kind].name} · ${formatDuration(s.duration_months)}`} />
           <Item k="Amount" v={`${formatVnd(s.amount_vnd)} (${formatUsd(Number(s.price_usd))})`} />
           <Item k="Transfer message" v={<span className="font-mono">{transferContent(s.code, s.kind)}</span>} />
           <Item k="Ordered" v={fmt(s.created_at)} />
           {s.paid_at && <Item k="Paid" v={`${fmt(s.paid_at)}${s.payment_ref ? ` · ref ${s.payment_ref}` : ''}`} />}
-          {s.published_at && <Item k="Published" v={`${fmt(s.published_at)} → until ${fmt(s.expires_at)}`} />}
+          {s.published_at && <Item k="Published" v={`${fmt(s.published_at)} → ${s.expires_at ? `until ${fmt(s.expires_at)}` : 'no end date'}`} />}
           {s.decision_note && <Item k="Rejection note" v={s.decision_note} />}
         </dl>
         <dl className="bg-white border border-[#edf0f5] rounded-lg p-3 space-y-1.5">

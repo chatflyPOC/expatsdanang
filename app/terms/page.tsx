@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { pageMetadata } from '@/lib/seo'
+import { PROMO_LAST_DAY } from '@/lib/advertise'
 import { LegalPage, COMPANY, type LegalSection } from '@/components/LegalPage'
 
 export const metadata = pageMetadata({
@@ -9,7 +10,7 @@ export const metadata = pageMetadata({
   path: '/terms',
 })
 
-const UPDATED = '18 December 2026'
+const UPDATED = '22 December 2026'
 
 const sections: LegalSection[] = [
   {
@@ -77,7 +78,7 @@ const sections: LegalSection[] = [
     heading: 'Paid listings and sponsored guides',
     body: (
       <>
-        <p>Businesses can pay to appear in the directory or to publish a sponsored guide. The price and duration are shown on the <Link href="/advertise">Advertise</Link> page when you order. Each package runs for 12 months.</p>
+        <p>Businesses can pay to appear in the directory or to publish a sponsored guide. The price and duration are shown on the <Link href="/advertise">Advertise</Link> page when you order. Each package runs for 12 months, except sponsored guides ordered on or before {PROMO_LAST_DAY}: those have no end date and stay online for as long as the site runs, unless they are removed for breaking these terms.</p>
         <ul>
           <li>Payment is by bank transfer. The price shown is the full amount: no VAT is added, and we do not issue VAT invoices (không xuất hoá đơn VAT).</li>
           <li>We review every submission before publishing. If we don&apos;t publish it, we tell you why. If you have already paid, we refund the full amount to the account it came from. Or, you can fix the issue and we publish it without another payment.</li>

@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
+import { connection } from 'next/server'
 import { pageMetadata } from '@/lib/seo'
-import { PACKAGES } from '@/lib/advertise'
+import { getPackage } from '@/lib/advertise'
 import { GuideForm } from '@/components/advertise/GuideForm'
 import { OrderSummary } from '@/components/advertise/FormParts'
 import { FormPageShell } from '@/components/advertise/FormPageShell'
@@ -8,7 +9,7 @@ import { FormPageShell } from '@/components/advertise/FormPageShell'
 export const metadata: Metadata = {
   ...pageMetadata({
     title: 'Submit a Sponsored Guide',
-    description: 'Publish a sponsored guide in the Expats Da Nang Guides section for $15 a year.',
+    description: 'Publish a sponsored guide in the Expats Da Nang Guides section.',
     path: '/advertise/guide',
   }),
   robots: { index: false, follow: true },
@@ -20,7 +21,10 @@ const ACCEPTED = [
   'Your business mentioned where it helps — not in every paragraph.',
 ]
 
-export default function GuideFormPage() {
+export default async function GuideFormPage() {
+  // Rendered per request: the price has to be right the day the promo ends.
+  await connection()
+  const pkg = getPackage('guide')
   return (
     <FormPageShell
       crumb="Sponsored guide"
@@ -32,7 +36,7 @@ export default function GuideFormPage() {
         </p>
       }
       aside={
-        <OrderSummary pkg={PACKAGES.guide}>
+        <OrderSummary pkg={pkg}>
           <div className="mt-6 rounded-2xl bg-[#FBFAF6] border border-[#EFECE4] p-4">
             <p className="text-sm font-bold text-[#0E1E2B] mb-2">What makes a guide get accepted</p>
             <ul className="space-y-1.5 text-sm leading-snug text-[#3E4E59] list-disc pl-4 marker:text-[#9AA5AD]">
@@ -42,7 +46,7 @@ export default function GuideFormPage() {
         </OrderSummary>
       }
     >
-      <GuideForm />
+      <GuideForm pkg={pkg} />
     </FormPageShell>
   )
 }

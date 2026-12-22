@@ -10,11 +10,11 @@ import { Chip } from '@/components/ui/Chip'
 import { Button } from '@/components/ui/Button'
 import { AMENITIES, CATEGORIES, DISTRICTS, PAYMENT_LABELS, PaymentMethod } from '@/types/directory'
 import {
-  LISTING_MAX_IMAGES, PACKAGES, agreementSchema, contactSchema, listingSchema, formatUsd,
+  LISTING_MAX_IMAGES, agreementSchema, contactSchema, listingSchema, formatUsd, type AdvertisePackage,
 } from '@/lib/advertise'
 import {
   AgreementFields, CharCount, Checkbox, ContactSection, FieldError, FieldLabel, FormError, FormSection,
-  Select, SubmitPanel,
+  PromoNote, Select, SubmitPanel,
 } from './FormParts'
 import { ImageUploader } from './ImageUploader'
 import { SubmitError, applyServerIssues, submitOrder, useSessionDraft } from './submit'
@@ -59,7 +59,7 @@ function toggle<T>(list: T[] | undefined, item: T): T[] {
   return cur.includes(item) ? cur.filter((x) => x !== item) : [...cur, item]
 }
 
-export function ListingForm({ draft }: { draft?: ListingFormDraft }) {
+export function ListingForm({ pkg, draft }: { pkg: AdvertisePackage; draft?: ListingFormDraft }) {
   const router = useRouter()
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -102,7 +102,7 @@ export function ListingForm({ draft }: { draft?: ListingFormDraft }) {
     setError(null)
     try {
       const { data, contact, agreement } = values
-      const id = await submitOrder('listing', { data, contact, agreement, draft_token: draft?.token })
+      const id = await submitOrder('listing', { data, contact, agreement, draft_token: draft?.token, quoted_usd: pkg.priceUsd })
       sessionStorage.removeItem(draftKey)
       router.push(`/advertise/order/${id}`)
     } catch (err) {
@@ -339,9 +339,10 @@ export function ListingForm({ draft }: { draft?: ListingFormDraft }) {
           />
         )}
         <AgreementFields register={register} errors={errors} />
+        <PromoNote pkg={pkg} />
         <FormError message={error} />
         <Button type="submit" size="lg" loading={submitting} className="w-full sm:w-auto">
-          Continue to payment — {formatUsd(PACKAGES.listing.priceUsd)}
+          Continue to payment — {formatUsd(pkg.priceUsd)}
           <ArrowRightIcon className="transition-transform group-hover/btn:translate-x-0.5" />
         </Button>
       </SubmitPanel>

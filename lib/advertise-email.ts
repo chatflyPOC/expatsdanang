@@ -1,7 +1,7 @@
 import { Resend } from 'resend'
 import {
   PACKAGES, PAYMENT_ACCOUNT, REVIEW_TIME, SubmissionKind,
-  formatUsd, formatVnd, transferContent,
+  formatDuration, formatUsd, formatVnd, transferContent,
 } from '@/lib/advertise'
 import { escapeHtml } from '@/lib/tiptap-render'
 import { orderUrl, siteUrl } from '@/lib/advertise-server'
@@ -104,7 +104,7 @@ export async function sendOrderReceived(d: OrderEmailData) {
   const body = `
     ${rows([
       ['Order', escapeHtml(d.code)],
-      ['Package', `${escapeHtml(pkg.name)} · ${d.duration_months} months`],
+      ['Package', `${escapeHtml(pkg.name)} · ${formatDuration(d.duration_months)}`],
       [d.kind === 'listing' ? 'Business' : 'Article', escapeHtml(d.title)],
       ['Amount', priceLine(d)],
     ])}
@@ -170,13 +170,15 @@ export async function sendOrderPaid(d: OrderEmailData) {
   )
 }
 
-export type PublishedEmailData = OrderEmailData & { public_path: string; expires_at: string }
+export type PublishedEmailData = OrderEmailData & { public_path: string; expires_at: string | null }
 
 /** Subject and HTML of the approval email, separate from sending so it can be previewed. */
 export function orderPublishedEmail(d: PublishedEmailData) {
-  const until = new Date(d.expires_at).toLocaleDateString('en-GB', {
-    day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Ho_Chi_Minh',
-  })
+  const until = d.expires_at
+    ? new Date(d.expires_at).toLocaleDateString('en-GB', {
+        day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Ho_Chi_Minh',
+      })
+    : 'No end date'
   const url = `${siteUrl()}${d.public_path}`
   const thing = d.kind === 'listing' ? 'listing' : 'guide'
   const title = escapeHtml(d.title)

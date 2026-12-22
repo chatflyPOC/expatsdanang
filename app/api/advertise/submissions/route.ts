@@ -2,7 +2,7 @@ import { NextRequest, NextResponse, after } from 'next/server'
 import { createAdminClient } from '@/lib/supabase/server'
 import {
   GUIDE_MAX_IMAGES, GUIDE_MAX_LINKS, GUIDE_MAX_WORDS, GUIDE_MIN_WORDS,
-  PACKAGES, submissionRequestSchema, usdToVnd,
+  getPackageForOrder, submissionRequestSchema, usdToVnd,
 } from '@/lib/advertise'
 import { isSubmissionImage, newOrderCode, submissionImagePrefix } from '@/lib/advertise-server'
 import { linkDraftToSubmission } from '@/lib/listing-drafts-server'
@@ -14,7 +14,7 @@ import { clientIp, rateLimit } from '@/lib/rate-limit'
  * Creates a paid-submission order. Nothing here is published: the row waits
  * for the payment to be confirmed and an admin to publish it.
  *
- * The price comes from PACKAGES on the server, never from the request.
+ * The price comes from lib/advertise on the server, never from the request.
  */
 
 type Issue = { path: string; message: string }
@@ -86,7 +86,7 @@ export async function POST(req: NextRequest) {
     title = data.title
   }
 
-  const pkg = PACKAGES[kind]
+  const pkg = getPackageForOrder(kind, parsed.data.quoted_usd)
   const supabase = createAdminClient()
 
   // The code is short enough that a collision is possible, if rare; retry on

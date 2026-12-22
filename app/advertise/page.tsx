@@ -6,21 +6,28 @@ import {
 } from '@/components/icons'
 import { ButtonLink } from '@/components/ui/Button'
 import { BusinessCard } from '@/components/directory/BusinessCard'
+import { PromoNote, RegularPrice } from '@/components/advertise/FormParts'
 import { pageMetadata } from '@/lib/seo'
 import { whatsappHref } from '@/lib/contact'
 import { getCategoryCounts, getSampleOwnerListing } from '@/lib/directory'
 import { createPublicClient } from '@/lib/supabase/server'
 import {
-  PACKAGES, REVIEW_TIME, SAMPLE_LISTING_SLUG, formatUsd, formatVnd, usdToVnd, AdvertisePackage,
+  LIFETIME, PACKAGES, PROMO_LAST_DAY, REVIEW_TIME, SAMPLE_LISTING_SLUG,
+  formatUsd, formatVnd, getPackage, usdToVnd, AdvertisePackage,
 } from '@/lib/advertise'
 
-export const metadata: Metadata = pageMetadata({
-  title: 'List Your Business on Expats Da Nang',
-  description:
-    'Reach foreigners living in Da Nang. List your business in the expat directory for $5 or publish a sponsored guide for $15 — each stays live for 12 months.',
-  path: '/advertise',
-  keywords: ['advertise to expats Da Nang', 'list business Da Nang', 'expat directory listing', 'sponsored guide Da Nang'],
-})
+// A function, not a constant: the prices change when the promo ends.
+export function generateMetadata(): Metadata {
+  const listing = getPackage('listing')
+  const guide = getPackage('guide')
+  return pageMetadata({
+    title: 'List Your Business on Expats Da Nang',
+    description:
+      `Reach foreigners living in Da Nang. List your business in the expat directory for ${formatUsd(listing.priceUsd)} a year or publish a sponsored guide for ${formatUsd(guide.priceUsd)}.`,
+    path: '/advertise',
+    keywords: ['advertise to expats Da Nang', 'list business Da Nang', 'expat directory listing', 'sponsored guide Da Nang'],
+  })
+}
 
 // The figures and the example listing come from the database; an hour is
 // fresh enough for both.
@@ -54,7 +61,11 @@ const STEPS = [
   { icon: SendIcon, title: 'Submit', text: 'Fill in the form with your own text and photos.' },
   { icon: QrIcon, title: 'Pay', text: 'Scan the VietQR code — amount and message are filled in.' },
   { icon: SearchIcon, title: 'Review', text: `We check it and publish, usually within ${REVIEW_TIME}.` },
-  { icon: CalendarIcon, title: 'Live 12 months', text: 'Renew at the same price when the year is up.' },
+  {
+    icon: CalendarIcon,
+    title: 'Stay online',
+    text: `Listings run for 12 months, then renew at the price at that time. Guides ordered by ${PROMO_LAST_DAY} have no end date.`,
+  },
 ]
 
 const RULES = [
@@ -72,19 +83,23 @@ const RULES = [
   },
   {
     title: 'A guide has to be useful on its own.',
-    text: `Write what an expat needs to know — how something works, what it costs, what to watch out for. An article that is mainly a sales pitch will be sent back. It must be original and not published anywhere else. ${PACKAGES.guide.durationMonths}-month term, 800–2,500 words.`,
+    text: `Write what an expat needs to know — how something works, what it costs, what to watch out for. An article that is mainly a sales pitch will be sent back. It must be original and not published anywhere else. 800–2,500 words.`,
   },
   {
     title: 'What we do not publish.',
     text: 'Gambling, adult or dating services, weapons, drugs, trading or crypto schemes, visa or document fraud, multi-level marketing, invented reviews or unprovable claims such as “best in Da Nang”.',
   },
   {
-    title: 'After 12 months',
-    text: 'the listing or guide comes down unless you renew it for another year at the same price.',
+    title: 'How long it stays up.',
+    text: `A listing comes down after 12 months unless you renew it at the price at that time. A guide ordered by ${PROMO_LAST_DAY} stays online for good, with nothing to renew; guides ordered later run for 12 months.`,
   },
 ]
 
 const FAQS = [
+  {
+    q: 'Does a sponsored guide expire?',
+    a: `Not if you order it by ${PROMO_LAST_DAY}: it stays in the Guides section with no end date and no renewal fee. Guides ordered after that run for 12 months.`,
+  },
   {
     q: 'How do I pay?',
     a: 'By bank transfer. After you submit, the order page shows a VietQR code for our Techcombank account with the amount and the transfer message already filled in. Keep the message exactly as shown so we can match the payment.',
@@ -163,11 +178,15 @@ function PackageCard({
         <span className="font-display text-[44px] font-extrabold leading-none tracking-[-0.03em] tabular-nums text-[#0E1E2B]">
           {formatUsd(pkg.priceUsd)}
         </span>
-        <span className="text-[15px] text-[#5B6B76]">for {pkg.durationMonths} months</span>
+        {pkg.promo && <RegularPrice pkg={pkg} className="text-[22px]" />}
+        <span className="text-[15px] text-[#5B6B76]">
+          {pkg.durationMonths === LIFETIME ? 'once, no end date' : `for ${pkg.durationMonths} months`}
+        </span>
       </p>
       <p className="mt-2 text-[13px] text-[#5B6B76]">
         {formatVnd(usdToVnd(pkg.priceUsd))} by bank transfer · no VAT added
       </p>
+      <PromoNote pkg={pkg} className="mt-4" />
 
       <ul className="mt-6 pt-6 border-t border-[#EFECE4] space-y-3 flex-1">
         {points.map((p) => (
@@ -191,6 +210,7 @@ export default async function AdvertisePage() {
     getCategoryCounts(),
     getSampleOwnerListing(SAMPLE_LISTING_SLUG),
   ])
+  const listingPkg = getPackage('listing')
   const listingTotal = Object.values(categoryCounts).reduce((sum, n) => sum + n, 0)
   const categoryTotal = Object.keys(categoryCounts).length
 
@@ -227,11 +247,13 @@ export default async function AdvertisePage() {
               </p>
               <p className="text-[15px] leading-relaxed text-[#5B6B76] max-w-[36rem] mt-3">
                 Dành cho doanh nghiệp: bạn tự chuẩn bị nội dung (bằng tiếng Anh) và ảnh, thanh toán bằng
-                chuyển khoản VietQR, chúng tôi duyệt và đăng trong 12 tháng.
+                chuyển khoản VietQR, chúng tôi duyệt và đăng.
+                {listingPkg.promo &&
+                  ' Giá ưu đãi đến hết ngày 20/01/2027. Bài viết đặt trong thời gian này được đăng trọn đời, không có ngày hết hạn.'}
               </p>
               <div className="mt-8 flex flex-col sm:flex-row sm:items-center gap-x-6 gap-y-4">
                 <ButtonLink href={PACKAGES.listing.formPath} size="lg">
-                  List my business for {formatUsd(PACKAGES.listing.priceUsd)}
+                  List my business for {formatUsd(listingPkg.priceUsd)}
                   <ArrowRightIcon className="transition-transform group-hover/btn:translate-x-0.5" />
                 </ButtonLink>
                 {sample && (
@@ -267,11 +289,11 @@ export default async function AdvertisePage() {
           <SectionHeading
             id="packages"
             title="Two ways to be found"
-            text="Both run for 12 months and renew at the same price. The price shown is the whole price."
+            text="The price shown is the whole price, with no VAT added."
           />
           <div className="grid md:grid-cols-2 gap-5">
             <PackageCard
-              pkg={PACKAGES.listing}
+              pkg={listingPkg}
               icon={PinIcon}
               bestFor="For a place expats can visit or call"
               points={LISTING_POINTS}
@@ -279,7 +301,7 @@ export default async function AdvertisePage() {
               primary
             />
             <PackageCard
-              pkg={PACKAGES.guide}
+              pkg={getPackage('guide')}
               icon={BookIcon}
               bestFor="For sharing what you know, under your name"
               points={GUIDE_POINTS}

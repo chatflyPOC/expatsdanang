@@ -3,6 +3,7 @@ import { revalidatePath } from 'next/cache'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { createAdminClient } from '@/lib/supabase/server'
 import { DISTRICTS } from '@/types/directory'
+import { LIFETIME } from '@/lib/advertise'
 import type { ListingInput, GuideInput, SubmissionKind, SubmissionStatus } from '@/lib/advertise'
 import { addMonths, requireAdmin, slugify, submissionImagePrefix } from '@/lib/advertise-server'
 import {
@@ -61,7 +62,7 @@ async function uniqueSlug(supabase: SupabaseClient, table: 'businesses' | 'guide
 
 const nullIfEmpty = (v: unknown) => (typeof v === 'string' && v.trim() === '' ? null : v ?? null)
 
-async function createBusiness(supabase: SupabaseClient, s: Submission, expires: Date) {
+async function createBusiness(supabase: SupabaseClient, s: Submission, expires: Date | null) {
   const p = s.payload as unknown as Omit<ListingInput, 'images_rights'>
   const district = DISTRICTS.find((d) => d.value === p.district)
   if (!district) throw new Error(`Unknown district ${p.district}`)
@@ -95,7 +96,7 @@ async function createBusiness(supabase: SupabaseClient, s: Submission, expires: 
       verified: false,
       status: 'published',
       listing_source: 'owner',
-      listing_expires_at: expires.toISOString(),
+      listing_expires_at: expires?.toISOString() ?? null,
       owner_name: s.contact_name,
       owner_phone: s.contact_phone,
       admin_notes: `Paid listing, order ${s.code} (${s.contact_email})`,
@@ -112,7 +113,7 @@ async function createBusiness(supabase: SupabaseClient, s: Submission, expires: 
   }
 }
 
-async function createGuide(supabase: SupabaseClient, s: Submission, expires: Date) {
+async function createGuide(supabase: SupabaseClient, s: Submission, expires: Date | null) {
   const p = s.payload as unknown as Omit<GuideInput, 'original_content' | 'sponsored_label'>
   // Re-rendered from the document rather than trusting the stored HTML.
   const rendered = renderTiptapDoc(p.content_json, { imagePrefix: submissionImagePrefix() })
@@ -142,7 +143,7 @@ async function createGuide(supabase: SupabaseClient, s: Submission, expires: Dat
       sponsored: true,
       sponsor_name: p.business_name,
       sponsor_url: p.business_url,
-      sponsored_until: expires.toISOString(),
+      sponsored_until: expires?.toISOString() ?? null,
     })
     .select('id, slug')
     .single()
@@ -203,7 +204,7 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
 
       case 'publish': {
         if (s.status !== 'paid') return conflict()
-        const expires = addMonths(new Date(), s.duration_months)
+        const expires = s.duration_months === LIFETIME ? null : addMonths(new Date(), s.duration_months)
         const created = s.kind === 'listing'
           ? await createBusiness(supabase, s, expires)
           : await createGuide(supabase, s, expires)
@@ -212,19 +213,19 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
           [created.column]: created.rowId,
           public_path: created.path,
           published_at: new Date().toISOString(),
-          expires_at: expires.toISOString(),
+          expires_at: expires?.toISOString() ?? null,
         })
         if (!row) {
           await created.undo()
           return conflict()
         }
         for (const path of created.revalidate) revalidatePath(path)
-        const emailed = await sendOrderPublished({ ...emailData(s), public_path: created.path, expires_at: expires.toISOString() })
+        const emailed = await sendOrderPublished({ ...emailData(s), public_path: created.path, expires_at: expires?.toISOString() ?? null })
         return NextResponse.json({ submission: row, emailed })
       }
 
       case 'resend_published_email': {
-        if (s.status !== 'published' || !s.public_path || !s.expires_at) return conflict()
+        if (s.status !== 'published' || !s.public_path) return conflict()
         const emailed = await sendOrderPublished({ ...emailData(s), public_path: s.public_path, expires_at: s.expires_at })
         if (!emailed) return NextResponse.json({ error: 'The email could not be sent — check the Resend logs.' }, { status: 502 })
         return NextResponse.json({ submission: s, emailed })

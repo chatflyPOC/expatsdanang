@@ -23,29 +23,79 @@ export function usdToVnd(usd: number): number {
   return Math.ceil((usd * USD_TO_VND) / 1000) * 1000
 }
 
-export interface AdvertisePackage {
-  kind: SubmissionKind
-  name: string
-  priceUsd: number
-  durationMonths: number
-  formPath: string
+/** `duration_months` of an order that never expires (the column is NOT NULL). */
+export const LIFETIME = 0
+
+/** What never changes about a package. For prices, call getPackage(). */
+export const PACKAGES: Record<SubmissionKind, { kind: SubmissionKind; name: string; formPath: string }> = {
+  listing: { kind: 'listing', name: 'Directory listing', formPath: '/advertise/listing' },
+  guide: { kind: 'guide', name: 'Sponsored guide', formPath: '/advertise/guide' },
 }
 
-export const PACKAGES: Record<SubmissionKind, AdvertisePackage> = {
-  listing: {
-    kind: 'listing',
-    name: 'Directory listing',
-    priceUsd: 5,
-    durationMonths: 12,
-    formPath: '/advertise/listing',
-  },
-  guide: {
-    kind: 'guide',
-    name: 'Sponsored guide',
-    priceUsd: 15,
-    durationMonths: 12,
-    formPath: '/advertise/guide',
-  },
+interface Offer {
+  priceUsd: number
+  /** Months online, or LIFETIME. */
+  durationMonths: number
+}
+
+const REGULAR: Record<SubmissionKind, Offer> = {
+  listing: { priceUsd: 15, durationMonths: 12 },
+  guide: { priceUsd: 40, durationMonths: 12 },
+}
+
+/**
+ * Discounted prices, through the end of 20 January 2027 in Vietnam. Pages and
+ * orders go back to REGULAR by themselves after that; nothing to deploy.
+ */
+const PROMO: Record<SubmissionKind, Offer> = {
+  listing: { priceUsd: 5, durationMonths: 12 },
+  guide: { priceUsd: 15, durationMonths: LIFETIME },
+}
+const PROMO_ENDS_AT = Date.parse('2027-01-21T00:00:00+07:00')
+export const PROMO_LAST_DAY = '20 January 2027'
+
+/** How long after the end a form opened at the promo price is still honoured. */
+const PROMO_GRACE_MS = 24 * 60 * 60 * 1000
+
+export interface AdvertisePackage extends Offer {
+  kind: SubmissionKind
+  name: string
+  formPath: string
+  regularPriceUsd: number
+  /** True while priceUsd is the discounted price. */
+  promo: boolean
+}
+
+/**
+ * The package as sold right now. Call it on the server and pass the result to
+ * client components, so the price shown is the one the page was rendered with.
+ */
+export function getPackage(kind: SubmissionKind, now = Date.now()): AdvertisePackage {
+  const promo = now < PROMO_ENDS_AT
+  return {
+    ...PACKAGES[kind],
+    ...(promo ? PROMO : REGULAR)[kind],
+    regularPriceUsd: REGULAR[kind].priceUsd,
+    promo,
+  }
+}
+
+/**
+ * The package to charge for an order. Someone who opened the form before the
+ * promo ended and sends it shortly after pays the price their form showed.
+ */
+export function getPackageForOrder(
+  kind: SubmissionKind, quotedUsd: number | undefined, now = Date.now()
+): AdvertisePackage {
+  const inGrace = now >= PROMO_ENDS_AT && now < PROMO_ENDS_AT + PROMO_GRACE_MS
+  return inGrace && quotedUsd === PROMO[kind].priceUsd
+    ? getPackage(kind, PROMO_ENDS_AT - 1)
+    : getPackage(kind, now)
+}
+
+/** "12 months" or "no end date". */
+export function formatDuration(months: number): string {
+  return months === LIFETIME ? 'no end date' : `${months} months`
 }
 
 // ---------------------------------------------------------------------------
@@ -235,6 +285,9 @@ export const agreementSchema = z.object({
   hp: z.string().max(0).optional(),
 })
 
+/** The price the form showed. Only read by getPackageForOrder, never charged as sent. */
+const quotedUsd = z.number().optional()
+
 export const submissionRequestSchema = z.discriminatedUnion('kind', [
   z.object({
     kind: z.literal('listing'),
@@ -243,8 +296,15 @@ export const submissionRequestSchema = z.discriminatedUnion('kind', [
     agreement: agreementSchema,
     /** Set when the business finished a draft the team sent them. */
     draft_token: z.string().regex(DRAFT_TOKEN_RE).optional(),
+    quoted_usd: quotedUsd,
   }),
-  z.object({ kind: z.literal('guide'), data: guideSchema, contact: contactSchema, agreement: agreementSchema }),
+  z.object({
+    kind: z.literal('guide'),
+    data: guideSchema,
+    contact: contactSchema,
+    agreement: agreementSchema,
+    quoted_usd: quotedUsd,
+  }),
 ])
 
 export type SubmissionRequest = z.infer<typeof submissionRequestSchema>

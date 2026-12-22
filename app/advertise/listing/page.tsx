@@ -2,7 +2,7 @@ import Link from 'next/link'
 import type { Metadata } from 'next'
 import { InfoIcon } from '@/components/icons'
 import { pageMetadata } from '@/lib/seo'
-import { PACKAGES } from '@/lib/advertise'
+import { getPackage } from '@/lib/advertise'
 import { getListingDraft } from '@/lib/listing-drafts-server'
 import { ListingForm } from '@/components/advertise/ListingForm'
 import { OrderSummary } from '@/components/advertise/FormParts'
@@ -11,7 +11,7 @@ import { FormPageShell } from '@/components/advertise/FormPageShell'
 export const metadata: Metadata = {
   ...pageMetadata({
     title: 'List Your Business — Expat Directory',
-    description: 'Add your business to the Expats Da Nang directory for $5 a year.',
+    description: 'Add your business to the Expats Da Nang directory.',
     path: '/advertise/listing',
   }),
   // A form, not content: /advertise is the page that should rank.
@@ -27,6 +27,7 @@ export default async function ListingFormPage({
   const { draft: rawToken } = await searchParams
   const token = typeof rawToken === 'string' ? rawToken : undefined
   const draft = await getListingDraft(token)
+  const pkg = getPackage('listing')
   const deadLink = !!token && !draft
 
   if (draft?.submittedAt) {
@@ -42,7 +43,7 @@ export default async function ListingFormPage({
             reply to that email.
           </p>
         }
-        aside={<OrderSummary pkg={PACKAGES.listing} />}
+        aside={<OrderSummary pkg={pkg} />}
       >
         <Link
           href="/advertise/listing"
@@ -73,9 +74,10 @@ export default async function ListingFormPage({
           )}
         </>
       }
-      aside={<OrderSummary pkg={PACKAGES.listing} />}
+      aside={<OrderSummary pkg={pkg} />}
     >
       <ListingForm
+        pkg={pkg}
         draft={draft ? { token: draft.token, businessName: draft.businessName, data: draft.data } : undefined}
       />
     </FormPageShell>

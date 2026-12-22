@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { clsx } from 'clsx'
 import { PenIcon, PinIcon } from '@/components/icons'
-import { PACKAGES, formatUsd } from '@/lib/advertise'
+import { LIFETIME, PROMO_LAST_DAY, formatUsd, getPackage } from '@/lib/advertise'
 
 const COPY = {
   listing: {
@@ -21,7 +21,7 @@ const COPY = {
 /** Quiet entry point to /advertise, placed below the content it relates to. */
 export function AdvertiseCta({ kind, className }: { kind: 'listing' | 'guide'; className?: string }) {
   const c = COPY[kind]
-  const pkg = PACKAGES[kind]
+  const pkg = getPackage(kind)
   const Icon = c.icon
   return (
     <div className={clsx('flex flex-col sm:flex-row sm:items-center gap-4 border border-dashed border-[#B6E5D4] bg-[#f6fcfa] rounded-2xl p-5', className)}>
@@ -31,7 +31,8 @@ export function AdvertiseCta({ kind, className }: { kind: 'listing' | 'guide'; c
       <div className="flex-1">
         <p className="font-semibold text-gray-900">{c.title}</p>
         <p className="text-sm text-gray-500">
-          {c.text} {formatUsd(pkg.priceUsd)} for {pkg.durationMonths} months.
+          {c.text} {formatUsd(pkg.priceUsd)}{pkg.durationMonths === LIFETIME ? ', online for good' : ` for ${pkg.durationMonths} months`}
+          {pkg.promo && ` (${formatUsd(pkg.regularPriceUsd)} after ${PROMO_LAST_DAY})`}.
         </p>
       </div>
       <Link

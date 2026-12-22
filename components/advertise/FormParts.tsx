@@ -5,7 +5,7 @@ import { forwardRef, SelectHTMLAttributes, useId } from 'react'
 import type { FieldErrors, UseFormRegister } from 'react-hook-form'
 import { AlertIcon, CheckIcon, ChevronDownIcon } from '@/components/icons'
 import { Input, errorClass, fieldClass, labelClass } from '@/components/ui/Input'
-import { AdvertisePackage, formatUsd, formatVnd, usdToVnd, REVIEW_TIME } from '@/lib/advertise'
+import { AdvertisePackage, LIFETIME, PROMO_LAST_DAY, formatUsd, formatVnd, usdToVnd, REVIEW_TIME } from '@/lib/advertise'
 
 /** One numbered card of the form. */
 export function FormSection({
@@ -209,21 +209,45 @@ export function SubmitPanel({ children }: { children: React.ReactNode }) {
   )
 }
 
+/** The struck-through regular price next to a discounted one. */
+export function RegularPrice({ pkg, className }: { pkg: AdvertisePackage; className?: string }) {
+  return (
+    <s className={clsx('font-semibold tracking-normal text-[#5B6B76]', className)}>
+      <span className="sr-only">Regular price </span>
+      {formatUsd(pkg.regularPriceUsd)}
+    </s>
+  )
+}
+
+/** When the discount ends and what the price is after that. Nothing outside the promo. */
+export function PromoNote({ pkg, className }: { pkg: AdvertisePackage; className?: string }) {
+  if (!pkg.promo) return null
+  return (
+    <p className={clsx('rounded-xl bg-[#E1F5EE] px-4 py-3 text-sm leading-snug text-[#0F6E56]', className)}>
+      <strong className="font-bold">{formatUsd(pkg.priceUsd)} until {PROMO_LAST_DAY}</strong>, then{' '}
+      {formatUsd(pkg.regularPriceUsd)}.
+      {pkg.durationMonths === LIFETIME && ' Guides ordered by then stay online for good.'}
+    </p>
+  )
+}
+
 export function OrderSummary({ pkg, children }: { pkg: AdvertisePackage; children?: React.ReactNode }) {
   return (
     <div className="rounded-[22px] border border-[#E7E4DC] bg-white p-6">
       <p className="text-xs font-bold uppercase tracking-wider text-[#5B6B76] mb-3">Your order</p>
       <p className="text-[17px] font-bold text-[#0E1E2B]">{pkg.name}</p>
-      <p className="text-sm text-[#5B6B76]">Live for {pkg.durationMonths} months</p>
+      <p className="text-sm text-[#5B6B76]">{pkg.durationMonths === LIFETIME ? 'Stays online with no end date' : `Live for ${pkg.durationMonths} months`}</p>
       <div className="mt-5 pt-5 border-t border-[#EFECE4] flex items-end justify-between gap-4">
         <span className="text-[15px] text-[#3E4E59]">Total</span>
         <span className="text-right">
           <span className="block font-display text-[32px] font-extrabold leading-none tracking-[-0.02em] tabular-nums text-[#0E1E2B]">
+            {pkg.promo && <RegularPrice pkg={pkg} className="mr-2 text-[18px]" />}
             {formatUsd(pkg.priceUsd)}
           </span>
           <span className="block text-[13px] text-[#5B6B76] mt-1">{formatVnd(usdToVnd(pkg.priceUsd))}</span>
         </span>
       </div>
+      <PromoNote pkg={pkg} className="mt-4" />
       <ul className="mt-5 space-y-2.5">
         {[
           'Pay by bank transfer (VietQR) after you submit',
