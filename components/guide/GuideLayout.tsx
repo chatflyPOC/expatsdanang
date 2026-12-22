@@ -1,10 +1,14 @@
 import Link from 'next/link'
-import { ArrowRightIcon, ChevronRightIcon, ClockIcon } from '@/components/icons'
-import { GuideMeta, CATEGORY_COLORS, relatedGuides } from '@/lib/guides'
+import { ArrowRightIcon, ClockIcon } from '@/components/icons'
+import { GuideMeta, CATEGORY_COLORS } from '@/lib/guides'
+import { guidesRelatedTo, pagesRelatedToGuide } from '@/lib/internal-links'
+import { Breadcrumbs } from '@/components/Breadcrumbs'
+import { RelatedLinksList } from '@/components/RelatedLinks'
+import { ResponsibleEditor } from '@/components/ResponsibleEditor'
 import { getService } from '@/lib/services'
 import { ReadingProgress } from '@/components/guide/ReadingProgress'
 import { JsonLd } from '@/components/JsonLd'
-import { articleLd, breadcrumbLd } from '@/lib/seo'
+import { articleLd } from '@/lib/seo'
 import { GUIDE_HERO_MAP } from '@/components/art/DanangScene'
 import { GuideRating } from '@/components/guide/GuideRating'
 import { GuideVideos } from '@/components/videos/GuideVideos'
@@ -43,33 +47,24 @@ export async function GuideLayout({ meta, checklist, sidebarExtra, children }: G
   const service = meta.service ? getService(meta.service) : undefined
   const HeroArt = GUIDE_HERO_MAP[meta.slug]
   const [rating, live] = await Promise.all([fetchRating(meta.slug), getLiveGuides()])
-  const related = relatedGuides(meta.slug, live)
+  const related = guidesRelatedTo(meta, live)
   const reviewedLabel = meta.reviewedAt
     ? new Date(meta.reviewedAt).toLocaleDateString('en-US', { month: 'long', year: 'numeric' })
     : null
 
   return (
     <>
-      <JsonLd
-        data={[
-          articleLd(meta, rating),
-          breadcrumbLd([
+      <JsonLd data={[articleLd(meta, rating)]} />
+      <ReadingProgress />
+      <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <Breadcrumbs
+          className="mb-8"
+          items={[
             { name: 'Home', path: '/' },
             { name: 'Guides', path: '/guides' },
             { name: meta.title, path: `/guides/${meta.slug}` },
-          ]),
-        ]}
-      />
-      <ReadingProgress />
-      <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {/* Breadcrumb */}
-        <nav className="flex items-center gap-1.5 text-xs text-gray-400 mb-8">
-          <Link href="/" className="hover:text-gray-700">Home</Link>
-          <ChevronRightIcon size={12} />
-          <Link href="/guides" className="hover:text-gray-700">Guides</Link>
-          <ChevronRightIcon size={12} />
-          <span className="text-gray-700">{meta.category}</span>
-        </nav>
+          ]}
+        />
 
         {/* Hero illustration — full width above the two-column grid */}
         {HeroArt && (
@@ -135,6 +130,8 @@ export async function GuideLayout({ meta, checklist, sidebarExtra, children }: G
                 </ul>
               </div>
             )}
+            <RelatedLinksList className="mt-12" title="Next steps" items={pagesRelatedToGuide(meta)} />
+            <ResponsibleEditor className="mt-10" />
             <GuideRating
               slug={meta.slug}
               initialRating={rating?.ratingValue ?? null}

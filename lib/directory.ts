@@ -1,5 +1,6 @@
 import { createAdminClient } from '@/lib/supabase/server'
 import { Business, BusinessCategory, PUBLIC_COLUMNS } from '@/types/directory'
+import type { BusinessIndexFields } from '@/lib/indexing'
 
 /**
  * Server-side reads for the directory pages.
@@ -157,21 +158,23 @@ export async function getCategoryCounts(): Promise<Record<string, number>> {
   }
 }
 
+export type BusinessSitemapRow = Pick<Business, 'slug' | 'category' | 'updated_at'> & BusinessIndexFields
+
 /** Slug + updated_at for every published business, for the sitemap. */
 export async function getBusinessSitemapRows(): Promise<
-  { slug: string; category: string; updated_at: string | null }[]
+  BusinessSitemapRow[]
 > {
   try {
     const supabase = createAdminClient()
     const { data, error } = await supabase
       .from('businesses')
-      .select('slug, category, updated_at')
+      .select('slug, category, updated_at, short_description, description, amenities, english_level, verified')
       .eq('status', 'published')
     if (error) {
       console.error('[directory] sitemap rows:', error.message)
       return []
     }
-    return (data as { slug: string; category: string; updated_at: string | null }[] | null) ?? []
+    return (data as BusinessSitemapRow[] | null) ?? []
   } catch {
     return []
   }

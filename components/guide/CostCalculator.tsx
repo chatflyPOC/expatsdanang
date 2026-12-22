@@ -1,23 +1,26 @@
 'use client'
 import { useState } from 'react'
 
+/** Vietcombank rate, 22 December 2026 (25,960 buy / 26,340 sell). */
+const VND_PER_USD = 26200
+
 type Opt = { key: string; label: string; cost: number; util?: number }
 
 const HOUSING: Opt[] = [
-  { key: 'room', label: 'Budget room', cost: 180, util: 40 },
-  { key: 'studio', label: 'Studio (An Thuong)', cost: 300, util: 55 },
-  { key: '1br', label: '1-bed apartment', cost: 420, util: 65 },
-  { key: '2br', label: '2-bed apartment', cost: 600, util: 85 },
+  { key: 'room', label: 'Studio, off the beach', cost: 230, util: 45 },
+  { key: 'studio', label: 'Studio (An Thuong)', cost: 350, util: 60 },
+  { key: '1br', label: '1-bed apartment', cost: 430, util: 75 },
+  { key: '2br', label: '2-bed apartment', cost: 650, util: 95 },
 ]
 const FOOD: Opt[] = [
-  { key: 'cook', label: 'Cook + local food', cost: 160 },
-  { key: 'mix', label: 'Mix local & western', cost: 300 },
-  { key: 'out', label: 'Mostly eat out', cost: 480 },
+  { key: 'cook', label: 'Cook + local food', cost: 190 },
+  { key: 'mix', label: 'Mix local & western', cost: 340 },
+  { key: 'out', label: 'Mostly western', cost: 600 },
 ]
 const TRANSPORT: Opt[] = [
   { key: 'own', label: 'Own bike (fuel)', cost: 20 },
-  { key: 'rent', label: 'Rent a motorbike', cost: 60 },
-  { key: 'grab', label: 'Grab / taxi', cost: 110 },
+  { key: 'rent', label: 'Rent a scooter', cost: 110 },
+  { key: 'grab', label: 'Grab / taxi', cost: 130 },
 ]
 const PEOPLE: Opt[] = [
   { key: 'solo', label: 'Just me', cost: 1 },
@@ -25,9 +28,9 @@ const PEOPLE: Opt[] = [
 ]
 
 const EXTRAS = [
-  { key: 'coworking', label: 'Coworking space', cost: 90 },
+  { key: 'coworking', label: 'Coworking space', cost: 110 },
   { key: 'gym', label: 'Gym membership', cost: 35 },
-  { key: 'insurance', label: 'Health insurance', cost: 55 },
+  { key: 'insurance', label: 'Health insurance', cost: 65 },
 ]
 
 function Segmented({ options, value, onChange }: { options: Opt[]; value: string; onChange: (k: string) => void }) {
@@ -85,7 +88,7 @@ export function CostCalculator() {
     <div className="border border-[#E5E7EB] rounded-2xl overflow-hidden bg-white">
       <div className="bg-[#f0fdf9] px-6 py-4 border-b border-[#E1F5EE]">
         <p className="font-semibold text-gray-900">Estimate your monthly budget</p>
-        <p className="text-sm text-gray-500">Rough 2025 figures for Da Nang, in USD.</p>
+        <p className="text-sm text-gray-500">Rough figures for Da Nang, December 2026, in USD.</p>
       </div>
 
       <div className="grid md:grid-cols-2 gap-6 p-6">
@@ -149,7 +152,7 @@ export function CostCalculator() {
           <p className="text-4xl font-semibold text-gray-900 mb-1">
             ${total.toLocaleString()}<span className="text-base font-normal text-gray-400">/mo</span>
           </p>
-          <p className="text-xs text-gray-400 mb-5">≈ {(total * 25500).toLocaleString()} VND</p>
+          <p className="text-xs text-gray-400 mb-5">≈ {(total * VND_PER_USD).toLocaleString()} VND</p>
 
           <div className="space-y-2.5 flex-1">
             {rows.filter((r) => r.value > 0).map((r) => (

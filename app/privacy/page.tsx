@@ -130,7 +130,7 @@ const sections: LegalSection[] = [
 
 export default function PrivacyPage() {
   return (
-    <LegalPage
+    <LegalPage path="/privacy"
       title="Privacy Policy"
       updated={UPDATED}
       intro={

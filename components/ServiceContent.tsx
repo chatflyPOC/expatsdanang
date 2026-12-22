@@ -1,7 +1,6 @@
 'use client'
 import React from 'react'
 import { SERVICE_CONTENT } from '@/lib/service-content'
-import { ServiceAuthorByline } from '@/components/AuthorByline'
 import { ArrowRightIcon, CheckIcon, CloseIcon, StarIcon, VerifiedIcon } from '@/components/icons'
 import { ButtonLink } from '@/components/ui/Button'
 
@@ -346,9 +345,6 @@ export function ServiceContent({ serviceSlug }: ServiceContentProps) {
           </ButtonLink>
         </div>
       </div>
-
-      {/* Author byline */}
-      <ServiceAuthorByline />
     </article>
   )
 }

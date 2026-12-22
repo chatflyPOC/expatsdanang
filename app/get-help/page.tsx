@@ -2,6 +2,8 @@ import { RequestForm } from '@/components/RequestForm'
 import { ChatIcon, ClockIcon, ShieldIcon } from '@/components/icons'
 import { pageMetadata } from '@/lib/seo'
 import { WHATSAPP_NUMBER } from '@/lib/contact'
+import { RelatedLinks } from '@/components/RelatedLinks'
+import { HUB_LINKS } from '@/lib/internal-links'
 import { ButtonLink } from '@/components/ui/Button'
 
 export const metadata = pageMetadata({
@@ -10,6 +12,8 @@ export const metadata = pageMetadata({
   path: '/get-help',
   keywords: ['get help Da Nang', 'expat services Da Nang', 'Da Nang concierge'],
 })
+
+export const revalidate = 3600
 
 const wa = WHATSAPP_NUMBER
 
@@ -75,6 +79,8 @@ export default function GetHelpPage() {
           </div>
         </aside>
       </div>
+
+      <RelatedLinks className="mt-16" title="Read up while you wait" links={HUB_LINKS.general} />
     </div>
   )
 }

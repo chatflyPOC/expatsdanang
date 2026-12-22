@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { getAuthorSlug } from '@/lib/authors'
+import { authorPath, findAuthorByName } from '@/lib/authors'
 
 interface AuthorBylineProps {
   author_name?: string | null
@@ -21,6 +21,9 @@ export function AuthorByline({
   position = 'bottom',
 }: AuthorBylineProps) {
   if (!author_name) return null
+
+  // Only our own people have a profile. A team or sponsor byline stays plain text.
+  const profile = findAuthorByName(author_name)
 
   const containerClass =
     position === 'top'
@@ -56,12 +59,13 @@ export function AuthorByline({
         <div className="flex-1 min-w-0">
           <div className="flex items-start justify-between gap-4">
             <div>
-              <Link
-                href={`/authors/${getAuthorSlug(author_name)}`}
-                className="text-sm font-semibold text-gray-900 hover:text-[#1D9E75] transition-colors"
-              >
-                {author_name}
-              </Link>
+              {profile ? (
+                <Link href={authorPath(profile)} className="text-sm font-semibold text-gray-900 hover:text-[#1D9E75] transition-colors">
+                  {author_name}
+                </Link>
+              ) : (
+                <p className="text-sm font-semibold text-gray-900">{author_name}</p>
+              )}
               {author_title && (
                 <p className="text-xs text-[#1D9E75] font-medium mt-0.5">{author_title}</p>
               )}
@@ -96,37 +100,6 @@ export function AuthorByline({
               )}
             </div>
           )}
-        </div>
-      </div>
-    </div>
-  )
-}
-
-/**
- * Author byline for service pages (service-content.tsx)
- * Simpler version for consistent display across all service pages
- */
-export function ServiceAuthorByline({
-  name = 'Nam Tran',
-  title = 'Relocation Specialist & Founder',
-  bio = 'Nam has helped 200+ expats settle in Da Nang since 2023.',
-}: {
-  name?: string
-  title?: string
-  bio?: string
-}) {
-  return (
-    <div className="my-8 py-8 border-t border-gray-200">
-      <div className="flex gap-4">
-        <div className="shrink-0">
-          <div className="w-12 h-12 rounded-full bg-[#E1F5EE] flex items-center justify-center">
-            <span className="text-sm font-semibold text-[#1D9E75]">NT</span>
-          </div>
-        </div>
-        <div className="flex-1">
-          <p className="text-sm font-semibold text-gray-900">{name}</p>
-          <p className="text-xs text-[#1D9E75] font-medium mt-0.5">{title}</p>
-          <p className="text-sm text-gray-600 mt-2">{bio}</p>
         </div>
       </div>
     </div>

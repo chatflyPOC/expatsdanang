@@ -20,8 +20,11 @@ import { TitleBlock } from '@/components/rentals/TitleBlock'
 import { StickyMobileBar } from '@/components/rentals/StickyMobileBar'
 import { SimilarSection } from '@/components/rentals/SimilarSection'
 import type { Metadata } from 'next'
-import Link from 'next/link'
-import { ChevronRightIcon } from '@/components/icons'
+import { absoluteUrl, OG_IMAGE, orgRef, SITE } from '@/lib/seo'
+import { NOINDEX } from '@/lib/indexing'
+import { HUB_LINKS } from '@/lib/internal-links'
+import { Breadcrumbs } from '@/components/Breadcrumbs'
+import { RelatedLinks } from '@/components/RelatedLinks'
 
 // ── Security: PUBLIC_COLUMNS never includes lat, lng, owner_name, owner_phone,
 //             owner_zalo, exact_address, commission_note, admin_notes, listing_source
@@ -108,20 +111,16 @@ async function getSimilar(
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params
   const listing = await getListing(id)
-  if (!listing) return { title: 'Listing not found — ExpatsDanang' }
+  if (!listing) return { title: 'Listing not found', ...NOINDEX }
 
-  const title = `${listing.title_en} — Rental in ${listing.district_label} | ExpatsDanang`
-  const description = [
-    typeLabel(listing.type),
-    listing.bedrooms !== null
-      ? `${listing.bedrooms === 0 ? 'Studio' : listing.bedrooms + ' bed'}`
-      : null,
-    listing.area_sqm ? `${listing.area_sqm}m²` : null,
-    listing.district_label,
-    `from ${fmtPrice(listing.price_usd, false)}/mo`,
-  ]
-    .filter(Boolean)
-    .join(' · ')
+  // "(serviced apart-hotel)" and the like are dropped: they push the useful part of
+  // the title past what a search result shows.
+  const name = listing.title_en.replace(/\s*\([^)]*\)/g, '').trim()
+  const title = `${name}, ${listing.district_label}`
+  const bedrooms = listing.bedrooms ? `${listing.bedrooms}-bedroom ` : ''
+  const description = `${name}: ${bedrooms}${listing.type === 'studio' ? 'studio' : 'home'} for rent in ${listing.district_label}, Da Nang${
+    listing.area_sqm ? `, ${listing.area_sqm}m²` : ''
+  }, from ${fmtPrice(listing.price_usd, false)} a month. See photos, fees, deposit and lease terms.`
 
   const cover = listing.images?.[listing.cover_image_index ?? 0]
 
@@ -131,7 +130,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     openGraph: {
       title,
       description,
-      images: cover ? [{ url: cover, width: 1200, height: 630 }] : [],
+      url: `/rentals/${id}`,
+      siteName: SITE.name,
+      locale: SITE.locale,
+      images: [{ url: cover ?? OG_IMAGE }],
       type: 'article',
     },
     alternates: { canonical: `/rentals/${id}` },
@@ -168,6 +170,7 @@ export default async function RentalDetailPage({ params }: Props) {
       '@type': 'Offer',
       price: listing.price_usd,
       priceCurrency: 'USD',
+      offeredBy: orgRef(),
       priceSpecification: {
         '@type': 'UnitPriceSpecification',
         price: listing.price_usd,
@@ -175,8 +178,8 @@ export default async function RentalDetailPage({ params }: Props) {
         unitText: 'MONTH',
       },
     },
-    image: listing.images?.slice(0, 5) ?? [],
-    url: `https://expatsdanang.com/rentals/${listing.id}`,
+    image: (listing.images ?? []).slice(0, 5).map((src) => (/^https?:\/\//i.test(src) ? src : absoluteUrl(src))),
+    url: absoluteUrl(`/rentals/${listing.id}`),
   }
 
   return (
@@ -191,14 +194,14 @@ export default async function RentalDetailPage({ params }: Props) {
       <div className="min-h-screen bg-white pb-28 lg:pb-0">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5">
 
-          {/* Breadcrumb */}
-          <nav className="flex items-center gap-1.5 text-xs text-gray-400 mb-5">
-            <Link href="/" className="hover:text-gray-600 transition-colors">Home</Link>
-            <ChevronRightIcon size={12} />
-            <Link href="/housing" className="hover:text-gray-600 transition-colors">Rentals</Link>
-            <ChevronRightIcon size={12} />
-            <span className="text-gray-600 line-clamp-1">{listing.title_en}</span>
-          </nav>
+          <Breadcrumbs
+            className="mb-5"
+            items={[
+              { name: 'Home', path: '/' },
+              { name: 'Housing', path: '/housing' },
+              { name: listing.title_en, path: `/rentals/${listing.id}` },
+            ]}
+          />
 
           {/* Gallery — full width */}
           <div className="mb-6">
@@ -232,6 +235,8 @@ export default async function RentalDetailPage({ params }: Props) {
               <Section title="Area">
                 <AreaMap listing={listing} />
               </Section>
+
+              <RelatedLinks title="Before you sign a lease" links={HUB_LINKS.rental} />
 
               {similar.length > 0 && (
                 <SimilarSection listings={similar} />

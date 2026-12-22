@@ -1,6 +1,8 @@
 import { HousingBrowser } from '@/components/housing/HousingBrowser'
 import { getInitialHousingListings } from '@/lib/listings'
 import { JsonLd } from '@/components/JsonLd'
+import { RelatedLinks } from '@/components/RelatedLinks'
+import { HUB_LINKS } from '@/lib/internal-links'
 import { absoluteUrl, breadcrumbLd, pageMetadata } from '@/lib/seo'
 import type { Metadata } from 'next'
 import Link from 'next/link'
@@ -31,6 +33,13 @@ export default async function HousingPage() {
             name: 'Apartments and Houses for Rent in Da Nang',
             description: 'Verified rental listings in Da Nang for expats and digital nomads',
             url: absoluteUrl('/housing'),
+            numberOfItems: initialListings.length,
+            itemListElement: initialListings.map((l, i) => ({
+              '@type': 'ListItem',
+              position: i + 1,
+              name: l.title_en,
+              url: absoluteUrl(`/rentals/${l.id}`),
+            })),
           },
           breadcrumbLd([
             { name: 'Home', path: '/' },
@@ -59,6 +68,7 @@ export default async function HousingPage() {
         </div>
 
         <HousingBrowser initialListings={initialListings} />
+        <RelatedLinks className="mt-12" title="Before you rent in Da Nang" links={HUB_LINKS.housing} />
       </div>
     </>
   )

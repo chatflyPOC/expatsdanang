@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { GuideMeta, getGuide } from './guides'
-import { WHATSAPP_E164 } from './contact'
+import { COMPANY } from './company'
+import { authorPath, RESPONSIBLE_EDITOR, type Author } from './authors'
 import { ServiceConfig } from '@/types'
 
 /**
@@ -37,7 +38,7 @@ export const SITE = {
   description:
     'Airport pickup, housing, visas, bank accounts — everything expats need to settle in Da Nang, handled by people who actually live here.',
   locale: 'en_US',
-  email: 'hello@expatsdanang.com',
+  email: COMPANY.email,
   sameAs: [
     'https://www.facebook.com/expatsdanang',
     'https://www.instagram.com/expatsdanang',
@@ -72,43 +73,75 @@ export function absoluteUrl(path = ''): string {
   return `${SITE.url}${path.startsWith('/') ? '' : '/'}${path}`
 }
 
+/** PNG: social networks and Google do not render an SVG share image. */
+export const OG_IMAGE = '/og.png'
+
 const ORG_ID = `${SITE.url}/#organization`
 const SITE_ID = `${SITE.url}/#website`
-const LOGO_URL = absoluteUrl('/logo.svg')
-const OG_URL = absoluteUrl('/og.svg')
+const LOGO_URL = absoluteUrl('/logo.png')
+const OG_URL = absoluteUrl(OG_IMAGE)
 
 // ── Structured data builders ──────────────────────────────────────────────
+
+/** Stable node IDs, so every page describes the same entities by reference. */
+export const orgRef = () => ({ '@id': ORG_ID })
+export const siteRef = () => ({ '@id': SITE_ID })
+export const personRef = (author: Author) => ({
+  '@type': 'Person',
+  '@id': `${absoluteUrl(authorPath(author))}#person`,
+  name: author.name,
+  url: absoluteUrl(authorPath(author)),
+})
+
+/** A named person on our team; the full record behind `personRef`. */
+export function personLd(author: Author) {
+  const sameAs = [author.social?.linkedin, author.social?.website, author.social?.twitter].filter(Boolean)
+  return {
+    ...personRef(author),
+    jobTitle: author.title,
+    description: author.bio,
+    ...(author.avatar_url ? { image: absoluteUrl(author.avatar_url) } : {}),
+    ...(author.topics?.length ? { knowsAbout: author.topics } : {}),
+    ...(sameAs.length ? { sameAs } : {}),
+    worksFor: orgRef(),
+  }
+}
 
 export function organizationLd() {
   return {
     '@type': 'Organization',
     '@id': ORG_ID,
     name: SITE.name,
-    legalName: 'CHATFLY COMPANY LIMITED',
-    taxID: '0402211642',
+    legalName: COMPANY.legalName,
+    taxID: COMPANY.taxId,
     url: SITE.url,
-    email: SITE.email,
-    telephone: WHATSAPP_E164,
+    email: COMPANY.email,
+    telephone: COMPANY.phone,
     contactPoint: {
       '@type': 'ContactPoint',
       contactType: 'customer service',
-      telephone: WHATSAPP_E164,
-      email: SITE.email,
+      telephone: COMPANY.phone,
+      email: COMPANY.email,
       availableLanguage: ['English', 'Vietnamese'],
     },
-    logo: { '@type': 'ImageObject', url: LOGO_URL, width: 64, height: 64 },
+    logo: { '@type': 'ImageObject', url: LOGO_URL, width: 512, height: 512 },
     image: OG_URL,
     description: SITE.description,
-    address: {
-      '@type': 'PostalAddress',
-      streetAddress: 'Floor 6, PvcomBank Building, 2 30/4 Street',
-      addressLocality: 'Hai Chau District',
-      addressRegion: 'Da Nang City',
-      addressCountry: 'VN',
-    },
+    address: { '@type': 'PostalAddress', ...COMPANY.addressParts },
     areaServed: { '@type': 'City', name: 'Da Nang' },
+    founder: personRef(RESPONSIBLE_EDITOR),
+    publishingPrinciples: absoluteUrl('/editorial-policy'),
     sameAs: SITE.sameAs,
   }
+}
+
+/**
+ * The same organisation, also typed as a local business, for the home and about
+ * pages. It shares the organisation's @id: this used to be a second entity with
+ * its own ID on every page, which described one company as two.
+ */
+export function localBusinessLd() {
+  return { ...organizationLd(), '@type': ['Organization', 'LocalBusiness'], priceRange: '$' }
 }
 
 export function websiteLd() {
@@ -125,34 +158,6 @@ export function websiteLd() {
       target: { '@type': 'EntryPoint', urlTemplate: `${SITE.url}/guides?q={search_term_string}` },
       'query-input': 'required name=search_term_string',
     },
-  }
-}
-
-export function localBusinessLd() {
-  return {
-    '@type': 'LocalBusiness',
-    '@id': `${SITE.url}/#localbusiness`,
-    name: SITE.name,
-    legalName: 'CHATFLY COMPANY LIMITED',
-    taxID: '0402211642',
-    url: SITE.url,
-    image: OG_URL,
-    logo: LOGO_URL,
-    description: 'Concierge services for expats and foreigners in Da Nang, Vietnam.',
-    address: {
-      '@type': 'PostalAddress',
-      streetAddress: 'Floor 6, PvcomBank Building, 2 30/4 Street',
-      addressLocality: 'Hai Chau District',
-      addressRegion: 'Da Nang City',
-      postalCode: '550000',
-      addressCountry: 'VN',
-    },
-    areaServed: { '@type': 'City', name: 'Da Nang' },
-    priceRange: '$',
-    email: SITE.email,
-    telephone: WHATSAPP_E164,
-    sameAs: SITE.sameAs,
-    parentOrganization: { '@id': ORG_ID },
   }
 }
 
@@ -195,6 +200,8 @@ export function articleLd(meta: GuideMeta, aggregateRating?: AggregateRating | n
           worksFor: { '@id': ORG_ID },
         }
       : { '@id': ORG_ID },
+    // Who answers for the content, which is not a claim of having written it.
+    editor: personRef(RESPONSIBLE_EDITOR),
     publisher: { '@id': ORG_ID },
     ...(meta.reviewedAt ? { dateReviewed: meta.reviewedAt } : {}),
     ...(meta.sources && meta.sources.length > 0
@@ -228,7 +235,7 @@ export function serviceLd(service: ServiceConfig) {
     description: service.description,
     url,
     areaServed: { '@type': 'City', name: 'Da Nang' },
-    provider: { '@id': `${SITE.url}/#localbusiness` },
+    provider: orgRef(),
     ...(priceMatch
       ? {
           offers: {
@@ -274,13 +281,13 @@ export function guideMetadata(
       modifiedTime: guideDateIso(g.updated),
       authors: [SITE.name],
       section: g.category,
-      images: [{ url: '/og.svg', width: 1200, height: 630, alt: title }],
+      images: [{ url: OG_IMAGE, width: 1200, height: 630, alt: title }],
     },
     twitter: {
       card: 'summary_large_image',
       title,
       description,
-      images: ['/og.svg'],
+      images: [OG_IMAGE],
     },
   }
 }
@@ -309,8 +316,8 @@ export function pageMetadata({
       description,
       siteName: SITE.name,
       locale: SITE.locale,
-      images: [{ url: '/og.svg', width: 1200, height: 630, alt: title }],
+      images: [{ url: OG_IMAGE, width: 1200, height: 630, alt: title }],
     },
-    twitter: { card: 'summary_large_image', title, description, images: ['/og.svg'] },
+    twitter: { card: 'summary_large_image', title, description, images: [OG_IMAGE] },
   }
 }

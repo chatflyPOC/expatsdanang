@@ -2,22 +2,23 @@ import { getGuide } from '@/lib/guides'
 import { guideMetadata } from '@/lib/seo'
 import { GuideLayout, FaqJsonLd } from '@/components/guide/GuideLayout'
 import {
-  Section, Lead, KeyTakeaways, CompareCards, StepList, DoDont, CheckList, Callout, FAQ,
+  Section, Lead, KeyTakeaways, CompareCards, StepList, DoDont, CheckList, DataTable, Callout, FAQ,
 } from '@/components/guide/parts'
 
 const meta = getGuide('opening-bank-account-da-nang')!
 
 export const metadata = guideMetadata('opening-bank-account-da-nang', {
   title: 'How to Open a Bank Account in Da Nang as a Foreigner',
-  description: 'Step-by-step guide to opening a Vietnamese bank account in Da Nang — which bank to choose, exact documents needed, and how to avoid common rejections.',
+  description: 'Which banks in Da Nang open accounts for foreigners, what your visa length lets you have, the documents to bring, and what to do if you are on an e-visa.',
 })
 
 const FAQS = [
-  { q: 'Can I open an account on a tourist visa?', a: 'Sometimes yes, but it depends on the bank and branch. Techcombank and VPBank are the most likely to accept a tourist e-visa. A 3-month+ visa significantly increases your chances.' },
-  { q: 'Do I need a Vietnamese address?', a: 'Most banks require proof of where you are staying in Da Nang. A signed lease, hotel booking, or TRC all work. Some branches accept a signed letter from your landlord.' },
-  { q: 'How long does it take?', a: 'If you have all documents, the entire process takes about 30–60 minutes. The debit card is sometimes issued immediately, or mailed within 3–5 business days.' },
-  { q: 'Can I open a USD account?', a: 'Yes — most major banks offer foreign currency accounts (USD, EUR). Ask specifically for a "ngoại tệ" (foreign currency) account. These have slightly different requirements.' },
-  { q: 'What if I do not speak Vietnamese?', a: 'Most Techcombank branches in Da Nang have at least one English-speaking staff member. You can also bring a Vietnamese-speaking friend, or we can accompany you to the appointment.' },
+  { q: 'Can I open an account on a tourist visa or e-visa?', a: 'At most banks, expect a no. Timo by BVBank is the clear exception: its own FAQ says a 3-month tourist visa is accepted if it is still valid on the day you register. You get an account for receiving and sending money inside Vietnam, but no card until your visa or residence card has at least a year left.' },
+  { q: 'Do I need a Vietnamese address?', a: 'Yes, you will be asked for one. A lease works, and some branches also want proof that your host has registered your stay with the ward police. Ask your landlord for that confirmation before you go.' },
+  { q: 'Is a TRC the same as registering my address?', a: 'No, and mixing them up wastes trips to the bank. The Temporary Residence Card (thẻ tạm trú) is issued by immigration and replaces a visa. Temporary residence registration (khai báo tạm trú) is the declaration your landlord or hotel files with the ward police. When a bank asks for a TRC it means the card.' },
+  { q: 'Can I open the account online?', a: 'Not as a foreigner at most banks. Your passport and biometrics have to be checked at a branch, even where Vietnamese citizens can sign up in the app.' },
+  { q: 'Can I open a USD account?', a: 'Vietcombank, among others, offers accounts in VND or foreign currency. Ask for a "tài khoản ngoại tệ". Moving foreign currency in and out needs supporting documents, so most people only need a VND account for daily life.' },
+  { q: 'What if I do not speak Vietnamese?', a: 'Phone ahead and ask for an English-speaking member of staff, or bring a friend who can translate. We can also go with you to the appointment.' },
 ]
 
 export default function BankAccountGuidePage() {
@@ -30,65 +31,78 @@ export default function BankAccountGuidePage() {
           title: 'Pre-visit checklist',
           items: [
             'Original passport',
-            'Current visa (3+ months left)',
-            'Vietnamese SIM card',
-            'Address proof (lease / TRC)',
-            '500,000 VND cash for deposit',
-            'Go on a weekday morning',
+            'Visa or residence card, with months left on it',
+            'Vietnamese SIM registered in your own name',
+            'Lease and residence registration',
+            'Work permit or contract, if you have one',
+            'Some cash for the first deposit',
           ],
         }}
       >
         <Lead>
-          Opening a bank account in Vietnam as a foreigner is completely doable — but it is not as simple
-          as walking in with your passport. Banks have different rules, staff often do not speak English,
-          and the required documents vary depending on your visa type and which branch you visit.
+          Whether a bank in Da Nang will open an account for you depends less on the bank than on how long
+          your visa or residence card has left. With a residence card it is a simple visit. On a 90-day
+          e-visa most branches will say no, though there is one bank that says yes in writing.
         </Lead>
         <Lead>
-          This guide covers exactly what to bring, which banks are most foreigner-friendly in Da Nang,
-          and the mistakes that get people rejected on the first visit.
+          This guide sets out what each stay length gets you, which banks to try and what to bring. The bank
+          rules below come from the banks&apos; own pages, checked in December 2026.
         </Lead>
 
         <KeyTakeaways
-          title="TL;DR — what you need"
+          title="TL;DR — what decides it"
           items={[
-            'Valid passport (original)',
-            'Vietnamese visa or entry stamp (minimum 3 months remaining recommended)',
-            'Temporary residence registration (TRC) — or your hotel address in some cases',
-            'Vietnamese phone number (SIM)',
-            '200,000–500,000 VND minimum deposit (varies by bank)',
+            'A residence card or a visa of a year or more opens almost every door',
+            'Techcombank lists a visa or residence card issued for at least 6 months, with 6 months left',
+            'On a 90-day e-visa, try Timo by BVBank: account yes, card no',
+            'You must go in person, with your original passport and a SIM in your own name',
+            'Staying a few months only? A foreign card, cash and Wise will cover you',
           ]}
         />
 
+        <Section title="What your stay length gets you">
+          <DataTable
+            headers={['What you hold', 'What to expect', 'Where to start']}
+            rows={[
+              ['Visa-free stay', 'Very unlikely', 'Skip it: use card, cash and Wise'],
+              ['90-day e-visa', 'Basic account at Timo, no card', 'Timo by BVBank'],
+              ['Visa or TRC with 6–12 months left', 'Account at most banks, card depends on the bank', 'Techcombank, Vietcombank'],
+              ['Visa or TRC with 12+ months left', 'Account, debit card and app', 'Any of the banks below'],
+            ]}
+          />
+          <p className="text-xs text-gray-400 mt-3">
+            Since 5 January 2026 the State Bank no longer requires foreigners to have 12 months of residence
+            left to be issued a card, but a card cannot outlast your permitted stay. Banks can still set
+            stricter rules of their own, and some do.
+          </p>
+        </Section>
+
         <Section title="Which bank should you choose?">
-          <Lead>
-            Not all Vietnamese banks are equally foreigner-friendly. Based on experience with hundreds
-            of expats in Da Nang, these are the most reliable options:
-          </Lead>
           <CompareCards
             items={[
               {
-                name: 'Techcombank',
-                verdict: 'Best overall',
+                name: 'Timo by BVBank',
+                verdict: 'Shorter stays',
                 color: 'text-green-700 bg-green-50',
-                notes: 'English-language app, international transfers, foreigner-friendly staff at most branches. Most expats use this.',
+                notes: 'Its FAQ accepts a passport plus a valid visa, with no minimum time left. Register in person, not in the app. With under 90 days left you get a spending account only; cards need a year or more. It does not send money abroad from the app.',
               },
               {
-                name: 'VPBank',
-                verdict: 'Good alternative',
+                name: 'Techcombank',
+                verdict: 'Residents',
                 color: 'text-blue-700 bg-blue-50',
-                notes: 'Decent English support, easier to open without TRC. Good for shorter-stay expats.',
-              },
-              {
-                name: 'BIDV',
-                verdict: 'For longer stays',
-                color: 'text-amber-700 bg-amber-50',
-                notes: 'State-owned bank, more paperwork but widely accepted for salary payments and property deposits.',
+                notes: 'Good English app and popular with expats. Its document list for foreign customers asks for a residence card or visa issued for at least 6 months, with at least 6 months remaining, which rules out an e-visa.',
               },
               {
                 name: 'Vietcombank',
-                verdict: 'Not recommended for foreigners',
-                color: 'text-red-600 bg-red-50',
-                notes: 'Strictest requirements, minimal English support at branch level. Many foreigners get rejected.',
+                verdict: 'Widest use',
+                color: 'text-[#085041] bg-[#E1F5EE]',
+                notes: 'State-owned, with a very large ATM network. Its site says foreigners with a valid visa and the documents required by law can open an account, in VND or foreign currency. How a branch reads that varies, so phone first.',
+              },
+              {
+                name: 'BIDV',
+                verdict: 'Worth a call',
+                color: 'text-amber-700 bg-amber-50',
+                notes: 'Also state-owned, and its current account is open to foreign individuals. Reports on whether branches accept short visas conflict. Ask the branch for its document list before you travel across town.',
               },
             ]}
           />
@@ -98,75 +112,81 @@ export default function BankAccountGuidePage() {
           <StepList
             steps={[
               {
-                title: 'Get a Vietnamese SIM card first',
-                detail: 'You need a local phone number to register the account. Pick up a Viettel or Vinaphone SIM at any phone shop — bring your passport. Takes 10 minutes and costs around 50,000 VND.',
+                title: 'Get a Vietnamese SIM in your own name',
+                detail: 'The bank sends codes to it and may check who it is registered to. Buy it with your passport from a carrier shop or the airport counter, not an already activated SIM from a street stall.',
               },
               {
-                title: 'Have your passport and visa ready',
-                detail: 'Bring your original passport — not a photocopy. Make sure your visa or entry stamp is current. Banks will photocopy everything.',
+                title: 'Phone the branch before you go',
+                detail: 'Tell them your nationality, visa type and expiry date, then ask three things: will you open an account, will I get a card, and which documents do you need? Branches of the same bank give different answers.',
               },
               {
-                title: 'Prepare your address documentation',
-                detail: 'If you have a TRC (temporary residence card issued by your landlord), bring it. If not, some banks accept a hotel confirmation or lease agreement showing your Da Nang address. Techcombank is most flexible on this.',
+                title: 'Collect your address papers',
+                detail: 'Bring your lease and ask your landlord for proof that your stay is registered with the ward police. This is separate from a residence card.',
               },
               {
-                title: 'Visit the branch — not peak hours',
-                detail: 'Go on a weekday morning (9–11am). Avoid lunch hours (11:30am–1:30pm) and Saturdays. Ask for a staff member who speaks English — most branches have at least one.',
+                title: 'Go on a weekday morning',
+                detail: 'Many branches slow down or close over lunch, and Saturday service is limited. Bring your work permit or contract if you have one, because staff may ask what the account is for.',
               },
               {
-                title: 'Fill in the forms and make the minimum deposit',
-                detail: 'You will fill out a standard account opening form. Deposit 200,000–500,000 VND (approximately $10–20 USD) to activate the account. You get a debit card on the spot or within 3–5 days.',
+                title: 'Do the biometric check and first deposit',
+                detail: 'The branch scans your passport and face and links them to the account. Minimum opening deposits are small and differ by bank. Make sure your name is spelled exactly as in your passport.',
               },
               {
-                title: 'Set up mobile banking',
-                detail: "Ask the teller to help you set up the mobile app before you leave. Techcombank's app is available in English. Enable internet banking — you will need it for transfers.",
+                title: 'Test the app before you leave',
+                detail: 'Log in, check the language setting, and make a small transfer or scan a QR code while someone can still help.',
               },
             ]}
           />
         </Section>
 
-        <Section title="Common reasons foreigners get rejected">
+        <Section title="Common reasons foreigners get turned away">
           <DoDont
             good={[
-              'Visa with 3+ months remaining',
-              'Original passport + clear copies',
-              'Vietnamese SIM already active',
-              'Starting with Techcombank or VPBank',
-              'Weekday morning visit',
-              'Lease or TRC showing Da Nang address',
+              'Residence card or long visa in hand',
+              'Original passport, plus copies',
+              'SIM registered in your own name',
+              'Calling the branch first',
+              'A clear reason: salary, rent, bills',
+              'Updating the bank when you renew your visa',
             ]}
             bad={[
-              'Visa with less than 1 month remaining',
-              'Bringing a photocopy of passport instead of original',
-              'No Vietnamese phone number yet',
-              'Visiting Vietcombank or Agribank first',
-              'Going on a Saturday afternoon',
-              'No address proof at all',
+              'Only a visa-free entry stamp',
+              'An e-visa at a bank that asks for 6 months',
+              'A SIM registered to someone else',
+              'No proof of where you live',
+              'Assuming every branch follows the same rule',
+              'Paying someone who promises an account on any visa',
             ]}
             goodTitle="What works"
             badTitle="Common mistakes"
           />
         </Section>
 
-        <Section title="What about receiving international transfers?">
-          <Lead>
-            Vietnamese bank accounts can receive international transfers (USD, EUR, GBP etc.) but there
-            are a few things to know:
-          </Lead>
+        <Section title="Getting by without a local account">
           <CheckList
             items={[
-              "Incoming transfers are converted to VND at the bank's exchange rate — not always the best rate.",
-              'You will need your SWIFT code and branch address for the sender.',
-              'Large transfers (over $10,000 USD) may require a declaration form.',
-              'Wise (formerly TransferWise) is a popular alternative for receiving money in foreign currency — many expats use both.',
+              'Cards work in malls, supermarkets, hotels and many cafés. Carry two from different networks.',
+              'Markets, street food and small shops run on cash and bank QR codes, so keep dong on you.',
+              'Grab accepts foreign cards. Xanh SM is easier with cash or a Vietnamese payment method.',
+              'Agree with your landlord how rent is paid before you sign, and get a receipt each time.',
             ]}
           />
         </Section>
 
-        <Callout variant="warning" title="Rules change — verify before you go">
-          Vietnamese banking requirements for foreigners can change without notice. Branch-level staff
-          sometimes have different interpretations of the rules. If you are rejected once, try a
-          different branch or bank before assuming it is impossible.
+        <Section title="Receiving money from abroad">
+          <CheckList
+            items={[
+              'Give the sender your full name as on the account, the account number and the bank\'s SWIFT code.',
+              'Money sent to a VND account arrives in dong at the bank\'s own rate. Compare it with Wise first.',
+              'The bank may ask what a transfer is for. Keep your contract, payslip or invoice handy.',
+              'Sending money out of Vietnam is harder than bringing it in and needs documents, so do not park more here than you need.',
+            ]}
+          />
+        </Section>
+
+        <Callout variant="warning" title="When your visa ends, so may your access">
+          Banks tie your account to the documents you showed them. If your visa or passport runs out, cards and
+          transfers can stop working. Take the new visa or residence card to the branch as soon as you have it.
         </Callout>
 
         <Section title="Frequently asked questions">

@@ -72,6 +72,9 @@ const nextConfig: NextConfig = {
         destination: "/motorbike-rental",
         permanent: true,
       },
+      // Author profiles that did not belong to real people. Temporary, so a real
+      // person's profile can use the path later.
+      { source: "/authors/:id(linh|minh|trang)", destination: "/about", permanent: false },
     ];
   },
   async headers() {

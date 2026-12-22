@@ -1,8 +1,16 @@
 import { notFound } from 'next/navigation'
-import { AUTHORS } from '@/lib/authors'
+import Image from 'next/image'
+import { AUTHORS, authorPath, RESPONSIBLE_EDITOR } from '@/lib/authors'
+import { getLiveGuides } from '@/lib/guides-server'
+import { absoluteUrl, pageMetadata, personLd } from '@/lib/seo'
+import { JsonLd } from '@/components/JsonLd'
+import { Breadcrumbs } from '@/components/Breadcrumbs'
 import Link from 'next/link'
 import { ExternalIcon, GlobeIcon, MailIcon } from '@/components/icons'
 import type { Metadata } from 'next'
+
+// The guide list below follows what is published.
+export const revalidate = 3600
 
 export async function generateStaticParams() {
   return Object.keys(AUTHORS).map((id) => ({
@@ -15,14 +23,17 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const author = AUTHORS[slug]
   if (!author) return {}
 
-  return {
-    title: `${author.name} | Expats Da Nang`,
+  const base = pageMetadata({
+    title: `${author.name}, ${author.title}`,
     description: author.bio,
+    path: authorPath(author),
+  })
+  return {
+    ...base,
     openGraph: {
-      title: author.name,
-      description: author.bio,
+      ...base.openGraph,
       type: 'profile',
-      url: `/authors/${slug}`,
+      ...(author.avatar_url ? { images: [{ url: author.avatar_url, alt: author.name }] } : {}),
     },
   }
 }
@@ -32,14 +43,37 @@ export default async function AuthorPage({ params }: { params: Promise<{ slug: s
   const author = AUTHORS[slug]
   if (!author) notFound()
 
+  // The responsible editor answers for every editorial guide, so list them all.
+  const guides = author.id === RESPONSIBLE_EDITOR.id ? await getLiveGuides() : []
+
   return (
     <>
+      <JsonLd
+        data={[
+          {
+            '@type': 'ProfilePage',
+            '@id': absoluteUrl(authorPath(author)),
+            url: absoluteUrl(authorPath(author)),
+            mainEntity: personLd(author),
+          },
+        ]}
+      />
+      <Breadcrumbs
+        className="max-w-[800px] mx-auto px-4 sm:px-6 lg:px-8 py-3"
+        items={[
+          { name: 'Home', path: '/' },
+          { name: 'About', path: '/about' },
+          { name: author.name, path: authorPath(author) },
+        ]}
+      />
       <div className="bg-gradient-to-b from-[#f0fdf9] to-white">
         <div className="max-w-[800px] mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
           {/* Hero Section */}
           <div className="text-center mb-12">
             {author.avatar_url ? (
-              <img
+              <Image
+                width={128}
+                height={128}
                 src={author.avatar_url}
                 alt={author.name}
                 className="w-24 h-24 sm:w-32 sm:h-32 rounded-full object-cover mx-auto mb-6 border-4 border-white shadow-lg"
@@ -97,6 +131,25 @@ export default async function AuthorPage({ params }: { params: Promise<{ slug: s
               </div>
             )}
           </div>
+
+          {guides.length > 0 && (
+            <section aria-labelledby="responsible-for" className="mb-12">
+              <h2 id="responsible-for" className="text-2xl font-semibold text-[#0A3A5C] mb-3">
+                Guides {author.name.split(' ')[0]} is responsible for
+              </h2>
+              <p className="text-gray-600 mb-6">
+                As the responsible editor, {author.name} answers for the accuracy of our guides. See the{' '}
+                <Link href="/editorial-policy" className="text-[#0F6E56] underline underline-offset-2">editorial policy</Link>.
+              </p>
+              <ul className="divide-y divide-[#E5E7EB] border-y border-[#E5E7EB]">
+                {guides.map((g) => (
+                  <li key={g.slug}>
+                    <Link href={`/guides/${g.slug}`} className="block py-3 font-medium text-gray-900 hover:text-[#0F6E56]">{g.title}</Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
 
           {/* CTA Section */}
           <div className="bg-white border border-[#E5E7EB] rounded-xl p-8 text-center">

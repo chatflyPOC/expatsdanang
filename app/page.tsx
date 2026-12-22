@@ -1,3 +1,4 @@
+import type { Metadata } from 'next'
 import { HeroSection } from '@/components/HeroSection'
 import { StartHere } from '@/components/StartHere'
 import { FeaturedListings } from '@/components/FeaturedListings'
@@ -8,9 +9,14 @@ import { ReviewsSection } from '@/components/ReviewsSection'
 import { ListBusinessBanner } from '@/components/ListBusinessBanner'
 import { getCategoryCounts } from '@/lib/directory'
 import { getFeaturedHousingListings } from '@/lib/listings'
+import { JsonLd } from '@/components/JsonLd'
+import { localBusinessLd, personLd } from '@/lib/seo'
+import { RESPONSIBLE_EDITOR } from '@/lib/authors'
 import { createPublicClient } from '@/lib/supabase/server'
 
 export const revalidate = 86400
+
+export const metadata: Metadata = { alternates: { canonical: '/' } }
 
 async function getStats() {
   try {
@@ -52,6 +58,7 @@ export default async function HomePage() {
 
   return (
     <div className="bg-[#FBFAF6]">
+      <JsonLd data={[localBusinessLd(), personLd(RESPONSIBLE_EDITOR)]} />
       <HeroSection stats={stats} spotlight={featured[0]} />
       <StartHere directoryCount={listingTotal} housingPhoto={housingPhoto} />
       <FeaturedListings listings={featured} />

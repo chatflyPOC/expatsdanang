@@ -10,17 +10,17 @@ const meta = getGuide('getting-around-da-nang')!
 export const metadata = guideMetadata('getting-around-da-nang', {
   title: 'Getting Around Da Nang: Motorbike, Grab, Taxi & More',
   description:
-    'How to get around Da Nang as an expat — renting vs buying a motorbike, using Grab, taxi tips, the licence question, and staying safe in local traffic.',
+    'Getting around Da Nang by motorbike, Grab, Xanh SM and taxi: December 2026 prices, which driving permits are valid, current fines, and how to rent a bike safely.',
 })
 
 const FAQS = [
   {
     q: 'Do I legally need a licence to ride a motorbike?',
-    a: 'To ride legally you need a Vietnamese licence or a valid International Driving Permit (IDP) under the 1968 Convention, plus your home licence covering motorcycles. Many expats ride without one, but be aware: you can be fined, and your travel insurance will usually NOT pay out for an accident if you weren\'t licensed for the bike.',
+    a: 'Yes. You need a Vietnamese licence, or an International Driving Permit issued under the 1968 convention carried together with your home motorcycle licence. The 1949 permit issued in the US, Canada, Australia and Japan is not recognised. Riding without a valid licence is fined 2–4 million VND up to 125cc and 6–8 million above that, and your insurance will probably not pay for a crash.',
   },
   {
     q: 'Is Grab cheaper than owning a motorbike?',
-    a: 'If you ride daily, owning or renting a bike is far cheaper — a rental is around $45–60/month all-in. Grab makes sense if you ride occasionally, can\'t drive, or want comfort in the rain. Many expats keep a bike and use Grab when it pours.',
+    a: 'It is closer than people expect. Two short Grab trips a day come to roughly $80–100 a month, about the same as renting an automatic scooter with petrol. A bike wins if you go out more than that. Without a valid licence, Grab is the better choice whatever the maths.',
   },
   {
     q: 'How safe is the traffic really?',
@@ -28,11 +28,11 @@ const FAQS = [
   },
   {
     q: 'Should I rent or buy a motorbike?',
-    a: 'Rent if you\'re staying under ~6 months — it\'s hassle-free and includes help if it breaks down. Buy if you\'re here long-term and want to save money; a used automatic costs around $300–500 and you can usually resell it for a similar price.',
+    a: 'Rent for the first six months or so, because the shop deals with breakdowns. If you stay longer, a used bike at $400–800 pays for itself. Check that the registration card matches the frame and engine numbers before you hand over money.',
   },
   {
     q: 'Can I use Grab from the airport?',
-    a: 'Yes. Grab works at Da Nang airport, though drivers sometimes meet you just outside the pickup zone. For a guaranteed English-speaking driver and a fixed price with no waiting, a pre-booked transfer is the smoother option for your first arrival.',
+    a: 'Yes. The app shows the pickup point, which is a short walk from the terminal doors. A GrabCar to An Thuong is usually 100,000–150,000 VND ($4–6). From 26 February 2027 Grab adds a 10,000 VND airport fee per pickup. If you would like someone waiting for you, book a transfer.',
   },
 ]
 
@@ -46,8 +46,8 @@ export default function TransportGuide() {
           title: 'Before you ride',
           items: [
             'A proper helmet that fits',
-            'IDP + home licence (to ride legally)',
-            'Grab app installed as backup',
+            '1968 IDP + home motorcycle licence',
+            'Grab and Xanh SM installed',
             'Travel/health insurance that covers bikes',
             'Phone holder for navigation',
             'Know your address in Vietnamese',
@@ -55,17 +55,17 @@ export default function TransportGuide() {
         }}
       >
         <Lead>
-          Da Nang is built for two wheels. It&apos;s flat, compact and scenic, and the motorbike is the
-          default way locals and expats get around. But you have options — and which you choose depends on
-          your confidence, your budget, and how long you&apos;re staying.
+          Da Nang is flat and compact, and most people get around by motorbike. The airport is about 5 km
+          from the beach. You do not have to ride, though: app cars are cheap, and if your licence is not
+          valid here they are the sensible choice. Prices below were checked in December 2026.
         </Lead>
 
         <KeyTakeaways
           items={[
-            'A rented automatic motorbike (~$45–60/month) is the cheapest, freest way to get around',
-            'Grab (car & bike) is your reliable backup — cashless, no haggling, English-friendly app',
-            'To ride legally you need an IDP or Vietnamese licence — it also matters for insurance',
-            'Traffic is calmer than the big cities, but ride slowly, predictably and always helmeted',
+            'An automatic scooter rents for about $90–130 a month, a semi-automatic for $70–100',
+            'Grab shows the price before you book and takes foreign cards. Xanh SM is often a little cheaper',
+            'Only a 1968 IDP with your home licence, or a Vietnamese licence, is valid',
+            'The alcohol limit for riders is zero, with fines from 2 to 10 million VND',
             'Rent if staying under 6 months; buy a used bike if you\'re here long-term',
           ]}
         />
@@ -77,19 +77,19 @@ export default function TransportGuide() {
                 name: 'Motorbike (rent or own)',
                 verdict: 'Best for daily life',
                 color: 'text-[#085041] bg-[#E1F5EE]',
-                notes: 'Total freedom and the cheapest per-trip cost. Automatics (Honda Vision, Air Blade) are easy to ride. Rentals include delivery and breakdown help. The downside is exposure to traffic and weather.',
+                notes: 'The most freedom and the lowest cost per trip if you go out a lot. Automatics (Honda Vision, Air Blade) are easy to ride, and good shops deliver the bike and help when it breaks down. You need a valid licence and you are exposed to traffic and rain.',
               },
               {
                 name: 'Grab — bike & car',
                 verdict: 'Reliable backup',
                 color: 'text-green-700 bg-green-50',
-                notes: 'The super-app for rides, food and delivery. Fixed prices shown upfront, cashless, no language barrier. GrabBike is cheap; GrabCar is comfortable in the rain. The everyday fallback for non-riders.',
+                notes: 'Rides, food and delivery in an English app that takes foreign cards. You see the price before you book. Fares rise at rush hour and in the rain, so compare with Xanh SM.',
               },
               {
-                name: 'Taxi (Mai Linh, Vinasun, Xanh SM)',
+                name: 'Taxi (Xanh SM, Mai Linh, Tien Sa)',
                 verdict: 'Easy to hail',
                 color: 'text-amber-700 bg-amber-50',
-                notes: 'Metered taxis are everywhere. Stick to reputable companies (Xanh SM electric taxis are clean and app-bookable). Slightly pricier than Grab but handy when you can\'t get the app working.',
+                notes: 'Xanh SM runs electric cars you can book in its app, though foreign cards are not always accepted, so carry cash. Mai Linh and Tien Sa are the long-standing metered companies. Insist on the meter.',
               },
               {
                 name: 'Bicycle / walking',
@@ -107,16 +107,17 @@ export default function TransportGuide() {
           />
         </Section>
 
-        <Section title="Rough costs (2025)">
+        <Section title="What it costs">
           <DataTable
             headers={['Option', 'Typical cost', 'Notes']}
             rows={[
-              ['Motorbike rental', '$45–60 / month', 'Automatic, delivered'],
-              ['Used motorbike to buy', '$300–500', 'Often resells for similar'],
-              ['Petrol', '~$1 / fill', 'Lasts most of a week'],
-              ['GrabBike', '$0.80–2 / trip', 'Within the city'],
-              ['GrabCar / taxi', '$2–6 / trip', 'City distances'],
-              ['Car + driver (day)', '$50–80', 'Day trips out of town'],
+              ['Automatic scooter rental', '$90–130 / month', 'Less on a 3-month deal'],
+              ['Semi-automatic rental', '$70–100 / month', 'Honda Wave, Yamaha Sirius'],
+              ['Used motorbike to buy', '$400–800', 'Check the registration card'],
+              ['Petrol', '75,000–95,000 VND ($3–4) / tank', 'About 18,000 VND a litre'],
+              ['GrabBike', '15,000–50,000 VND ($0.60–2)', 'Within the city'],
+              ['GrabCar / taxi', '40,000–100,000 VND ($1.50–4)', 'City distances'],
+              ['Airport to An Thuong by car', '100,000–150,000 VND ($4–6)', 'Refuse quotes of 300,000 VND'],
             ]}
           />
         </Section>
@@ -125,19 +126,19 @@ export default function TransportGuide() {
           <StepList
             steps={[
               { title: 'Pick automatic unless you can ride manual', detail: 'Automatics (Honda Vision, Air Blade, Yamaha Janus) are the easiest. Semi-autos and manuals are cheaper but only if you\'re confident.' },
-              { title: 'Rent from a verified shop, not a stranger', detail: 'Use a shop other expats recommend. They deliver the bike, provide a helmet, and help if it breaks down. Avoid leaving your passport as deposit — a copy plus a cash deposit is normal.' },
-              { title: 'Check the bike before you accept it', detail: 'Test the brakes, lights, horn and indicators. Photograph any existing scratches so you\'re not charged for them later.' },
-              { title: 'Know how to refuel', detail: 'Fill up at proper petrol stations (look for "Petrolimex"). A full tank is around 25,000–40,000 VND and lasts most of a week.' },
+              { title: 'Rent from a verified shop, not a stranger', detail: 'Use a shop other expats recommend. A good one asks to see your licence, because owners are fined 8–10 million VND for handing a bike to someone who cannot legally ride it. Do not leave your passport as a deposit: a copy plus cash is normal.' },
+              { title: 'Check the bike before you accept it', detail: 'Test the brakes, lights, horn and indicators. Photograph any scratches. Ask for the registration card and the compulsory third-party insurance certificate, which police can ask to see.' },
+              { title: 'Know how to refuel', detail: 'Fill up at proper petrol stations (look for "Petrolimex"). A full scooter tank is around 75,000–95,000 VND and lasts most people about a week. The standard petrol is now sold as E10 RON95.' },
               { title: 'Park in guarded lots', detail: 'Use staffed parking (you\'ll get a ticket) at markets and malls — it costs a few thousand dong and prevents theft or fines.' },
             ]}
           />
         </Section>
 
         <Callout variant="warning" title="The licence question — read this">
-          To ride legally in Vietnam you need a Vietnamese licence, or an International Driving Permit issued
-          under the 1968 Vienna Convention together with a home motorcycle licence. This isn&apos;t just about
-          fines: if you have an accident while riding unlicensed, most travel and health insurance policies
-          will refuse to pay. If you plan to ride a lot, getting properly licensed is worth it.
+          Look at the cover of your International Driving Permit. If it says 1968, it is valid here together
+          with your home motorcycle licence. If it says 1949, it is not, and that covers permits from the US,
+          Canada, Australia and Japan. Under Decree 168/2024 riding without a valid licence costs 2–4 million
+          VND up to 125cc and 6–8 million above. The bigger risk is an accident your insurer will not pay for.
         </Callout>
 
         <Section title="Staying safe in the traffic">
@@ -147,14 +148,14 @@ export default function TransportGuide() {
               'Ride slowly and predictably',
               'Use mirrors and indicate clearly',
               'Assume others won\'t stop — yield early',
-              'Avoid riding at night after drinks',
+              'Take a Grab home if you drink at all',
             ]}
             bad={[
               'A flimsy "fashion" helmet',
               'Weaving fast through gaps',
               'Riding in flip-flops in the rain',
               'Checking your phone while moving',
-              'Drinking and riding — police do breathalyse',
+              'Riding after even one beer: the limit is zero and police do test',
             ]}
           />
         </Section>

@@ -1,6 +1,5 @@
-import Link from 'next/link'
 import type { ReactNode } from 'react'
-import { ChevronRightIcon } from '@/components/icons'
+import { Breadcrumbs } from '@/components/Breadcrumbs'
 
 export interface LegalSection {
   id: string
@@ -8,14 +7,7 @@ export interface LegalSection {
   body: ReactNode
 }
 
-/** Company details shown on the legal pages; must match the footer and structured data. */
-export const COMPANY = {
-  legalName: 'CHATFLY COMPANY LIMITED',
-  taxId: '0402211642',
-  address:
-    'Floor 6, PvcomBank Building, 2 30/4 Street, Hoa Cuong Bac Ward, Hai Chau District, Da Nang City, Vietnam',
-  email: 'hello@expatsdanang.com',
-}
+export { COMPANY } from '@/lib/company'
 
 /**
  * Layout for the privacy policy and terms: a title block, an "on this page"
@@ -23,11 +15,14 @@ export const COMPANY = {
  */
 export function LegalPage({
   title,
+  path,
   updated,
   intro,
   sections,
 }: {
   title: string
+  /** The page's own path, for the breadcrumb. */
+  path: string
   /** Shown as "Last updated", e.g. "18 December 2026". */
   updated: string
   intro: ReactNode
@@ -35,11 +30,10 @@ export function LegalPage({
 }) {
   return (
     <>
-      <nav className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 py-3 flex items-center gap-1.5 text-xs text-gray-400">
-        <Link href="/" className="hover:text-gray-700">Home</Link>
-        <ChevronRightIcon size={12} />
-        <span className="text-gray-700">{title}</span>
-      </nav>
+      <Breadcrumbs
+        className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 py-3"
+        items={[{ name: 'Home', path: '/' }, { name: title, path }]}
+      />
 
       <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 pb-20">
         <header className="py-8 border-b border-[#E5E7EB] mb-10 max-w-3xl">

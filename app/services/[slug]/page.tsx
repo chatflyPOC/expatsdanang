@@ -3,11 +3,13 @@ import { getService, SERVICES } from '@/lib/services'
 import { ServiceHero } from '@/components/ServiceHero'
 import { ServiceContent } from '@/components/ServiceContent'
 import { ServiceListings } from '@/components/ServiceListings'
-import Link from 'next/link'
-import { ChevronRightIcon } from '@/components/icons'
+import { Breadcrumbs } from '@/components/Breadcrumbs'
+import { RelatedLinks } from '@/components/RelatedLinks'
+import { ResponsibleEditor } from '@/components/ResponsibleEditor'
+import { HUB_LINKS, SERVICE_LINKS } from '@/lib/internal-links'
 import type { Metadata } from 'next'
 import { JsonLd } from '@/components/JsonLd'
-import { pageMetadata, serviceLd, breadcrumbLd } from '@/lib/seo'
+import { pageMetadata, serviceLd } from '@/lib/seo'
 
 export async function generateStaticParams() {
   return SERVICES.filter((s) => !s.hubPath).map((s) => ({ slug: s.slug }))
@@ -32,25 +34,15 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
 
   return (
     <>
-      <JsonLd
-        data={[
-          serviceLd(service),
-          // The homepage services grid was replaced by the directory strip, so
-          // there is no /#services anchor to send people (or crawlers) to any
-          // more. A crumb pointing at a target that no longer exists is worse
-          // than one crumb fewer.
-          breadcrumbLd([
-            { name: 'Home', path: '/' },
-            { name: service.title, path: `/services/${service.slug}` },
-          ]),
+      <JsonLd data={[serviceLd(service)]} />
+      {/* No "Services" crumb: there is no services index page for it to point at. */}
+      <Breadcrumbs
+        className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 py-3"
+        items={[
+          { name: 'Home', path: '/' },
+          { name: service.title, path: `/services/${service.slug}` },
         ]}
       />
-
-      <nav className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 py-3 flex items-center gap-1.5 text-xs text-gray-400">
-        <Link href="/" className="hover:text-gray-700">Home</Link>
-        <ChevronRightIcon size={12} />
-        <span className="text-gray-700">{service.title}</span>
-      </nav>
 
       <ServiceHero service={service} />
 
@@ -59,6 +51,11 @@ export default async function ServicePage({ params }: { params: Promise<{ slug: 
 
       <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8">
         <ServiceListings serviceSlug={slug} />
+      </div>
+
+      <div className="max-w-[800px] mx-auto px-4 sm:px-6 lg:px-8 pb-16 space-y-10">
+        <RelatedLinks links={SERVICE_LINKS[slug] ?? HUB_LINKS.general} exclude={`/services/${slug}`} />
+        <ResponsibleEditor />
       </div>
     </>
   )

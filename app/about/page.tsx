@@ -1,6 +1,13 @@
 import Link from 'next/link'
 import { ChatIcon, HeartIcon, PinIcon, ShieldIcon } from '@/components/icons'
-import { pageMetadata } from '@/lib/seo'
+import { absoluteUrl, localBusinessLd, orgRef, pageMetadata, personLd, siteRef } from '@/lib/seo'
+import { RESPONSIBLE_EDITOR } from '@/lib/authors'
+import { COMPANY } from '@/lib/company'
+import { HUB_LINKS } from '@/lib/internal-links'
+import { Breadcrumbs } from '@/components/Breadcrumbs'
+import { JsonLd } from '@/components/JsonLd'
+import { RelatedLinks } from '@/components/RelatedLinks'
+import { ResponsibleEditor } from '@/components/ResponsibleEditor'
 import { WHATSAPP_NUMBER } from '@/lib/contact'
 
 export const metadata = pageMetadata({
@@ -40,11 +47,32 @@ const STATS = [
   { value: '6', label: 'Services covered' },
 ]
 
+// The guide links in "Start here" follow what is published.
+export const revalidate = 3600
+
 export default function AboutPage() {
   const wa = WHATSAPP_NUMBER
 
   return (
     <div>
+      <JsonLd
+        data={[
+          {
+            '@type': 'AboutPage',
+            '@id': absoluteUrl('/about'),
+            url: absoluteUrl('/about'),
+            name: 'About Expats Da Nang',
+            isPartOf: siteRef(),
+            mainEntity: orgRef(),
+          },
+          localBusinessLd(),
+          personLd(RESPONSIBLE_EDITOR),
+        ]}
+      />
+      <Breadcrumbs
+        className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 py-3"
+        items={[{ name: 'Home', path: '/' }, { name: 'About', path: '/about' }]}
+      />
       {/* Hero */}
       <section className="bg-[#f0fdf9] py-20 px-4 sm:px-6 lg:px-8">
         <div className="max-w-[1200px] mx-auto max-w-2xl">
@@ -145,21 +173,33 @@ export default function AboutPage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             <div>
               <p className="text-xs text-gray-400 mb-1">Registered company</p>
-              <p className="text-sm font-medium text-gray-800">CHATFLY COMPANY LIMITED</p>
+              <p className="text-sm font-medium text-gray-800">{COMPANY.legalName}</p>
             </div>
             <div>
               <p className="text-xs text-gray-400 mb-1">Tax ID (Mã số thuế)</p>
-              <p className="text-sm font-medium text-gray-800">0402211642</p>
+              <p className="text-sm font-medium text-gray-800">{COMPANY.taxId}</p>
             </div>
             <div>
               <p className="text-xs text-gray-400 mb-1">Registered address</p>
               <p className="text-sm font-medium text-gray-800">
-                Floor 6, PvcomBank Building, 2 30/4 Street,<br />
-                Hoa Cuong Bac Ward, Hai Chau District,<br />
-                Da Nang City, Vietnam
+                {COMPANY.address}
               </p>
             </div>
+            <div>
+              <p className="text-xs text-gray-400 mb-1">Website and brand</p>
+              <p className="text-sm font-medium text-gray-800">Expats Da Nang, expatsdanang.com</p>
+            </div>
+            <div>
+              <p className="text-xs text-gray-400 mb-1">Phone and WhatsApp</p>
+              <a href={`tel:${COMPANY.phone}`} className="text-sm font-medium text-gray-800 hover:text-[#0F6E56]">{COMPANY.phoneDisplay}</a>
+            </div>
+            <div>
+              <p className="text-xs text-gray-400 mb-1">Email</p>
+              <a href={`mailto:${COMPANY.email}`} className="text-sm font-medium text-gray-800 hover:text-[#0F6E56]">{COMPANY.email}</a>
+            </div>
           </div>
+          <ResponsibleEditor className="mt-10" />
+          <RelatedLinks className="mt-10" title="Start here" links={HUB_LINKS.general} />
         </div>
       </section>
 

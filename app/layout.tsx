@@ -3,7 +3,7 @@ import { Manrope } from 'next/font/google'
 import Script from 'next/script'
 import './globals.css'
 import { SiteChrome } from '@/components/SiteChrome'
-import { SITE } from '@/lib/seo'
+import { OG_IMAGE, SITE } from '@/lib/seo'
 
 /**
  * Manrope, the face onehousing.vn uses: one variable file (200–800) for both
@@ -35,11 +35,12 @@ export const metadata: Metadata = {
   authors: [{ name: SITE.name, url: SITE.url }],
   creator: SITE.name,
   publisher: SITE.name,
-  alternates: { canonical: '/' },
+  // No canonical here: a page that forgets its own would inherit '/' and tell
+  // Google it is a copy of the homepage, as the author pages did.
   icons: {
     icon: '/logo.svg',
     shortcut: '/logo.svg',
-    apple: '/logo.svg',
+    apple: '/apple-touch-icon.png',
   },
   manifest: '/manifest.webmanifest',
   openGraph: {
@@ -49,13 +50,13 @@ export const metadata: Metadata = {
     locale: SITE.locale,
     url: SITE.url,
     siteName: SITE.name,
-    images: [{ url: '/og.svg', width: 1200, height: 630, alt: 'Expats Da Nang — Your local assistant in Da Nang, Vietnam' }],
+    images: [{ url: OG_IMAGE, width: 1200, height: 630, alt: 'Expats Da Nang — Your local assistant in Da Nang, Vietnam' }],
   },
   twitter: {
     card: 'summary_large_image',
     title: 'Expats Da Nang — Your Local Assistant',
     description: 'Trusted local services for expats in Da Nang, Vietnam.',
-    images: ['/og.svg'],
+    images: [OG_IMAGE],
   },
   robots: {
     index: true,

@@ -1,6 +1,10 @@
 /**
- * Author profiles for guides and service pages
- * Each author can write multiple guides/services and have a profile page
+ * The people named on the site.
+ *
+ * Real people only: name, photo and profile links must belong to the person.
+ * A byline is a claim that somebody stands behind the page, and an invented one
+ * costs more trust than none at all. To add someone, get their agreement and use
+ * their own photo and profile URL.
  */
 
 export interface Author {
@@ -9,6 +13,8 @@ export interface Author {
   title: string
   bio: string
   avatar_url?: string
+  /** What this person looks after, for the profile page and `knowsAbout`. */
+  topics?: string[]
   social?: {
     twitter?: string
     linkedin?: string
@@ -16,63 +22,34 @@ export interface Author {
   }
 }
 
-export const AUTHORS: Record<string, Author> = {
-  nam: {
-    id: 'nam',
-    name: 'Nam Tran',
-    title: 'Relocation Specialist & Founder',
-    bio: 'Nam has helped 200+ expats settle in Da Nang since 2023. As founder of Expats Da Nang, he specializes in housing, visas, and relocation logistics for English-speaking professionals.',
-    avatar_url: '/authors/nam-tran.png',
-    social: {
-      linkedin: 'https://www.linkedin.com/in/namtp54478/',
-    },
-  },
-  linh: {
-    id: 'linh',
-    name: 'Linh Nguyen',
-    title: 'Housing & Rental Expert',
-    bio: 'Linh has 8+ years of experience in Da Nang real estate. She specializes in helping expats navigate the rental market, negotiate leases, and find the perfect neighborhood.',
-    avatar_url: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=400&h=400&fit=crop',
-    social: {
-      linkedin: 'https://linkedin.com/in/linhnguyen',
-    },
-  },
-  minh: {
-    id: 'minh',
-    name: 'Minh Pham',
-    title: 'Motorbike & Transport Specialist',
-    bio: 'Minh grew up in Da Nang and is an expert on local transportation. He helps expats navigate motorbike rental, driving regulations, and getting around the city safely.',
-    avatar_url: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=400&h=400&fit=crop',
-    social: {
-      linkedin: 'https://linkedin.com/in/minhpham',
-    },
-  },
-  trang: {
-    id: 'trang',
-    name: 'Trang Le',
-    title: 'Visa & Documents Specialist',
-    bio: 'Trang is a legal advisor with 5+ years helping foreigners navigate Vietnamese bureaucracy. She specializes in visa extensions, temporary residence registration, and document notarization.',
-    avatar_url: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=400&h=400&fit=crop',
-    social: {
-      linkedin: 'https://linkedin.com/in/trangles',
-    },
+const NAM: Author = {
+  id: 'nam',
+  name: 'Nam Tran',
+  title: 'Relocation Specialist & Founder',
+  bio: 'Nam has helped 200+ expats settle in Da Nang since 2023. As founder of Expats Da Nang, he specializes in housing, visas, and relocation logistics for English-speaking professionals.',
+  avatar_url: '/authors/nam-tran.png',
+  topics: ['Housing in Da Nang', 'Vietnam visas', 'Relocation to Da Nang'],
+  social: {
+    linkedin: 'https://www.linkedin.com/in/namtp54478/',
   },
 }
 
-export function getAuthor(authorId?: string): Author {
-  if (!authorId || !AUTHORS[authorId]) {
-    return AUTHORS.nam // Default to Nam
-  }
-  return AUTHORS[authorId]
+export const AUTHORS: Record<string, Author> = { nam: NAM }
+
+/** The person responsible for everything we publish; see /editorial-policy. */
+export const RESPONSIBLE_EDITOR: Author = NAM
+
+export function authorPath(author: Author): string {
+  return `/authors/${author.id}`
 }
 
-export function getAuthorSlug(authorName?: string): string {
-  if (!authorName) return 'nam'
-  const nameMap: Record<string, string> = {
-    'nam tran': 'nam',
-    'linh nguyen': 'linh',
-    'minh pham': 'minh',
-    'trang le': 'trang',
-  }
-  return nameMap[authorName.toLowerCase()] || 'nam'
+/**
+ * The profile behind a byline, or undefined when the name is not one of ours: a
+ * team byline, or the author of a sponsored guide. Those must not link to
+ * somebody else's profile.
+ */
+export function findAuthorByName(name?: string | null): Author | undefined {
+  const wanted = name?.trim().toLowerCase()
+  if (!wanted) return undefined
+  return Object.values(AUTHORS).find((a) => a.name.toLowerCase() === wanted)
 }

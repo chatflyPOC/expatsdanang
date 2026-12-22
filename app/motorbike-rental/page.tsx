@@ -3,6 +3,8 @@ import type { Metadata } from 'next'
 import { MotorbikeBrowser } from '@/components/motorbike/MotorbikeBrowser'
 import { getInitialMotorbikeListings } from '@/lib/listings'
 import { JsonLd } from '@/components/JsonLd'
+import { RelatedLinks } from '@/components/RelatedLinks'
+import { HUB_LINKS } from '@/lib/internal-links'
 import { absoluteUrl, breadcrumbLd, pageMetadata } from '@/lib/seo'
 import { CheckIcon, ScooterIcon } from '@/components/icons'
 
@@ -193,6 +195,8 @@ export default async function MotorbikeRentalPage() {
             money changes hands, and photograph the bike from every angle at pickup.
           </p>
         </section>
+
+        <RelatedLinks title="Motorbike and transport guides" links={HUB_LINKS.motorbikes} />
       </div>
     </div>
   )

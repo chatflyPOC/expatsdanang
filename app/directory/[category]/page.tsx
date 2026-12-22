@@ -7,6 +7,9 @@ import { AdvertiseCta } from '@/components/advertise/AdvertiseCta'
 import { getBusinesses, getCategoryCounts } from '@/lib/directory'
 import { CATEGORIES, getCategory } from '@/types/directory'
 import { JsonLd } from '@/components/JsonLd'
+import { isCategoryIndexable, NOINDEX } from '@/lib/indexing'
+import { DIRECTORY_LINKS } from '@/lib/internal-links'
+import { RelatedLinks } from '@/components/RelatedLinks'
 import { absoluteUrl, breadcrumbLd, pageMetadata } from '@/lib/seo'
 
 interface Props {
@@ -23,7 +26,7 @@ export const revalidate = 3600
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { category } = await params
   const config = getCategory(category)
-  if (!config) return { title: 'Not found — Expats Da Nang' }
+  if (!config) return { title: 'Not found', ...NOINDEX }
 
   const meta = pageMetadata({
     title: config.metaTitle,
@@ -32,15 +35,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     keywords: config.keywords,
   })
 
-  // A category with nothing published is a heading and an empty state. It
-  // stays reachable — somebody browsing the hub should still be able to open
+  // A category with fewer than MIN_CATEGORY_LISTINGS places is little more than
+  // a heading. It stays reachable — somebody browsing the hub should still be able to open
   // it and ask us to look — but it is not worth indexing, and a handful of
-  // near-identical empty pages is how a directory earns a thin-content
+  // near-identical sparse pages is how a directory earns a thin-content
   // problem. `follow` stays on so the links out of it still count.
   const counts = await getCategoryCounts()
-  return (counts[config.slug] ?? 0) > 0
-    ? meta
-    : { ...meta, robots: { index: false, follow: true } }
+  return isCategoryIndexable(counts[config.slug]) ? meta : { ...meta, ...NOINDEX }
 }
 
 export default async function DirectoryCategoryPage({ params }: Props) {
@@ -112,6 +113,8 @@ export default async function DirectoryCategoryPage({ params }: Props) {
         <DirectoryBrowser initialBusinesses={businesses} category={config.slug} />
 
         <AdvertiseCta kind="listing" className="mt-12" />
+
+        <RelatedLinks className="mt-12" title="Useful for this" links={DIRECTORY_LINKS[config.slug]} />
 
         <div className="mt-12 flex flex-wrap gap-2">
           <p className="text-xs text-gray-400 w-full mb-1">Other categories</p>

@@ -4,7 +4,7 @@ import { Navbar } from '@/components/Navbar'
 import { Footer } from '@/components/Footer'
 import { FloatingActions } from '@/components/FloatingActions'
 import { JsonLd } from '@/components/JsonLd'
-import { organizationLd, websiteLd, localBusinessLd } from '@/lib/seo'
+import { organizationLd, websiteLd } from '@/lib/seo'
 
 /**
  * Renders the public marketing chrome (navbar, footer, floating chat, SEO JSON-LD)
@@ -18,7 +18,7 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
 
   return (
     <>
-      <JsonLd data={[organizationLd(), websiteLd(), localBusinessLd()]} />
+      <JsonLd data={[organizationLd(), websiteLd()]} />
       <Navbar />
       <main>{children}</main>
       <Footer />

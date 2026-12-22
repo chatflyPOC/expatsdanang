@@ -8,10 +8,13 @@ import { MotorbikeEquipment } from '@/components/motorbike/MotorbikeEquipment'
 import { MotorbikePricing } from '@/components/motorbike/MotorbikePricing'
 import { MotorbikeStickyBar } from '@/components/motorbike/MotorbikeStickyBar'
 import { MotorbikeCard } from '@/components/motorbike/MotorbikeCard'
-import { absoluteUrl } from '@/lib/seo'
+import { absoluteUrl, OG_IMAGE, orgRef, SITE } from '@/lib/seo'
+import { isMotorbikeIndexable, NOINDEX } from '@/lib/indexing'
+import { HUB_LINKS } from '@/lib/internal-links'
+import { Breadcrumbs } from '@/components/Breadcrumbs'
+import { RelatedLinks } from '@/components/RelatedLinks'
 import type { Metadata } from 'next'
-import Link from 'next/link'
-import { ChevronRightIcon, DeliveryIcon, InfoIcon, PinIcon, StarIcon } from '@/components/icons'
+import { DeliveryIcon, InfoIcon, PinIcon, StarIcon } from '@/components/icons'
 
 interface Props {
   params: Promise<{ id: string }>
@@ -80,10 +83,17 @@ async function getSimilar(listing: MotorbikeListing): Promise<MotorbikeListing[]
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params
   const listing = await getListing(id)
-  if (!listing) return { title: 'Bike not found — ExpatsDanang' }
+  if (!listing) return { title: 'Bike not found', ...NOINDEX }
 
-  const title = `${listing.brand} ${listing.model} for rent — ${listing.district_label} | ExpatsDanang`
-  const description = `${typeLabel(listing.type)} ${listing.engine_cc ? listing.engine_cc + 'cc' : ''} from $${listing.price_per_day_usd}/day in ${listing.district_label}, Da Nang. ${listing.helmet_included ? 'Helmet included.' : ''} ${listing.insurance_included ? 'Insured.' : ''}`
+  const title = `${listing.brand} ${listing.model} Rental in Da Nang, $${listing.price_per_day_usd}/day`
+  const description = [
+    `Rent a ${listing.brand} ${listing.model} in ${listing.district_label}, Da Nang from $${listing.price_per_day_usd} a day`,
+    listing.price_per_month_usd ? ` or $${listing.price_per_month_usd} a month` : '',
+    `. ${typeLabel(listing.type)}${listing.engine_cc ? `, ${listing.engine_cc}cc` : ''}`,
+    listing.helmet_included ? ', helmet included' : '',
+    listing.delivery_available ? ', delivery available' : '',
+    '.',
+  ].join('')
   const cover = listing.images?.[listing.cover_image_index ?? 0]
 
   return {
@@ -92,8 +102,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     openGraph: {
       title,
       description,
-      images: cover ? [{ url: cover }] : [],
+      url: `/motorbike-rental/${id}`,
+      siteName: SITE.name,
+      locale: SITE.locale,
+      images: [{ url: cover ?? OG_IMAGE }],
     },
+    // Thin until the spec sheet is filled in; see lib/indexing.ts.
+    ...(isMotorbikeIndexable(listing) ? {} : NOINDEX),
     alternates: { canonical: `/motorbike-rental/${id}` },
   }
 }
@@ -130,6 +145,7 @@ export default async function MotorbikeDetailPage({ params }: Props) {
         unitText: 'DAY',
       },
       availability: 'https://schema.org/InStock',
+      seller: orgRef(),
       url: absoluteUrl(`/motorbike-rental/${listing.id}`),
     },
     ...(images.length ? { image: images } : {}),
@@ -146,14 +162,14 @@ export default async function MotorbikeDetailPage({ params }: Props) {
       <div className="min-h-screen bg-white pb-24 lg:pb-0">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5">
 
-          {/* Breadcrumb */}
-          <nav className="flex items-center gap-1.5 text-xs text-gray-400 mb-5">
-            <Link href="/" className="hover:text-gray-600 transition-colors">Home</Link>
-            <ChevronRightIcon size={12} />
-            <Link href="/motorbike-rental" className="hover:text-gray-600 transition-colors">Motorbike Rental</Link>
-            <ChevronRightIcon size={12} />
-            <span className="text-gray-600 line-clamp-1">{listing.brand} {listing.model}</span>
-          </nav>
+          <Breadcrumbs
+            className="mb-5"
+            items={[
+              { name: 'Home', path: '/' },
+              { name: 'Motorbike Rental', path: '/motorbike-rental' },
+              { name: `${listing.brand} ${listing.model}`, path: `/motorbike-rental/${listing.id}` },
+            ]}
+          />
 
           {/* Gallery */}
           <div className="mb-6">
@@ -237,6 +253,8 @@ export default async function MotorbikeDetailPage({ params }: Props) {
                   <p className="text-xs text-gray-400">Exact pickup address confirmed after booking.</p>
                 </div>
               </Section>
+
+              <RelatedLinks title="Before you ride" links={HUB_LINKS.motorbike} />
 
               {/* Similar bikes */}
               {similar.length > 0 && (

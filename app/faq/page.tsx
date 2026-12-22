@@ -1,4 +1,7 @@
 import Link from 'next/link'
+import { Breadcrumbs } from '@/components/Breadcrumbs'
+import { RelatedLinks } from '@/components/RelatedLinks'
+import { HUB_LINKS } from '@/lib/internal-links'
 import { pageMetadata, SITE } from '@/lib/seo'
 import { JsonLd } from '@/components/JsonLd'
 
@@ -190,6 +193,9 @@ const FAQS: { category: string; slug: string; items: { q: string; a: string }[] 
   },
 ]
 
+// The guide links at the foot follow what is published.
+export const revalidate = 3600
+
 function faqSchemaLd() {
   const allItems = FAQS.flatMap((c) => c.items)
   return {
@@ -210,6 +216,10 @@ export default function FaqPage() {
   return (
     <>
       <JsonLd data={faqSchemaLd()} />
+      <Breadcrumbs
+        className="max-w-[800px] mx-auto px-4 sm:px-6 lg:px-8 py-3"
+        items={[{ name: 'Home', path: '/' }, { name: 'FAQ', path: '/faq' }]}
+      />
 
       {/* Hero */}
       <section className="bg-[#f0fdf9] py-20 px-4 sm:px-6 lg:px-8">
@@ -257,6 +267,7 @@ export default function FaqPage() {
             </div>
           </section>
         ))}
+        <RelatedLinks title="Read more" links={HUB_LINKS.general} />
       </div>
 
       {/* CTA */}

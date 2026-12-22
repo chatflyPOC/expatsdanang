@@ -49,78 +49,96 @@ export const GUIDES: GuideMeta[] = [
     slug: 'opening-bank-account-da-nang',
     title: 'How to open a bank account in Da Nang as a foreigner',
     excerpt:
-      'Step-by-step guide to opening a Vietnamese bank account — which bank to choose, what documents you need, and common pitfalls to avoid.',
+      'Which banks open accounts for foreigners, what your visa length gets you, and the documents to bring to the branch.',
     category: 'Banking',
     readTime: '5 min read',
-    updated: 'June 2025',
+    updated: 'December 2026',
+    published: 'June 2025',
     service: 'bank-account',
     sources: [
-      { title: 'State Bank of Vietnam — regulations for foreign account holders', url: 'https://www.sbv.gov.vn' },
-      { title: 'Vietcombank — personal account requirements', url: 'https://www.vietcombank.com.vn' },
+      { title: 'Timo by BVBank: opening an account as an international customer', url: 'https://timo.vn/en/faq/international-customers-how-to-open-a-timo-by-bvbank-account/' },
+      { title: 'Techcombank: accounts of customers with foreign nationality', url: 'https://techcombank.com/en/information/updates/changes-in-transactions-for-vnd-accounts-of-customers-with-foreign-nationality' },
+      { title: 'Vietcombank: current accounts', url: 'https://www.vietcombank.com.vn/en/Personal/SPDV/Dich-vu-tai-khoan/Tai-khoan-thanh-toan' },
+      { title: 'LuatVietnam: bank card rules from 5 January 2026 (Circular 45/2025)', url: 'https://luatvietnam.vn/linh-vuc-khac/quy-dinh-moi-ve-the-ngan-hang-tu-05-01-2026-883-105918-article.html' },
     ],
   },
   {
     slug: 'visa-options-da-nang',
     title: 'Visa options for long-term stays in Da Nang',
     excerpt:
-      'E-visa, tourist visa, business visa, or temporary residence card — which one is right for your situation and how to get it.',
+      'E-visa, visa exemption, business visa or residence card: what each allows, official fees, and the new overstay fines.',
     category: 'Visas',
     readTime: '7 min read',
-    updated: 'June 2025',
+    updated: 'December 2026',
+    published: 'June 2025',
     service: 'visa-documents',
     sources: [
-      { title: 'Vietnam Immigration Department — official portal', url: 'https://xuatnhapcanh.gov.vn' },
+      { title: 'Vietnam e-visa: official government portal', url: 'https://evisa.gov.vn' },
+      { title: 'GOV.UK: Vietnam entry requirements', url: 'https://www.gov.uk/foreign-travel-advice/vietnam/entry-requirements' },
+      { title: 'Khanh Hoa Police: overstay fines under Decree 282/2025 (Vietnamese)', url: 'https://congan.khanhhoa.gov.vn/vi/mot-so-diem-moi-cua-nghi-dinh-so-2822025ndcp-quy-dinh-ve-xu-phat-vi-pham-hanh-chinh-lien-quan-den' },
+      { title: 'Info Travel: visa fees under Circular 28/2026', url: 'https://nhapcanhvietnam.com/en/vietnam-government-visa-fees-2026/' },
     ],
   },
   {
     slug: 'best-neighborhoods-da-nang-expats',
     title: 'Best neighborhoods in Da Nang for expats',
     excerpt:
-      'An Thuong, My Khe, Han River, Ngu Hanh Son — where to live based on your lifestyle, budget, and priorities.',
+      'An Thuong, My Khe, Hai Chau, Son Tra and Marble Mountains compared, with current rents and the new ward names.',
     category: 'Housing',
     readTime: '6 min read',
-    updated: 'June 2025',
+    updated: 'December 2026',
+    published: 'June 2025',
     service: 'housing',
     sources: [
-      { title: 'Da Nang official tourism portal — districts and areas', url: 'https://danangfantasticity.com' },
+      { title: 'Tuoi Tre: new ward names in Da Nang from 1 July 2025 (Vietnamese)', url: 'https://tuoitre.vn/dia-chi-tru-so-ten-goi-phuong-xa-moi-cua-thanh-pho-da-nang-tu-1-7-20250625155307935.htm' },
+      { title: 'Da Nang Homes: apartment rents by area, 2026', url: 'https://danang.homes/blog/apartment-rental-prices-in-da-nang-what-expats' },
+      { title: 'Realtique: Da Nang rents by area and beach road plans', url: 'https://www.realtique.net/en/news/market-update/47402/rent-apartment-da-nang-expat-rents-by-area/' },
     ],
   },
   {
     slug: 'getting-around-da-nang',
     title: 'Getting around Da Nang: motorbike, car, taxi, and Grab',
     excerpt:
-      'The practical guide to transport in Da Nang — renting a motorbike, using Grab, and what to know about local traffic.',
+      'Motorbike rental, Grab, Xanh SM and taxis: current prices, which driving permits are valid, and the fines if yours is not.',
     category: 'Transport',
     readTime: '5 min read',
-    updated: 'June 2025',
+    updated: 'December 2026',
+    published: 'June 2025',
     service: 'motorbike-rental',
     sources: [
-      { title: 'Da Nang official tourism portal — getting around the city', url: 'https://danangfantasticity.com' },
+      { title: 'GOV.UK: driving and motorbike safety in Vietnam', url: 'https://www.gov.uk/foreign-travel-advice/vietnam/safety-and-security' },
+      { title: 'Nhan Dan: licence fines under Decree 168/2024 (Vietnamese)', url: 'https://nhandan.vn/hoi-dap-post921883.html' },
+      { title: 'Base Da Nang: Grab and taxi fares', url: 'https://basedanang.com/transport/grab-xe-om-taxi-da-nang/' },
     ],
   },
   {
     slug: 'cost-of-living-da-nang',
-    title: 'Cost of living in Da Nang for expats (2025)',
+    title: 'Cost of living in Da Nang for expats',
     excerpt:
-      'Realistic monthly budget breakdowns for different lifestyles — from budget backpacker to comfortable expat — plus a calculator.',
+      'Three monthly budgets with the prices behind them, checked in December 2026, plus a calculator for your own numbers.',
     category: 'Lifestyle',
     readTime: '8 min read',
-    updated: 'June 2025',
+    updated: 'December 2026',
+    published: 'June 2025',
     sources: [
-      { title: 'Numbeo — Da Nang cost of living index', url: 'https://www.numbeo.com/cost-of-living/in/Da-Nang' },
+      { title: 'Wise: cost of living in Da Nang', url: 'https://wise.com/us/cost-of-living/vietnam/da-nang' },
+      { title: 'Numbeo: cost of living in Da Nang', url: 'https://www.numbeo.com/cost-of-living/in/Da-Nang' },
+      { title: 'BNews: the five-step electricity tariff explained by EVN (Vietnamese)', url: 'https://bnews.vn/evn-thong-tin-chi-tiet-cach-tinh-tien-dien-theo-bieu-gia-5-bac-moi/443070.html' },
     ],
   },
   {
     slug: 'healthcare-da-nang',
     title: 'Healthcare in Da Nang: hospitals, clinics, and insurance',
     excerpt:
-      'Which hospitals expats trust, how to find English-speaking doctors, and what health insurance you actually need.',
+      'Hospitals and clinics with English-speaking staff, their addresses and prices, and the insurance you need.',
     category: 'Health',
     readTime: '6 min read',
-    updated: 'June 2025',
+    updated: 'December 2026',
+    published: 'June 2025',
     sources: [
-      { title: 'Family Medical Practice Vietnam', url: 'https://www.vietnammedicalpractice.com' },
-      { title: 'Vinmec International Hospital', url: 'https://www.vinmec.com' },
+      { title: 'Vietnam Tourism: hospitals in Da Nang, checked October 2026', url: 'https://www.vietnamtourism.com/en/health/da-nang' },
+      { title: 'Family Medical Practice Da Nang', url: 'https://www.vietnammedicalpractice.com/locations/da-nang/danang/' },
+      { title: 'Da Nang Chill Ride: hospitals, phone numbers and Vinmec prices, checked November 2026', url: 'https://danangchillride.com/da-nang-hospitals-and-clinics-for-foreigners/' },
     ],
   },
   {
@@ -352,7 +370,6 @@ export const GUIDES: GuideMeta[] = [
     category: 'Transport',
     readTime: '6 min read',
     updated: 'September 2026',
-    author: { name: 'Minh Pham', title: 'Transport Expert' },
   },
   {
     slug: 'international-driving-permit-2026',
@@ -372,7 +389,6 @@ export const GUIDES: GuideMeta[] = [
     category: 'Transport',
     readTime: '6 min read',
     updated: 'September 2026',
-    author: { name: 'Minh Pham', title: 'Transport Expert' },
   },
   {
     slug: 'southeast-asia-motorcycle-tour',
@@ -403,7 +419,6 @@ export const GUIDES: GuideMeta[] = [
     category: 'Housing',
     readTime: '5 min read',
     updated: 'September 2026',
-    author: { name: 'Linh Nguyen', title: 'Housing Expert' },
   },
   {
     slug: 'long-term-apartment-negotiation',
@@ -413,7 +428,6 @@ export const GUIDES: GuideMeta[] = [
     category: 'Housing',
     readTime: '5 min read',
     updated: 'September 2026',
-    author: { name: 'Linh Nguyen', title: 'Housing Expert' },
   },
   {
     slug: 'best-neighborhoods-expats-da-nang',
@@ -423,7 +437,6 @@ export const GUIDES: GuideMeta[] = [
     category: 'Housing',
     readTime: '7 min read',
     updated: 'September 2026',
-    author: { name: 'Linh Nguyen', title: 'Housing Expert' },
   },
   {
     slug: 'unfurnished-apartment-guide',
@@ -433,7 +446,6 @@ export const GUIDES: GuideMeta[] = [
     category: 'Housing',
     readTime: '5 min read',
     updated: 'September 2026',
-    author: { name: 'Linh Nguyen', title: 'Housing Expert' },
   },
   {
     slug: 'digital-nomad-housing-monthly',
@@ -443,7 +455,6 @@ export const GUIDES: GuideMeta[] = [
     category: 'Housing',
     readTime: '5 min read',
     updated: 'September 2026',
-    author: { name: 'Linh Nguyen', title: 'Housing Expert' },
   },
   {
     slug: 'apartment-utilities-guide',
@@ -453,7 +464,6 @@ export const GUIDES: GuideMeta[] = [
     category: 'Housing',
     readTime: '5 min read',
     updated: 'September 2026',
-    author: { name: 'Linh Nguyen', title: 'Housing Expert' },
   },
   {
     slug: 'short-term-vs-long-term-rental',
@@ -463,7 +473,6 @@ export const GUIDES: GuideMeta[] = [
     category: 'Housing',
     readTime: '5 min read',
     updated: 'September 2026',
-    author: { name: 'Linh Nguyen', title: 'Housing Expert' },
   },
   {
     slug: 'finding-roommates-expats',
@@ -473,7 +482,6 @@ export const GUIDES: GuideMeta[] = [
     category: 'Housing',
     readTime: '5 min read',
     updated: 'September 2026',
-    author: { name: 'Linh Nguyen', title: 'Housing Expert' },
   },
   {
     slug: 'apartment-rental-scams-avoid',
@@ -483,7 +491,6 @@ export const GUIDES: GuideMeta[] = [
     category: 'Housing',
     readTime: '5 min read',
     updated: 'September 2026',
-    author: { name: 'Linh Nguyen', title: 'Housing Expert' },
   },
   {
     slug: 'renovating-rental-landlord-permission',
@@ -493,7 +500,6 @@ export const GUIDES: GuideMeta[] = [
     category: 'Housing',
     readTime: '4 min read',
     updated: 'September 2026',
-    author: { name: 'Linh Nguyen', title: 'Housing Expert' },
   },
   {
     slug: 'air-conditioning-humidity-tropical-tips',
@@ -503,7 +509,6 @@ export const GUIDES: GuideMeta[] = [
     category: 'Housing',
     readTime: '5 min read',
     updated: 'September 2026',
-    author: { name: 'Linh Nguyen', title: 'Housing Expert' },
   },
 ]
 
@@ -568,19 +573,4 @@ export function guideLastModified(meta: GuideMeta): Date | undefined {
 
 export function getGuide(slug: string): GuideMeta | undefined {
   return GUIDES.find((g) => g.slug === slug)
-}
-
-/**
- * Up to `n` other guides from `pool`, preferring the same category, for the
- * "Related" sidebar. Pass the live guides so the sidebar never links a 404.
- */
-export function relatedGuides(slug: string, pool: readonly GuideMeta[], n = 3): GuideMeta[] {
-  const current = getGuide(slug)
-  const others = pool.filter((g) => g.slug !== slug)
-  const sorted = others.sort((a, b) => {
-    const aMatch = current && a.category === current.category ? 0 : 1
-    const bMatch = current && b.category === current.category ? 0 : 1
-    return aMatch - bMatch
-  })
-  return sorted.slice(0, n)
 }

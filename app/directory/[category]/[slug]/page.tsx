@@ -11,7 +11,10 @@ import {
   englishLabel,
 } from '@/types/directory'
 import { JsonLd } from '@/components/JsonLd'
-import { absoluteUrl, breadcrumbLd } from '@/lib/seo'
+import { absoluteUrl, breadcrumbLd, OG_IMAGE, SITE } from '@/lib/seo'
+import { isBusinessIndexable, NOINDEX } from '@/lib/indexing'
+import { DIRECTORY_LINKS } from '@/lib/internal-links'
+import { RelatedLinks } from '@/components/RelatedLinks'
 import { ButtonLink } from '@/components/ui/Button'
 
 interface Props {
@@ -35,14 +38,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { category, slug } = await params
   const business = await getBusinessBySlug(slug)
   if (!business || business.category !== category) {
-    return { title: 'Not found — Expats Da Nang' }
+    return { title: 'Not found', ...NOINDEX }
   }
 
   const config = getCategory(business.category)
   const title = `${business.name} — ${business.district_label}, Da Nang`
-  const description =
-    business.short_description ??
-    `${config?.label ?? 'Business'} in ${business.district_label}, Da Nang.${
+  // The short line alone is 30-90 characters; the longer notes make a full snippet.
+  const summary = [business.short_description, business.description].filter(Boolean).join(' ').replace(/\s+/g, ' ')
+  const description = summary
+    ? summary.length > 155 ? `${summary.slice(0, 152).replace(/\s+\S*$/, '')}…` : summary
+    : `${config?.label ?? 'Business'} in ${business.district_label}, Da Nang.${
       englishLabel(business.english_level) ? ` ${englishLabel(business.english_level)}.` : ''
     }`
   const cover = business.images?.[business.cover_image_index ?? 0]
@@ -56,9 +61,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       title,
       description,
       url: `/directory/${business.category}/${business.slug}`,
-      images: cover ? [{ url: cover }] : [{ url: '/og.svg', width: 1200, height: 630, alt: title }],
+      siteName: SITE.name,
+      locale: SITE.locale,
+      images: cover ? [{ url: cover }] : [{ url: OG_IMAGE, width: 1200, height: 630, alt: title }],
     },
     twitter: { card: 'summary_large_image', title, description },
+    ...(isBusinessIndexable(business) ? {} : NOINDEX),
   }
 }
 
@@ -266,6 +274,8 @@ export default async function BusinessDetailPage({ params }: Props) {
                 </div>
               </section>
             )}
+
+            <RelatedLinks title="Useful for this" links={DIRECTORY_LINKS[business.category]} />
 
             {related.length > 0 && (
               <section className="mt-8 pt-8 border-t border-[#E5E7EB]">

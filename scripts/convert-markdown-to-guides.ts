@@ -83,7 +83,6 @@ const GUIDE_METADATA: Record<string, GuideMetadata> = {
     category: 'Transport',
     readTime: '6 min read',
     updated: 'September 2026',
-    author: { name: 'Minh Pham', title: 'Transport Expert' },
   },
   'international-driving-permit-2026.md': {
     slug: 'international-driving-permit-2026',
@@ -101,7 +100,6 @@ const GUIDE_METADATA: Record<string, GuideMetadata> = {
     category: 'Transport',
     readTime: '6 min read',
     updated: 'September 2026',
-    author: { name: 'Minh Pham', title: 'Transport Expert' },
   },
   'southeast-asia-motorcycle-tour.md': {
     slug: 'southeast-asia-motorcycle-tour',
@@ -130,7 +128,6 @@ const GUIDE_METADATA: Record<string, GuideMetadata> = {
     category: 'Housing',
     readTime: '5 min read',
     updated: 'September 2026',
-    author: { name: 'Linh Nguyen', title: 'Housing Expert' },
   },
   'long-term-apartment-negotiation.md': {
     slug: 'long-term-apartment-negotiation',
@@ -139,7 +136,6 @@ const GUIDE_METADATA: Record<string, GuideMetadata> = {
     category: 'Housing',
     readTime: '5 min read',
     updated: 'September 2026',
-    author: { name: 'Linh Nguyen', title: 'Housing Expert' },
   },
   'best-neighborhoods-expats-da-nang.md': {
     slug: 'best-neighborhoods-expats-da-nang',
@@ -148,7 +144,6 @@ const GUIDE_METADATA: Record<string, GuideMetadata> = {
     category: 'Housing',
     readTime: '7 min read',
     updated: 'September 2026',
-    author: { name: 'Linh Nguyen', title: 'Housing Expert' },
   },
   'unfurnished-apartment-guide.md': {
     slug: 'unfurnished-apartment-guide',
@@ -157,7 +152,6 @@ const GUIDE_METADATA: Record<string, GuideMetadata> = {
     category: 'Housing',
     readTime: '5 min read',
     updated: 'September 2026',
-    author: { name: 'Linh Nguyen', title: 'Housing Expert' },
   },
   'digital-nomad-housing-monthly.md': {
     slug: 'digital-nomad-housing-monthly',
@@ -166,7 +160,6 @@ const GUIDE_METADATA: Record<string, GuideMetadata> = {
     category: 'Housing',
     readTime: '5 min read',
     updated: 'September 2026',
-    author: { name: 'Linh Nguyen', title: 'Housing Expert' },
   },
   'apartment-utilities-guide.md': {
     slug: 'apartment-utilities-guide',
@@ -175,7 +168,6 @@ const GUIDE_METADATA: Record<string, GuideMetadata> = {
     category: 'Housing',
     readTime: '5 min read',
     updated: 'September 2026',
-    author: { name: 'Linh Nguyen', title: 'Housing Expert' },
   },
   'short-term-vs-long-term-rental.md': {
     slug: 'short-term-vs-long-term-rental',
@@ -184,7 +176,6 @@ const GUIDE_METADATA: Record<string, GuideMetadata> = {
     category: 'Housing',
     readTime: '5 min read',
     updated: 'September 2026',
-    author: { name: 'Linh Nguyen', title: 'Housing Expert' },
   },
   'finding-roommates-expats.md': {
     slug: 'finding-roommates-expats',
@@ -193,7 +184,6 @@ const GUIDE_METADATA: Record<string, GuideMetadata> = {
     category: 'Housing',
     readTime: '5 min read',
     updated: 'September 2026',
-    author: { name: 'Linh Nguyen', title: 'Housing Expert' },
   },
   'apartment-rental-scams-avoid.md': {
     slug: 'apartment-rental-scams-avoid',
@@ -202,7 +192,6 @@ const GUIDE_METADATA: Record<string, GuideMetadata> = {
     category: 'Housing',
     readTime: '5 min read',
     updated: 'September 2026',
-    author: { name: 'Linh Nguyen', title: 'Housing Expert' },
   },
   'renovating-rental-landlord-permission.md': {
     slug: 'renovating-rental-landlord-permission',
@@ -211,7 +200,6 @@ const GUIDE_METADATA: Record<string, GuideMetadata> = {
     category: 'Housing',
     readTime: '4 min read',
     updated: 'September 2026',
-    author: { name: 'Linh Nguyen', title: 'Housing Expert' },
   },
   'air-conditioning-humidity-tropical-tips.md': {
     slug: 'air-conditioning-humidity-tropical-tips',
@@ -220,7 +208,6 @@ const GUIDE_METADATA: Record<string, GuideMetadata> = {
     category: 'Housing',
     readTime: '5 min read',
     updated: 'September 2026',
-    author: { name: 'Linh Nguyen', title: 'Housing Expert' },
   },
 };
 

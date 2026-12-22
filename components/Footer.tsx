@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { Logo } from '@/components/Logo'
 import { WHATSAPP_NUMBER } from '@/lib/contact'
+import { COMPANY } from '@/lib/company'
 
 const SERVICES = [
   { label: 'Airport Transfer', href: '/services/airport-transfer' },
@@ -13,9 +14,11 @@ const SERVICES = [
 
 const RESOURCES = [
   { label: 'Guides', href: '/guides' },
+  { label: 'Expat Directory', href: '/directory' },
   { label: 'Expat Stories', href: '/stories' },
   { label: 'FAQ', href: '/faq' },
   { label: 'About', href: '/about' },
+  { label: 'Editorial Policy', href: '/editorial-policy' },
   { label: 'Get Help', href: '/get-help' },
   { label: 'List your business', href: '/advertise' },
 ]
@@ -95,18 +98,18 @@ export function Footer() {
               </li>
               <li>
                 <a
-                  href="tel:+840337788044"
+                  href={`tel:${COMPANY.phone}`}
                   className="text-sm text-[#A8D4F0] hover:text-white transition-colors"
                 >
-                  +84 033 778 8044
+                  {COMPANY.phoneDisplay}
                 </a>
               </li>
               <li>
                 <a
-                  href="mailto:hello@expatsdanang.com"
+                  href={`mailto:${COMPANY.email}`}
                   className="text-sm text-[#A8D4F0] hover:text-white transition-colors"
                 >
-                  hello@expatsdanang.com
+                  {COMPANY.email}
                 </a>
               </li>
             </ul>
@@ -118,11 +121,11 @@ export function Footer() {
       <div className="border-t border-white/10">
         <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 py-4">
           <p className="text-xs text-[#A8D4F0]/50 leading-relaxed text-center sm:text-left">
-            <span className="font-medium text-[#A8D4F0]/70">CHATFLY COMPANY LIMITED</span>
+            <span className="font-medium text-[#A8D4F0]/70">{COMPANY.legalName}</span>
             {' '}·{' '}
-            MST: 0402211642
+            MST: {COMPANY.taxId}
             {' '}·{' '}
-            Floor 6, PvcomBank Building, 2 30/4 Street, Hoa Cuong Bac Ward, Hai Chau District, Da Nang City, Vietnam
+            {COMPANY.address}
           </p>
         </div>
       </div>
@@ -131,7 +134,7 @@ export function Footer() {
       <div className="border-t border-white/10">
         <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-3">
           <p className="text-xs text-[#A8D4F0]/60">
-            © {year} Expats Da Nang · CHATFLY COMPANY LIMITED. All rights reserved.
+            © {year} Expats Da Nang · {COMPANY.legalName}. All rights reserved.
           </p>
           <div className="flex items-center gap-5">
             <Link href="/privacy" className="text-xs text-[#A8D4F0]/60 hover:text-white transition-colors">Privacy Policy</Link>

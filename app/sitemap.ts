@@ -3,6 +3,8 @@ import { SERVICES } from '@/lib/services'
 import { guideLastModified } from '@/lib/guides'
 import { getPublishedGuideRows, liveGuidesFromRows } from '@/lib/guides-server'
 import { SITE } from '@/lib/seo'
+import { AUTHORS, authorPath } from '@/lib/authors'
+import { isBusinessIndexable, isCategoryIndexable, isMotorbikeIndexable, type MotorbikeIndexFields } from '@/lib/indexing'
 import { createAdminClient } from '@/lib/supabase/server'
 import { getBusinessSitemapRows, getCategoryCounts } from '@/lib/directory'
 import { getVideoSitemapRows } from '@/lib/videos-server'
@@ -31,13 +33,13 @@ interface ListingRow {
  */
 async function getListingRows(): Promise<{
   housing: ListingRow[]
-  motorbike: ListingRow[]
+  motorbike: (ListingRow & MotorbikeIndexFields)[]
 }> {
   try {
     const supabase = createAdminClient()
     const [housingRes, motorbikeRes] = await Promise.all([
       supabase.from('housing_listings').select('id, created_at').eq('status', 'available'),
-      supabase.from('motorbike_listings').select('id, created_at').eq('status', 'available'),
+      supabase.from('motorbike_listings').select('id, created_at, engine_cc, year_made, color').eq('status', 'available'),
     ])
     // Supabase reports a bad column as `error`, not a thrown exception. Reading
     // only `data` meant a query naming a non-existent column returned null and
@@ -104,18 +106,22 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     getPublishedGuideRows(),
   ])
 
+  // No lastmod here: we do not track when these change, and the `now` they used to
+  // send on every fetch teaches Google to distrust the dates that are real.
   const staticPages: MetadataRoute.Sitemap = [
-    { url: SITE.url, lastModified: now, changeFrequency: 'weekly', priority: 1 },
-    { url: `${SITE.url}/get-help`, lastModified: now, changeFrequency: 'monthly', priority: 0.9 },
-    { url: `${SITE.url}/guides`, lastModified: now, changeFrequency: 'weekly', priority: 0.8 },
-    { url: `${SITE.url}/about`, lastModified: now, changeFrequency: 'monthly', priority: 0.5 },
-    { url: `${SITE.url}/faq`, lastModified: now, changeFrequency: 'monthly', priority: 0.7 },
-    { url: `${SITE.url}/housing`, lastModified: now, changeFrequency: 'daily', priority: 0.8 },
-    { url: `${SITE.url}/motorbike-rental`, lastModified: now, changeFrequency: 'daily', priority: 0.8 },
-    { url: `${SITE.url}/directory`, lastModified: now, changeFrequency: 'daily', priority: 0.8 },
-    { url: `${SITE.url}/advertise`, lastModified: now, changeFrequency: 'monthly', priority: 0.4 },
-    { url: `${SITE.url}/privacy`, lastModified: now, changeFrequency: 'yearly', priority: 0.2 },
-    { url: `${SITE.url}/terms`, lastModified: now, changeFrequency: 'yearly', priority: 0.2 },
+    { url: SITE.url, changeFrequency: 'weekly', priority: 1 },
+    { url: `${SITE.url}/get-help`, changeFrequency: 'monthly', priority: 0.9 },
+    { url: `${SITE.url}/guides`, changeFrequency: 'weekly', priority: 0.8 },
+    { url: `${SITE.url}/about`, changeFrequency: 'monthly', priority: 0.5 },
+    { url: `${SITE.url}/editorial-policy`, changeFrequency: 'yearly', priority: 0.3 },
+    ...Object.values(AUTHORS).map((a) => ({ url: `${SITE.url}${authorPath(a)}`, changeFrequency: 'monthly' as const, priority: 0.4 })),
+    { url: `${SITE.url}/faq`, changeFrequency: 'monthly', priority: 0.7 },
+    { url: `${SITE.url}/housing`, changeFrequency: 'daily', priority: 0.8 },
+    { url: `${SITE.url}/motorbike-rental`, changeFrequency: 'daily', priority: 0.8 },
+    { url: `${SITE.url}/directory`, changeFrequency: 'daily', priority: 0.8 },
+    { url: `${SITE.url}/advertise`, changeFrequency: 'monthly', priority: 0.4 },
+    { url: `${SITE.url}/privacy`, changeFrequency: 'yearly', priority: 0.2 },
+    { url: `${SITE.url}/terms`, changeFrequency: 'yearly', priority: 0.2 },
   ]
 
   // /stories is noindex while it has no published videos (see app/stories/page.tsx),
@@ -149,20 +155,18 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   // Category pages are the directory's search-intent landing pages
   // ("English-speaking dentists in Da Nang"), so they rank above individual
-  // listings and are always present, with or without rows behind them.
-  // Only categories that actually hold something. An empty category page is
+  // listings. Only categories with enough places in them: a sparse one is
   // noindex (see app/directory/[category]/page.tsx), and submitting a URL we
   // ask Google not to index is a contradiction it reports back as an error.
   const directoryCategoryPages: MetadataRoute.Sitemap = CATEGORIES.filter(
-    (c) => (categoryCounts[c.slug] ?? 0) > 0
+    (c) => isCategoryIndexable(categoryCounts[c.slug])
   ).map((c) => ({
     url: `${SITE.url}/directory/${c.slug}`,
-    lastModified: now,
     changeFrequency: 'weekly',
     priority: 0.8,
   }))
 
-  const directoryPages: MetadataRoute.Sitemap = businessRows.map((b) => ({
+  const directoryPages: MetadataRoute.Sitemap = businessRows.filter(isBusinessIndexable).map((b) => ({
     url: `${SITE.url}/directory/${b.category}/${b.slug}`,
     lastModified: b.updated_at ? new Date(b.updated_at) : now,
     changeFrequency: 'monthly',
@@ -171,7 +175,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const servicePages: MetadataRoute.Sitemap = SERVICES.filter((s) => !s.hubPath).map((s) => ({
     url: `${SITE.url}/services/${s.slug}`,
-    lastModified: now,
     changeFrequency: 'weekly',
     priority: 0.8,
   }))
@@ -207,7 +210,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.7,
   }))
 
-  const motorbikePages: MetadataRoute.Sitemap = (motorbikeListings ?? []).map((l) => ({
+  const motorbikePages: MetadataRoute.Sitemap = (motorbikeListings ?? []).filter(isMotorbikeIndexable).map((l) => ({
     url: `${SITE.url}/motorbike-rental/${l.id}`,
     lastModified: l.created_at ? new Date(l.created_at) : now,
     changeFrequency: 'weekly',

@@ -2,14 +2,20 @@ import { cache } from 'react'
 import { notFound } from 'next/navigation'
 import { createPublicClient } from '@/lib/supabase/server'
 import { STATIC_GUIDE_SLUGS } from '@/lib/guides'
-import { getPublishedGuideRows } from '@/lib/guides-server'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { AuthorByline } from '@/components/AuthorByline'
 import { markLinksSponsored } from '@/lib/tiptap-render'
 import { GuideVideos } from '@/components/videos/GuideVideos'
 import { CheckIcon } from '@/components/icons'
-import { SITE } from '@/lib/seo'
+import { absoluteUrl, OG_IMAGE, orgRef, personRef, SITE } from '@/lib/seo'
+import { findAuthorByName, RESPONSIBLE_EDITOR } from '@/lib/authors'
+import { getLiveGuides, getPublishedGuideRows } from '@/lib/guides-server'
+import type { GuideCategory } from '@/lib/guides'
+import { guidesRelatedTo, pagesRelatedToGuide } from '@/lib/internal-links'
+import { Breadcrumbs } from '@/components/Breadcrumbs'
+import { RelatedLinksList } from '@/components/RelatedLinks'
+import { ResponsibleEditor } from '@/components/ResponsibleEditor'
 
 type FaqItem = { q: string; a: string }
 type Source  = { title: string; url: string }
@@ -78,7 +84,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       description: guide.meta_description || guide.excerpt,
       type: 'article',
       url: `/guides/${slug}`,
-      images: guide.og_image_url ? [{ url: guide.og_image_url }] : [],
+      siteName: SITE.name,
+      locale: SITE.locale,
+      images: guide.og_image_url ? [{ url: guide.og_image_url }] : [{ url: OG_IMAGE, width: 1200, height: 630, alt: guide.title }],
       publishedTime: guide.published_at ?? undefined,
       modifiedTime: guide.updated_at,
     },
@@ -99,6 +107,9 @@ export default async function DynamicGuidePage({ params }: Props) {
     : null
   const updatedDate = new Date(guide.updated_at).toLocaleDateString('en-US', { month: 'long', year: 'numeric' })
 
+  const profile = findAuthorByName(guide.author_name)
+  const related = guidesRelatedTo({ slug, category: guide.category as GuideCategory }, await getLiveGuides())
+
   // Schema.org Article + Author + FAQ
   const articleSchema = {
     '@context': 'https://schema.org',
@@ -108,24 +119,24 @@ export default async function DynamicGuidePage({ params }: Props) {
     datePublished: guide.published_at,
     dateModified: guide.updated_at,
     dateReviewed: guide.reviewed_at ?? undefined,
-    author: guide.author_name ? {
+    // A team byline ("Expats Da Nang Team") is the organisation, not a person.
+    author: profile && !sponsored ? personRef(profile) : guide.author_name && sponsored ? {
       '@type': 'Person',
       name: guide.author_name,
       jobTitle: guide.author_title || undefined,
       description: guide.author_bio || undefined,
       // A sponsored author works for the sponsor, not for us.
-      worksFor: sponsored && guide.sponsor_name
+      worksFor: guide.sponsor_name
         ? { '@type': 'Organization', name: guide.sponsor_name, url: guide.sponsor_url || undefined }
-        : { '@type': 'Organization', name: 'Expats Da Nang' },
-    } : { '@type': 'Organization', name: 'Expats Da Nang' },
-    publisher: {
-      '@type': 'Organization',
-      name: 'Expats Da Nang',
-      url: SITE.url,
-    },
+        : undefined,
+    } : orgRef(),
+    ...(sponsored ? {} : { editor: personRef(RESPONSIBLE_EDITOR) }),
+    publisher: orgRef(),
+    inLanguage: 'en',
+    articleSection: guide.category,
     // The served origin (www), like the canonical: the apex only redirects.
     mainEntityOfPage: { '@type': 'WebPage', '@id': `${SITE.url}/guides/${slug}` },
-    image: guide.og_image_url || undefined,
+    image: guide.og_image_url || absoluteUrl(OG_IMAGE),
   }
 
   const faqSchema = guide.faqs?.length >= 2 ? {
@@ -144,14 +155,14 @@ export default async function DynamicGuidePage({ params }: Props) {
       {faqSchema && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} />}
 
       <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        {/* Breadcrumb */}
-        <nav className="text-sm text-gray-400 mb-8 flex items-center gap-2 flex-wrap">
-          <Link href="/" className="hover:text-gray-600">Home</Link>
-          <span>/</span>
-          <Link href="/guides" className="hover:text-gray-600">Guides</Link>
-          <span>/</span>
-          <span className="text-gray-600 truncate max-w-xs">{guide.title}</span>
-        </nav>
+        <Breadcrumbs
+          className="mb-8"
+          items={[
+            { name: 'Home', path: '/' },
+            { name: 'Guides', path: '/guides' },
+            { name: guide.title, path: `/guides/${slug}` },
+          ]}
+        />
 
         <div className="lg:grid lg:grid-cols-[1fr_260px] lg:gap-14">
           {/* ── Main content ── */}
@@ -273,6 +284,14 @@ export default async function DynamicGuidePage({ params }: Props) {
               author_avatar_url={guide.author_avatar_url}
               position="bottom"
             />
+
+            {/* A sponsored guide is the advertiser's words, so our editor does not sign it. */}
+            {!sponsored && (
+              <>
+                <RelatedLinksList className="mt-10" title="Next steps" items={pagesRelatedToGuide(guide)} />
+                <ResponsibleEditor className="mt-10" />
+              </>
+            )}
           </article>
 
           {/* ── Sidebar ── */}
@@ -292,6 +311,19 @@ export default async function DynamicGuidePage({ params }: Props) {
                     ))}
                   </nav>
                 </div>
+              )}
+
+              {related.length > 0 && (
+                <nav aria-label="Related guides" className="bg-white border border-[#E5E7EB] rounded-xl p-5">
+                  <p className="text-sm font-semibold text-gray-900 mb-3">Related guides</p>
+                  <ul className="space-y-3">
+                    {related.map((g) => (
+                      <li key={g.slug}>
+                        <Link href={`/guides/${g.slug}`} className="block text-sm leading-snug text-gray-600 hover:text-[#0F6E56]">{g.title}</Link>
+                      </li>
+                    ))}
+                  </ul>
+                </nav>
               )}
 
               {/* CTA */}
