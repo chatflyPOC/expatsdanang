@@ -50,7 +50,7 @@ export const metadata: Metadata = {
     locale: SITE.locale,
     url: SITE.url,
     siteName: SITE.name,
-    images: [{ url: OG_IMAGE, width: 1200, height: 630, alt: 'Expats Da Nang — Your local assistant in Da Nang, Vietnam' }],
+    images: [{ url: OG_IMAGE, width: 1200, height: 630, alt: 'Feel at home in Da Nang: My Khe beach and the city skyline from above' }],
   },
   twitter: {
     card: 'summary_large_image',

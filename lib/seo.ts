@@ -73,8 +73,11 @@ export function absoluteUrl(path = ''): string {
   return `${SITE.url}${path.startsWith('/') ? '' : '/'}${path}`
 }
 
-/** PNG: social networks and Google do not render an SVG share image. */
-export const OG_IMAGE = '/og.png'
+/**
+ * Share image, 1200x630. Source: docs/og-proposal/og-v2.html. Social apps cache by
+ * URL, so give a new design a new file name. /og.png stays for links already shared.
+ */
+export const OG_IMAGE = '/og-da-nang.jpg'
 
 const ORG_ID = `${SITE.url}/#organization`
 const SITE_ID = `${SITE.url}/#website`
