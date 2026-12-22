@@ -25,7 +25,13 @@ Nút WhatsApp trong guide và trang dịch vụ điền sẵn tên trang khách 
 
 ## Audit ngày 22/12/2026
 
-Đo trên bản build local với cơ sở dữ liệu giả. Chưa kiểm tra được site thật và chưa biết bài nào trong cơ sở dữ liệu đang hiển thị.
+**Site thật (www.expatsdanang.com):** 141 URL trong sitemap đều trả 200, có một H1, canonical đúng, không noindex, không trùng title. Không thấy link nội bộ hỏng. Có 24 guide đang hiển thị (12 tĩnh, 12 từ cơ sở dữ liệu).
+
+**Cần sửa gấp:** 6 guide đang hiển thị có thông tin sai về e-visa và IDP. Bản sửa từng câu: `content/drafts/SUA-6-GUIDE-DANG-HIEN-THI.md`.
+
+**Số liệu GSC duy nhất hiện có** lấy từ commit bc4771e, 24/11–19/12/2026: trang Yamaha XMAX 300 có 209 impression, vị trí trung bình 5,9. Bốn trang Kawasaki Z300, Yamaha MT-03, Honda CB150X và KTM Duke 390 đã có click. Người dùng tìm theo tên mẫu xe, nên các trang này được ưu tiên.
+
+Phần dưới đo trên bản build của nhánh, với cơ sở dữ liệu giả.
 
 **Đạt:** 12 guide tĩnh, trang chủ, FAQ, `/housing`, `/motorbike-rental` và 4 trang dịch vụ đều trả 200, có đúng một H1, có JSON-LD và không tràn ngang ở khổ 390px.
 
@@ -43,10 +49,10 @@ Nút WhatsApp trong guide và trang dịch vụ điền sẵn tên trang khách 
 | `car-with-driver`, `day-trips`, `vietnamese-driving-licence`, `expat-groups`, `cost-of-living`, `healthcare` | Title 70–75 ký tự (tính cả tên site), dễ bị cắt | Rút còn khoảng 60 |
 | `self-drive-car`, `car-with-driver`, `making-friends` | Meta description 183–196 ký tự | Rút còn khoảng 155 |
 | `/housing` | Phần chữ mỏng (257 từ khi chưa có tin đăng) | Thêm giá, cọc, quy trình thuê, câu hỏi thường gặp; số lấy từ tin đăng thật |
-| `/motorbike-rental` | Chưa nói rõ yêu cầu bằng lái | Thêm mục bằng lái và đặt cọc |
+| 5 trang xe đang có người tìm (XMAX 300, Z300, MT-03, CB150X, Duke 390) | Thiếu thông số, nội dung gần giống nhau | Bổ sung dung tích, năm, màu, tầm giá thuê từ dữ liệu của Nam |
 | 4 trang xe máy (`motorbike-rental-da-nang`, `scooter-…`, `monthly-…`, trang `/motorbike-rental`) | Trùng ý định tìm kiếm | Chờ GSC, giữ trang mạnh nhất rồi redirect 301 |
 | 5 trang nhà ở, 2 trang khu vực sống | Trùng ý định tìm kiếm | Như trên |
-| `content/international-driving-permit-2026.md` | Nói IDP 1949 (Mỹ, AAA) được chấp nhận hoàn toàn: **sai**, trái với guide bằng lái | Viết lại. Nếu bài đang hiển thị thì sửa trước tiên |
+| `content/international-driving-permit-2026.md` | Nói IDP 1949 (Mỹ, AAA) được chấp nhận hoàn toàn: **sai**, trái với guide bằng lái | Viết lại. Bài chưa hiển thị (site trả 404) |
 | `content/big-bike-rental-legal-guide.md` | Có khẳng định pháp lý chưa kiểm chứng | Không xuất bản khi chưa kiểm tra |
 
 ## Từ khóa và khoảng trống nội dung
@@ -69,16 +75,17 @@ Chưa có số lượng tìm kiếm. Thứ tự dưới đây dựa trên kết 
 ## Lịch
 
 **Tuần 1 (23–29/12): nền và bài gấp**
+- [ ] Nam duyệt bản sửa 6 guide đang hiển thị
 - [ ] Nam duyệt và xuất bản 2 bài đã viết. Bài Tết cần lên trước: nghỉ Tết từ 4 đến 10/2/2027
 - [ ] Nam kết nối GSC; job lấy số nền 90 ngày
-- [ ] Kiểm tra site thật: sitemap, robots, bài đang hiển thị, trang 404
+- [x] Kiểm tra site thật: sitemap, robots, bài đang hiển thị, link hỏng
 - [ ] Rút title và meta description các guide trong bảng audit
 - [ ] Viết bài tiền cọc thuê nhà
 
 **Tuần 2 (30/12–5/1): xe máy và visa**
 - [ ] Viết lại bài IDP
 - [ ] Viết bài ra và vào lại khi e-visa hết hạn
-- [ ] Bổ sung `/motorbike-rental`
+- [ ] Bổ sung 5 trang mẫu xe đang có người tìm
 
 **Tuần 3 (6–12/1): căn hộ**
 - [ ] Bổ sung `/housing`
