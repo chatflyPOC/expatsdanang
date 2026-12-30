@@ -75,7 +75,7 @@ export default async function VideosPage() {
           </h1>
           <p className="text-gray-600 max-w-2xl leading-relaxed">
             Expats who live here share what they have learned: what they pay, where they live, where they go to
-            the doctor, how they made friends. Each story is a short video from TikTok&apos;s #ExpatsDaNang, and we
+            the doctor, how they made friends. Each story is a short video from TikTok, and we
             sum it up in a few bullet points so you get the lessons in seconds and press play when you want the
             full story. Where we have written a guide on the topic, we link to it.
           </p>
